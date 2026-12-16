@@ -1,0 +1,158 @@
+{
+  "url": "http://localhost:4173/?power=low-power",
+  "mode": "headless-lowpower",
+  "startedAt": "2026-12-16T10:06:24.725Z",
+  "checks": {
+    "first frame under 2 s (cold, 50 Mbps)": {
+      "pass": true,
+      "ms": 144
+    },
+    "WebGPU renderer started (no fallback)": {
+      "pass": true,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      },
+      "errors": []
+    },
+    "cross-origin isolated (COOP + COEP)": {
+      "pass": true
+    },
+    "canvas click toggles the accessible checkbox": {
+      "pass": true,
+      "controllerLight": true
+    },
+    "sign starts the frame loop": {
+      "pass": true,
+      "frames": 354,
+      "meanMs": 7.081242918968201,
+      "p95Ms": 7.184999942779541
+    },
+    "audio unlocked by the Sign click": {
+      "pass": true,
+      "audio": "running"
+    },
+    "immersion requests (informational, headless)": {
+      "pass": true,
+      "fullscreen": true,
+      "keyboardLock": true,
+      "pointerLock": "unadjusted",
+      "notes": [],
+      "actual": {
+        "fullscreen": true,
+        "pointerLocked": true
+      }
+    },
+    "autosave and consent written to IndexedDB": {
+      "pass": true,
+      "level": "gate",
+      "checkpoint": "opening_drive",
+      "consent": {
+        "headphones": true,
+        "immersion": true,
+        "haptics": true,
+        "controllerLight": true,
+        "blink": false,
+        "microphone": false
+      }
+    },
+    "save and reload round-trip": {
+      "pass": true,
+      "reloadedSave": {
+        "version": 1,
+        "seed": 1987,
+        "level": "gate",
+        "checkpoint": "opening_drive",
+        "tally": 0,
+        "flags": {},
+        "shards": [],
+        "photos": [],
+        "resolve": 100,
+        "battery": 100,
+        "endingsSeen": [],
+        "meta": {
+          "lastVisit": "2026-12-16T10:06:26.702Z",
+          "pipRadio": false
+        }
+      },
+      "saveError": null
+    },
+    "consent choices restored after reload": {
+      "pass": true,
+      "controllerLight": true
+    },
+    "unsupported browser sees the requirement page": {
+      "pass": true,
+      "live": "Echoes of the Fallen needs desktop Google Chrome 157 or later, with WebGPU. WebGPU is not available."
+    }
+  },
+  "console": [
+    "warn: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "warn: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "warn: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "warn: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ],
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "boot": {
+    "firstFrameMs": 144.01500000059605,
+    "capability": {
+      "chromeMajor": 158,
+      "mobile": false,
+      "hasGpuApi": true,
+      "problems": [],
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      },
+      "ok": true
+    },
+    "renderer": {
+      "backend": "webgpu",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      }
+    },
+    "errors": [],
+    "crossOriginIsolated": true
+  },
+  "afterSign": {
+    "audio": "running",
+    "immersion": {
+      "fullscreen": true,
+      "keyboardLock": true,
+      "pointerLock": "unadjusted",
+      "notes": []
+    },
+    "frameStats": {
+      "frames": 354,
+      "meanMs": 7.081242918968201,
+      "p95Ms": 7.184999942779541
+    },
+    "saveError": null,
+    "actual": {
+      "fullscreen": true,
+      "pointerLocked": true
+    }
+  },
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": "",
+    "requested": "low-power"
+  },
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "finishedAt": "2026-12-16T10:06:32.044Z",
+  "gatePassed": true
+}

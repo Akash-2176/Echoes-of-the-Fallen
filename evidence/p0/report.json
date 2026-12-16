@@ -1,0 +1,153 @@
+{
+  "url": "http://localhost:4173/",
+  "mode": "headless",
+  "startedAt": "2026-12-16T10:06:09.485Z",
+  "checks": {
+    "first frame under 2 s (cold, 50 Mbps)": {
+      "pass": true,
+      "ms": 152
+    },
+    "WebGPU renderer started (no fallback)": {
+      "pass": true,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "default"
+      },
+      "errors": []
+    },
+    "cross-origin isolated (COOP + COEP)": {
+      "pass": true
+    },
+    "canvas click toggles the accessible checkbox": {
+      "pass": true,
+      "controllerLight": true
+    },
+    "sign starts the frame loop": {
+      "pass": true,
+      "frames": 352,
+      "meanMs": 7.101988642053171,
+      "p95Ms": 7.164999961853027
+    },
+    "audio unlocked by the Sign click": {
+      "pass": true,
+      "audio": "running"
+    },
+    "immersion requests (informational, headless)": {
+      "pass": true,
+      "fullscreen": true,
+      "keyboardLock": true,
+      "pointerLock": "unadjusted",
+      "notes": [],
+      "actual": {
+        "fullscreen": true,
+        "pointerLocked": true
+      }
+    },
+    "autosave and consent written to IndexedDB": {
+      "pass": true,
+      "level": "gate",
+      "checkpoint": "opening_drive",
+      "consent": {
+        "headphones": true,
+        "immersion": true,
+        "haptics": true,
+        "controllerLight": true,
+        "blink": false,
+        "microphone": false
+      }
+    },
+    "save and reload round-trip": {
+      "pass": true,
+      "reloadedSave": {
+        "version": 1,
+        "seed": 1987,
+        "level": "gate",
+        "checkpoint": "opening_drive",
+        "tally": 0,
+        "flags": {},
+        "shards": [],
+        "photos": [],
+        "resolve": 100,
+        "battery": 100,
+        "endingsSeen": [],
+        "meta": {
+          "lastVisit": "2026-12-16T10:06:11.419Z",
+          "pipRadio": false
+        }
+      },
+      "saveError": null
+    },
+    "consent choices restored after reload": {
+      "pass": true,
+      "controllerLight": true
+    },
+    "unsupported browser sees the requirement page": {
+      "pass": true,
+      "live": "Echoes of the Fallen needs desktop Google Chrome 157 or later, with WebGPU. WebGPU is not available."
+    }
+  },
+  "console": [],
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "boot": {
+    "firstFrameMs": 151.7800000011921,
+    "capability": {
+      "chromeMajor": 158,
+      "mobile": false,
+      "hasGpuApi": true,
+      "problems": [],
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "default"
+      },
+      "ok": true
+    },
+    "renderer": {
+      "backend": "webgpu",
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "default"
+      }
+    },
+    "errors": [],
+    "crossOriginIsolated": true
+  },
+  "afterSign": {
+    "audio": "running",
+    "immersion": {
+      "fullscreen": true,
+      "keyboardLock": true,
+      "pointerLock": "unadjusted",
+      "notes": []
+    },
+    "frameStats": {
+      "frames": 352,
+      "meanMs": 7.101988642053171,
+      "p95Ms": 7.164999961853027
+    },
+    "saveError": null,
+    "actual": {
+      "fullscreen": true,
+      "pointerLocked": true
+    }
+  },
+  "gpu": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": "",
+    "requested": "default"
+  },
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "finishedAt": "2026-12-16T10:06:16.748Z",
+  "gatePassed": true
+}

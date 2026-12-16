@@ -1,0 +1,5 @@
+PASS  first frame under 2 s (cold, 50 Mbps)  {"ms":175}
+FAIL  WebGPU renderer started (no fallback)  {"errors":["WebGPU found no usable graphics adapter."]}
+PASS  cross-origin isolated (COOP + COEP)  {}
+FAIL  evidence run completed  {"error":"Error: Error: failed to find element matching selector \"input[name=\"controllerLight\"]\""}
+gate FAILED; report at evidence/p0/headless-lowpower-forced/report.json

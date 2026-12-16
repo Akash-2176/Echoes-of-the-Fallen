@@ -1,0 +1,48 @@
+{
+  "url": "http://localhost:4173/?power=low-power",
+  "mode": "headless-lowpower-forced",
+  "startedAt": "2026-12-16T10:06:39.300Z",
+  "checks": {
+    "first frame under 2 s (cold, 50 Mbps)": {
+      "pass": true,
+      "ms": 175
+    },
+    "WebGPU renderer started (no fallback)": {
+      "pass": false,
+      "errors": [
+        "WebGPU found no usable graphics adapter."
+      ]
+    },
+    "cross-origin isolated (COOP + COEP)": {
+      "pass": true
+    },
+    "evidence run completed": {
+      "pass": false,
+      "error": "Error: Error: failed to find element matching selector \"input[name=\"controllerLight\"]\""
+    }
+  },
+  "console": [
+    "warn: The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+    "warn: No available adapters."
+  ],
+  "chromeVersion": "Chrome/158.0.8127.108",
+  "boot": {
+    "firstFrameMs": 175.160000000149,
+    "capability": {
+      "chromeMajor": 158,
+      "mobile": false,
+      "hasGpuApi": true,
+      "problems": [
+        "WebGPU found no usable graphics adapter."
+      ],
+      "adapter": null,
+      "ok": false
+    },
+    "errors": [
+      "WebGPU found no usable graphics adapter."
+    ],
+    "crossOriginIsolated": true
+  },
+  "finishedAt": "2026-12-16T10:06:41.012Z",
+  "gatePassed": false
+}
