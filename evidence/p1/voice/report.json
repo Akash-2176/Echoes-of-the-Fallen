@@ -1,0 +1,419 @@
+{
+  "startedAt": "2026-12-16T10:40:17.175Z",
+  "chrome": "Chrome/158.0.8127.108",
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "lines": [
+    {
+      "id": "maren-let-me-out",
+      "speaker": "maren",
+      "text": "I remember you. Let me out.",
+      "durationS": 3.033,
+      "layers": 1,
+      "chromeRenderMs": 28.5,
+      "cpuPercentOfOneCore": 0.94,
+      "peakRaw": 0.5726,
+      "voicedRmsDbRaw": -20,
+      "wavGainDb": 0,
+      "visemeKeys": 21,
+      "words": [
+        {
+          "word": "I",
+          "start": 0.44,
+          "end": 0.66325
+        },
+        {
+          "word": "remember",
+          "start": 0.66325,
+          "end": 1.2787275
+        },
+        {
+          "word": "you",
+          "start": 1.2787275,
+          "end": 1.6264275
+        },
+        {
+          "word": "Let",
+          "start": 2.1264274999999997,
+          "end": 2.3693574999999996
+        },
+        {
+          "word": "me",
+          "start": 2.3693574999999996,
+          "end": 2.5688574999999996
+        },
+        {
+          "word": "out",
+          "start": 2.5688574999999996,
+          "end": 2.9106974999999995
+        }
+      ],
+      "sha256": "d4af81f8e7cd406a11da8d47ed08908d9dba10762810ff56cbbea9294799cb96",
+      "workletBitIdenticalToNode": true,
+      "workletVsNodeMaxError": 0,
+      "workletVsNodeMaxErrorDb": null,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    },
+    {
+      "id": "echo-let-me-out",
+      "speaker": "echo",
+      "text": "I remember you. Let me out.",
+      "durationS": 2.526,
+      "layers": 19,
+      "chromeRenderMs": 209.2,
+      "cpuPercentOfOneCore": 8.28,
+      "peakRaw": 0.5438,
+      "voicedRmsDbRaw": -22.4,
+      "wavGainDb": 2.4,
+      "visemeKeys": 19,
+      "words": [
+        {
+          "word": "I",
+          "start": 0.12,
+          "end": 0.34325
+        },
+        {
+          "word": "remember",
+          "start": 0.34325,
+          "end": 0.9587275000000002
+        },
+        {
+          "word": "you",
+          "start": 0.9587275000000002,
+          "end": 1.3064275000000003
+        },
+        {
+          "word": "Let",
+          "start": 1.5464275000000003,
+          "end": 1.7893575000000004
+        },
+        {
+          "word": "me",
+          "start": 1.7893575000000004,
+          "end": 1.9888575000000004
+        },
+        {
+          "word": "out",
+          "start": 1.9888575000000004,
+          "end": 2.3306975000000003
+        }
+      ],
+      "sha256": "92a0077a067a9a438148203bf27301aa12d23ec774beb88224177abf6fc1bc8d",
+      "workletBitIdenticalToNode": false,
+      "workletVsNodeMaxError": 1.862645149230957e-9,
+      "workletVsNodeMaxErrorDb": -174.6,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    },
+    {
+      "id": "thomas-hum",
+      "speaker": "hum",
+      "text": "(hums A4 C5 D5 C5 A4 G4)",
+      "durationS": 6.492,
+      "layers": 1,
+      "chromeRenderMs": 37.5,
+      "cpuPercentOfOneCore": 0.58,
+      "peakRaw": 0.0964,
+      "voicedRmsDbRaw": -28.4,
+      "wavGainDb": 8.4,
+      "visemeKeys": 3,
+      "words": [],
+      "sha256": "56b38e115dde9ac0dd4380aaa7135a08a3aedce1086293a371458c1619e5159d",
+      "workletBitIdenticalToNode": false,
+      "workletVsNodeMaxError": 1.232595164407831e-32,
+      "workletVsNodeMaxErrorDb": -638.2,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    },
+    {
+      "id": "tess-light-low",
+      "speaker": "tess",
+      "text": "Thanks. Now keep your light low. They follow it.",
+      "durationS": 4.45,
+      "layers": 1,
+      "chromeRenderMs": 47.9,
+      "cpuPercentOfOneCore": 1.08,
+      "peakRaw": 0.7064,
+      "voicedRmsDbRaw": -18,
+      "wavGainDb": -2,
+      "visemeKeys": 31,
+      "words": [
+        {
+          "word": "Thanks",
+          "start": 0.44,
+          "end": 1.015192
+        },
+        {
+          "word": "Now",
+          "start": 1.515192,
+          "end": 1.766792
+        },
+        {
+          "word": "keep",
+          "start": 1.766792,
+          "end": 2.036092
+        },
+        {
+          "word": "your",
+          "start": 2.036092,
+          "end": 2.3752419999999996
+        },
+        {
+          "word": "light",
+          "start": 2.3752419999999996,
+          "end": 2.672792
+        },
+        {
+          "word": "low",
+          "start": 2.672792,
+          "end": 2.975392
+        },
+        {
+          "word": "They",
+          "start": 3.475392,
+          "end": 3.667917
+        },
+        {
+          "word": "follow",
+          "start": 3.667917,
+          "end": 4.135757
+        },
+        {
+          "word": "it",
+          "start": 4.135757,
+          "end": 4.329997
+        }
+      ],
+      "sha256": "db0a9df6ea219e06a1e084de8a981032b31467e9d626ef1bf55d996b1807491b",
+      "workletBitIdenticalToNode": false,
+      "workletVsNodeMaxError": 8.881784197001252e-16,
+      "workletVsNodeMaxErrorDb": -301,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    },
+    {
+      "id": "carl-are-you-real",
+      "speaker": "carl",
+      "text": "Are you... re{1}al? {2}We are all re{3}al, down {0}here.",
+      "durationS": 4.452,
+      "layers": 1,
+      "chromeRenderMs": 42.2,
+      "cpuPercentOfOneCore": 0.95,
+      "peakRaw": 0.5641,
+      "voicedRmsDbRaw": -19.4,
+      "wavGainDb": -0.6,
+      "visemeKeys": 29,
+      "words": [
+        {
+          "word": "Are",
+          "start": 0.44,
+          "end": 0.739
+        },
+        {
+          "word": "you",
+          "start": 0.739,
+          "end": 1.1442
+        },
+        {
+          "word": "real",
+          "start": 1.5442,
+          "end": 1.9152
+        },
+        {
+          "word": "We",
+          "start": 2.4152,
+          "end": 2.6191999999999998
+        },
+        {
+          "word": "are",
+          "start": 2.6191999999999998,
+          "end": 2.87335
+        },
+        {
+          "word": "all",
+          "start": 2.87335,
+          "end": 3.1275
+        },
+        {
+          "word": "real",
+          "start": 3.1275,
+          "end": 3.45158
+        },
+        {
+          "word": "down",
+          "start": 3.63158,
+          "end": 3.9568600000000003
+        },
+        {
+          "word": "here",
+          "start": 3.9568600000000003,
+          "end": 4.331860000000001
+        }
+      ],
+      "sha256": "2e3f7e8b36b54d7ce672bffd866401724a5f38d7bb53bcbd7e9f4ab6a5fac732",
+      "workletBitIdenticalToNode": false,
+      "workletVsNodeMaxError": 1.4901161193847656e-8,
+      "workletVsNodeMaxErrorDb": -156.5,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    },
+    {
+      "id": "vorne-tape-cathedral",
+      "speaker": "vorneTape",
+      "text": "The Echo isn't a prison. It's a cathedral.",
+      "durationS": 4.013,
+      "layers": 1,
+      "chromeRenderMs": 53.5,
+      "cpuPercentOfOneCore": 1.33,
+      "peakRaw": 0.6445,
+      "voicedRmsDbRaw": -22.4,
+      "wavGainDb": 2.4,
+      "visemeKeys": 33,
+      "words": [
+        {
+          "word": "The",
+          "start": 0.44,
+          "end": 0.569352
+        },
+        {
+          "word": "Echo",
+          "start": 0.569352,
+          "end": 0.924968
+        },
+        {
+          "word": "isn't",
+          "start": 0.924968,
+          "end": 1.3377189999999999
+        },
+        {
+          "word": "a",
+          "start": 1.3377189999999999,
+          "end": 1.421071
+        },
+        {
+          "word": "prison",
+          "start": 1.421071,
+          "end": 1.943846
+        },
+        {
+          "word": "It's",
+          "start": 2.443846,
+          "end": 2.6919180000000003
+        },
+        {
+          "word": "a",
+          "start": 2.6919180000000003,
+          "end": 2.77527
+        },
+        {
+          "word": "cathedral",
+          "start": 2.77527,
+          "end": 3.4920996000000004
+        }
+      ],
+      "sha256": "19a8eecd87ee88a8f0617e74c3bfa896bf9b677665598db4bee633f176ba73bb",
+      "workletBitIdenticalToNode": true,
+      "workletVsNodeMaxError": 0,
+      "workletVsNodeMaxErrorDb": null,
+      "workletMatchesNode": true,
+      "matchesGolden": true
+    }
+  ],
+  "checks": {
+    "every line rendered through the AudioWorklet": {
+      "pass": true,
+      "lines": 6
+    },
+    "worklet output matches the Node render (max error under -120 dB)": {
+      "pass": true,
+      "worstDb": -156.5
+    },
+    "renders match the golden hashes": {
+      "pass": true,
+      "updated": false
+    },
+    "one voice costs under 15% of one core (§8 mix budget)": {
+      "pass": true,
+      "worstPercent": 1.33
+    },
+    "echoChorusCost": {
+      "percentOfOneCore": 8.28,
+      "layers": 19
+    },
+    "gate line has a lip timeline": {
+      "pass": true,
+      "visemeKeys": 21
+    },
+    "lab page console clean": {
+      "pass": true,
+      "console": []
+    }
+  },
+  "asr": [
+    {
+      "wav": "evidence/p1/voice/asr/maren-let-me-out.wav",
+      "expected": "I remember you. Let me out.",
+      "dictation": "Irene and are you let you out",
+      "dictationWordAccuracy": 0.333,
+      "closedSetPick": "I remember you Let me out",
+      "closedSetCorrect": true,
+      "closedSetConfidence": 0.429,
+      "closedSetRunnerUp": "",
+      "closedSetRunnerUpConfidence": 0,
+      "closedSetSize": 20
+    },
+    {
+      "wav": "evidence/p1/voice/asr/echo-let-me-out.wav",
+      "expected": "I remember you. Let me out.",
+      "dictation": "A Irene it who led host",
+      "dictationWordAccuracy": 0,
+      "closedSetPick": "I remember who let me out",
+      "closedSetCorrect": false,
+      "closedSetConfidence": 0.255,
+      "closedSetRunnerUp": "",
+      "closedSetRunnerUpConfidence": 0,
+      "closedSetSize": 20
+    },
+    {
+      "wav": "evidence/p1/voice/asr/tess-light-low.wav",
+      "expected": "Thanks. Now keep your light low. They follow it.",
+      "dictation": "Then it hit the all rely a glow to a sommelier",
+      "dictationWordAccuracy": 0,
+      "closedSetPick": "Thanks Now keep your light low They saw it",
+      "closedSetCorrect": false,
+      "closedSetConfidence": 0.512,
+      "closedSetRunnerUp": "",
+      "closedSetRunnerUpConfidence": 0,
+      "closedSetSize": 20
+    },
+    {
+      "wav": "evidence/p1/voice/asr/carl-are-you-real.wav",
+      "expected": "Are you... real? We are all real, down here.",
+      "dictation": "A trio greedy what we are all read it here",
+      "dictationWordAccuracy": 0.333,
+      "closedSetPick": "Are you real We are all real down here",
+      "closedSetCorrect": true,
+      "closedSetConfidence": 0.407,
+      "closedSetRunnerUp": "",
+      "closedSetRunnerUpConfidence": 0,
+      "closedSetSize": 20
+    },
+    {
+      "wav": "evidence/p1/voice/asr/vorne-tape-cathedral.wav",
+      "expected": "The Echo isn't a prison. It's a cathedral.",
+      "dictation": "Fuerte a little flyover of their total favreau",
+      "dictationWordAccuracy": 0,
+      "closedSetPick": "The Echo is a prison It's a cathedral",
+      "closedSetCorrect": false,
+      "closedSetConfidence": 0.284,
+      "closedSetRunnerUp": "The Echo isn't a prison It's a cathedral",
+      "closedSetRunnerUpConfidence": 0.244,
+      "closedSetSize": 19
+    }
+  ]
+}

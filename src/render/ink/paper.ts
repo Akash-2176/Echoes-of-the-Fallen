@@ -1,6 +1,8 @@
 /* Procedural paper (§5 ink pipeline step 8): fibres, grain and a faint vignette, generated once
-   at load from the world seed. P0 provides the 2D version used by interface pages (consent form,
-   unsupported page). The TSL pass that multiplies the 3D frame arrives with the ink pipeline in P1. */
+   at load from the world seed. The same tile serves interface pages (consent form, unsupported
+   page, journal) through the 2D canvas, and the 3D frame, where the ink pipeline uploads it once
+   and multiplies it in screen space. This module stays free of three.js so the consent form
+   never waits for the renderer chunk. */
 
 import { stream } from '../../core/rng';
 import { PAPER_BONE } from '../../core/tuning';
@@ -100,3 +102,4 @@ export function fillPaper(ctx: CanvasRenderingContext2D, width: number, height: 
   ctx.fillStyle = v;
   ctx.fillRect(0, 0, width, height);
 }
+

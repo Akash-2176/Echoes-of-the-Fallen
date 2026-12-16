@@ -1,0 +1,62 @@
+﻿[
+    {
+        "wav":  "evidence/p1/voice/asr/maren-let-me-out.wav",
+        "expected":  "I remember you. Let me out.",
+        "dictation":  "Irene and are you let you out",
+        "dictationWordAccuracy":  0.333,
+        "closedSetPick":  "I remember you Let me out",
+        "closedSetCorrect":  true,
+        "closedSetConfidence":  0.429,
+        "closedSetRunnerUp":  "",
+        "closedSetRunnerUpConfidence":  0,
+        "closedSetSize":  20
+    },
+    {
+        "wav":  "evidence/p1/voice/asr/echo-let-me-out.wav",
+        "expected":  "I remember you. Let me out.",
+        "dictation":  "A Irene it who led host",
+        "dictationWordAccuracy":  0,
+        "closedSetPick":  "I remember who let me out",
+        "closedSetCorrect":  false,
+        "closedSetConfidence":  0.255,
+        "closedSetRunnerUp":  "",
+        "closedSetRunnerUpConfidence":  0,
+        "closedSetSize":  20
+    },
+    {
+        "wav":  "evidence/p1/voice/asr/tess-light-low.wav",
+        "expected":  "Thanks. Now keep your light low. They follow it.",
+        "dictation":  "Then it hit the all rely a glow to a sommelier",
+        "dictationWordAccuracy":  0,
+        "closedSetPick":  "Thanks Now keep your light low They saw it",
+        "closedSetCorrect":  false,
+        "closedSetConfidence":  0.512,
+        "closedSetRunnerUp":  "",
+        "closedSetRunnerUpConfidence":  0,
+        "closedSetSize":  20
+    },
+    {
+        "wav":  "evidence/p1/voice/asr/carl-are-you-real.wav",
+        "expected":  "Are you... real? We are all real, down here.",
+        "dictation":  "A trio greedy what we are all read it here",
+        "dictationWordAccuracy":  0.333,
+        "closedSetPick":  "Are you real We are all real down here",
+        "closedSetCorrect":  true,
+        "closedSetConfidence":  0.407,
+        "closedSetRunnerUp":  "",
+        "closedSetRunnerUpConfidence":  0,
+        "closedSetSize":  20
+    },
+    {
+        "wav":  "evidence/p1/voice/asr/vorne-tape-cathedral.wav",
+        "expected":  "The Echo isn\u0027t a prison. It\u0027s a cathedral.",
+        "dictation":  "Fuerte a little flyover of their total favreau",
+        "dictationWordAccuracy":  0,
+        "closedSetPick":  "The Echo is a prison It\u0027s a cathedral",
+        "closedSetCorrect":  false,
+        "closedSetConfidence":  0.284,
+        "closedSetRunnerUp":  "The Echo isn\u0027t a prison It\u0027s a cathedral",
+        "closedSetRunnerUpConfidence":  0.244,
+        "closedSetSize":  19
+    }
+]

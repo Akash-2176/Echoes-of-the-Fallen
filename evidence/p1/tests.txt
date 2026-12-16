@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 D:/Games/Game_Web/echoes
+
+
+ Test Files  8 passed (8)
+      Tests  65 passed (65)
+   Start at  17:26:31
+   Duration  13.53s (tests 96%, import 3%, transform 1%)
+

@@ -1,0 +1,7 @@
+step,expected,what happened,pass (yes/no)
+A2,find bar 1/1 and amber highlight on "Lake Hollow",,
+A3,find bar 1/1 and amber highlight on "thirty-nine years",,
+A4,find bar 0/0 for "basement",,
+B2,Narrator reads heading then dateline then sentences in order,,
+C2,drag selects and copies "flashlight, two batteries",,
+tester,Chrome version,,

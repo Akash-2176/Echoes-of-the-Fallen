@@ -1,0 +1,816 @@
+{
+  "startedAt": "2026-12-16T11:44:41.535Z",
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "checks": {
+    "12 distinct mouth shapes: lips shut for M/B/P, widest for AA": {
+      "pass": true,
+      "rest": 5.44,
+      "MBP": 0.52,
+      "FV": 4.13,
+      "TH": 11.5,
+      "LTDN": 12.82,
+      "KG": 15.25,
+      "SZ": 8.87,
+      "R": 10.56,
+      "OO": 7.71,
+      "AA": 33.21,
+      "OH": 21.24,
+      "EE": 11.68
+    },
+    "the frames follow the face model (ink between the lips tracks the modelled gap)": {
+      "pass": true,
+      "r": 0.897
+    },
+    "the mouth follows the voice (opening correlates with loudness, best within one frame of zero lag)": {
+      "pass": true,
+      "best": {
+        "lagFrames": 1,
+        "r": 0.591
+      },
+      "zeroLag": {
+        "lagFrames": 0,
+        "r": 0.555
+      }
+    },
+    "lips shut on every M, B and P of the line": {
+      "pass": true,
+      "closed": [
+        {
+          "t": 0.823,
+          "frame": 26,
+          "gapMm": 0.93
+        },
+        {
+          "t": 1.021,
+          "frame": 33,
+          "gapMm": 0.52
+        },
+        {
+          "t": 2.369,
+          "frame": 72,
+          "gapMm": 0.52
+        }
+      ]
+    },
+    "console clean": {
+      "pass": true,
+      "lines": []
+    }
+  },
+  "chrome": "Chrome/158.0.8127.108",
+  "head": {
+    "character": "maren",
+    "controls": 30,
+    "primitives": 30,
+    "triangles": 12000,
+    "vertices": 6019,
+    "interiorVertices": 561,
+    "cached": false,
+    "gpuMs": 175.36000000312924,
+    "totalMs": 3421.515000000596
+  },
+  "visemeLipGapMm": {
+    "rest": 5.44,
+    "MBP": 0.52,
+    "FV": 4.13,
+    "TH": 11.5,
+    "LTDN": 12.82,
+    "KG": 15.25,
+    "SZ": 8.87,
+    "R": 10.56,
+    "OO": 7.71,
+    "AA": 33.21,
+    "OH": 21.24,
+    "EE": 11.68
+  },
+  "frames": [
+    {
+      "t": 0,
+      "gapMm": 5.44,
+      "mouthInkPx": 3290,
+      "voiceRms": 0
+    },
+    {
+      "t": 0.033,
+      "gapMm": 5.44,
+      "mouthInkPx": 3290,
+      "voiceRms": 0
+    },
+    {
+      "t": 0.067,
+      "gapMm": 5.44,
+      "mouthInkPx": 3290,
+      "voiceRms": 0
+    },
+    {
+      "t": 0.1,
+      "gapMm": 6.16,
+      "mouthInkPx": 3447,
+      "voiceRms": 0
+    },
+    {
+      "t": 0.133,
+      "gapMm": 13.32,
+      "mouthInkPx": 4681,
+      "voiceRms": 0.0003
+    },
+    {
+      "t": 0.167,
+      "gapMm": 15.16,
+      "mouthInkPx": 4954,
+      "voiceRms": 0.0006
+    },
+    {
+      "t": 0.2,
+      "gapMm": 15.16,
+      "mouthInkPx": 4954,
+      "voiceRms": 0.0008
+    },
+    {
+      "t": 0.233,
+      "gapMm": 15.16,
+      "mouthInkPx": 4954,
+      "voiceRms": 0.0009
+    },
+    {
+      "t": 0.267,
+      "gapMm": 15.16,
+      "mouthInkPx": 4982,
+      "voiceRms": 0.0008
+    },
+    {
+      "t": 0.3,
+      "gapMm": 15.16,
+      "mouthInkPx": 4982,
+      "voiceRms": 0.0006
+    },
+    {
+      "t": 0.333,
+      "gapMm": 15.16,
+      "mouthInkPx": 4938,
+      "voiceRms": 0.0003
+    },
+    {
+      "t": 0.367,
+      "gapMm": 15.16,
+      "mouthInkPx": 4938,
+      "voiceRms": 0.0001
+    },
+    {
+      "t": 0.4,
+      "gapMm": 15.16,
+      "mouthInkPx": 4938,
+      "voiceRms": 0
+    },
+    {
+      "t": 0.433,
+      "gapMm": 21.23,
+      "mouthInkPx": 5287,
+      "voiceRms": 0.1599
+    },
+    {
+      "t": 0.467,
+      "gapMm": 33.05,
+      "mouthInkPx": 6110,
+      "voiceRms": 0.1916
+    },
+    {
+      "t": 0.5,
+      "gapMm": 33.21,
+      "mouthInkPx": 6089,
+      "voiceRms": 0.2049
+    },
+    {
+      "t": 0.533,
+      "gapMm": 33.21,
+      "mouthInkPx": 6089,
+      "voiceRms": 0.1622
+    },
+    {
+      "t": 0.567,
+      "gapMm": 33.21,
+      "mouthInkPx": 6089,
+      "voiceRms": 0.1075
+    },
+    {
+      "t": 0.6,
+      "gapMm": 33.21,
+      "mouthInkPx": 6114,
+      "voiceRms": 0.1119
+    },
+    {
+      "t": 0.633,
+      "gapMm": 33.21,
+      "mouthInkPx": 6114,
+      "voiceRms": 0.1117
+    },
+    {
+      "t": 0.667,
+      "gapMm": 19.96,
+      "mouthInkPx": 4576,
+      "voiceRms": 0.0597
+    },
+    {
+      "t": 0.7,
+      "gapMm": 10.56,
+      "mouthInkPx": 3284,
+      "voiceRms": 0.0581
+    },
+    {
+      "t": 0.733,
+      "gapMm": 10.3,
+      "mouthInkPx": 3779,
+      "voiceRms": 0.069
+    },
+    {
+      "t": 0.767,
+      "gapMm": 9.81,
+      "mouthInkPx": 4268,
+      "voiceRms": 0.0562
+    },
+    {
+      "t": 0.8,
+      "gapMm": 9.48,
+      "mouthInkPx": 4206,
+      "voiceRms": 0.0429
+    },
+    {
+      "t": 0.833,
+      "gapMm": 2.92,
+      "mouthInkPx": 2173,
+      "voiceRms": 0.0225
+    },
+    {
+      "t": 0.867,
+      "gapMm": 0.93,
+      "mouthInkPx": 1491,
+      "voiceRms": 0.0361
+    },
+    {
+      "t": 0.9,
+      "gapMm": 8.84,
+      "mouthInkPx": 3854,
+      "voiceRms": 0.1294
+    },
+    {
+      "t": 0.933,
+      "gapMm": 11.68,
+      "mouthInkPx": 4555,
+      "voiceRms": 0.1729
+    },
+    {
+      "t": 0.967,
+      "gapMm": 11.68,
+      "mouthInkPx": 4555,
+      "voiceRms": 0.163
+    },
+    {
+      "t": 1,
+      "gapMm": 10.98,
+      "mouthInkPx": 4410,
+      "voiceRms": 0.0617
+    },
+    {
+      "t": 1.033,
+      "gapMm": 2.83,
+      "mouthInkPx": 2099,
+      "voiceRms": 0.0224
+    },
+    {
+      "t": 1.067,
+      "gapMm": 0.52,
+      "mouthInkPx": 1378,
+      "voiceRms": 0.0186
+    },
+    {
+      "t": 1.1,
+      "gapMm": 0.52,
+      "mouthInkPx": 1404,
+      "voiceRms": 0.0024
+    },
+    {
+      "t": 1.133,
+      "gapMm": 1.05,
+      "mouthInkPx": 1543,
+      "voiceRms": 0.0416
+    },
+    {
+      "t": 1.167,
+      "gapMm": 7.26,
+      "mouthInkPx": 3009,
+      "voiceRms": 0.0613
+    },
+    {
+      "t": 1.2,
+      "gapMm": 9.03,
+      "mouthInkPx": 3371,
+      "voiceRms": 0.0866
+    },
+    {
+      "t": 1.233,
+      "gapMm": 9.03,
+      "mouthInkPx": 3371,
+      "voiceRms": 0.0753
+    },
+    {
+      "t": 1.267,
+      "gapMm": 9.59,
+      "mouthInkPx": 3730,
+      "voiceRms": 0.0605
+    },
+    {
+      "t": 1.3,
+      "gapMm": 11.53,
+      "mouthInkPx": 4528,
+      "voiceRms": 0.0385
+    },
+    {
+      "t": 1.333,
+      "gapMm": 11.68,
+      "mouthInkPx": 4555,
+      "voiceRms": 0.0351
+    },
+    {
+      "t": 1.367,
+      "gapMm": 10.38,
+      "mouthInkPx": 4200,
+      "voiceRms": 0.0868
+    },
+    {
+      "t": 1.4,
+      "gapMm": 7.75,
+      "mouthInkPx": 2486,
+      "voiceRms": 0.1164
+    },
+    {
+      "t": 1.433,
+      "gapMm": 7.71,
+      "mouthInkPx": 2461,
+      "voiceRms": 0.1113
+    },
+    {
+      "t": 1.467,
+      "gapMm": 7.71,
+      "mouthInkPx": 2461,
+      "voiceRms": 0.087
+    },
+    {
+      "t": 1.5,
+      "gapMm": 7.71,
+      "mouthInkPx": 2468,
+      "voiceRms": 0.0765
+    },
+    {
+      "t": 1.533,
+      "gapMm": 7.71,
+      "mouthInkPx": 2468,
+      "voiceRms": 0.059
+    },
+    {
+      "t": 1.567,
+      "gapMm": 7.71,
+      "mouthInkPx": 2468,
+      "voiceRms": 0.0514
+    },
+    {
+      "t": 1.6,
+      "gapMm": 7.68,
+      "mouthInkPx": 2456,
+      "voiceRms": 0.0478
+    },
+    {
+      "t": 1.633,
+      "gapMm": 6.19,
+      "mouthInkPx": 3053,
+      "voiceRms": 0.0016
+    },
+    {
+      "t": 1.667,
+      "gapMm": 5.44,
+      "mouthInkPx": 3292,
+      "voiceRms": 0
+    },
+    {
+      "t": 1.7,
+      "gapMm": 5.44,
+      "mouthInkPx": 3292,
+      "voiceRms": 0
+    },
+    {
+      "t": 1.733,
+      "gapMm": 5.44,
+      "mouthInkPx": 3292,
+      "voiceRms": 0
+    },
+    {
+      "t": 1.767,
+      "gapMm": 6.19,
+      "mouthInkPx": 3412,
+      "voiceRms": 0.0001
+    },
+    {
+      "t": 1.8,
+      "gapMm": 13.37,
+      "mouthInkPx": 4642,
+      "voiceRms": 0.0003
+    },
+    {
+      "t": 1.833,
+      "gapMm": 15.16,
+      "mouthInkPx": 4941,
+      "voiceRms": 0.0006
+    },
+    {
+      "t": 1.867,
+      "gapMm": 15.16,
+      "mouthInkPx": 4941,
+      "voiceRms": 0.0008
+    },
+    {
+      "t": 1.9,
+      "gapMm": 15.16,
+      "mouthInkPx": 4941,
+      "voiceRms": 0.0009
+    },
+    {
+      "t": 1.933,
+      "gapMm": 15.16,
+      "mouthInkPx": 4964,
+      "voiceRms": 0.0009
+    },
+    {
+      "t": 1.967,
+      "gapMm": 15.16,
+      "mouthInkPx": 4964,
+      "voiceRms": 0.0006
+    },
+    {
+      "t": 2,
+      "gapMm": 15.16,
+      "mouthInkPx": 4976,
+      "voiceRms": 0.0004
+    },
+    {
+      "t": 2.033,
+      "gapMm": 15.16,
+      "mouthInkPx": 4976,
+      "voiceRms": 0.0001
+    },
+    {
+      "t": 2.067,
+      "gapMm": 15.16,
+      "mouthInkPx": 4976,
+      "voiceRms": 0
+    },
+    {
+      "t": 2.1,
+      "gapMm": 15.13,
+      "mouthInkPx": 4968,
+      "voiceRms": 0.0156
+    },
+    {
+      "t": 2.133,
+      "gapMm": 13.59,
+      "mouthInkPx": 4317,
+      "voiceRms": 0.0437
+    },
+    {
+      "t": 2.167,
+      "gapMm": 12.82,
+      "mouthInkPx": 4324,
+      "voiceRms": 0.068
+    },
+    {
+      "t": 2.2,
+      "gapMm": 12.32,
+      "mouthInkPx": 4269,
+      "voiceRms": 0.095
+    },
+    {
+      "t": 2.233,
+      "gapMm": 11.68,
+      "mouthInkPx": 4560,
+      "voiceRms": 0.1326
+    },
+    {
+      "t": 2.267,
+      "gapMm": 11.68,
+      "mouthInkPx": 4543,
+      "voiceRms": 0.1249
+    },
+    {
+      "t": 2.3,
+      "gapMm": 11.75,
+      "mouthInkPx": 4493,
+      "voiceRms": 0.0551
+    },
+    {
+      "t": 2.333,
+      "gapMm": 12.59,
+      "mouthInkPx": 4310,
+      "voiceRms": 0.0014
+    },
+    {
+      "t": 2.367,
+      "gapMm": 7.5,
+      "mouthInkPx": 3000,
+      "voiceRms": 0.018
+    },
+    {
+      "t": 2.4,
+      "gapMm": 0.52,
+      "mouthInkPx": 1385,
+      "voiceRms": 0.0225
+    },
+    {
+      "t": 2.433,
+      "gapMm": 5.4,
+      "mouthInkPx": 2893,
+      "voiceRms": 0.0536
+    },
+    {
+      "t": 2.467,
+      "gapMm": 11.68,
+      "mouthInkPx": 4555,
+      "voiceRms": 0.0702
+    },
+    {
+      "t": 2.5,
+      "gapMm": 11.68,
+      "mouthInkPx": 4551,
+      "voiceRms": 0.0675
+    },
+    {
+      "t": 2.533,
+      "gapMm": 11.68,
+      "mouthInkPx": 4551,
+      "voiceRms": 0.1188
+    },
+    {
+      "t": 2.567,
+      "gapMm": 21.27,
+      "mouthInkPx": 5529,
+      "voiceRms": 0.124
+    },
+    {
+      "t": 2.6,
+      "gapMm": 33.21,
+      "mouthInkPx": 6124,
+      "voiceRms": 0.1531
+    },
+    {
+      "t": 2.633,
+      "gapMm": 33.21,
+      "mouthInkPx": 6124,
+      "voiceRms": 0.1324
+    },
+    {
+      "t": 2.667,
+      "gapMm": 33.21,
+      "mouthInkPx": 6115,
+      "voiceRms": 0.118
+    },
+    {
+      "t": 2.7,
+      "gapMm": 33.21,
+      "mouthInkPx": 6115,
+      "voiceRms": 0.1082
+    },
+    {
+      "t": 2.733,
+      "gapMm": 33.21,
+      "mouthInkPx": 6115,
+      "voiceRms": 0.0998
+    },
+    {
+      "t": 2.767,
+      "gapMm": 33.21,
+      "mouthInkPx": 6110,
+      "voiceRms": 0.1006
+    },
+    {
+      "t": 2.8,
+      "gapMm": 33.21,
+      "mouthInkPx": 6110,
+      "voiceRms": 0.0469
+    },
+    {
+      "t": 2.833,
+      "gapMm": 23.41,
+      "mouthInkPx": 5223,
+      "voiceRms": 0.003
+    },
+    {
+      "t": 2.867,
+      "gapMm": 12.82,
+      "mouthInkPx": 4337,
+      "voiceRms": 0.001
+    },
+    {
+      "t": 2.9,
+      "gapMm": 11.02,
+      "mouthInkPx": 3972,
+      "voiceRms": 0.0087
+    },
+    {
+      "t": 2.933,
+      "gapMm": 5.74,
+      "mouthInkPx": 3358,
+      "voiceRms": 0
+    },
+    {
+      "t": 2.967,
+      "gapMm": 5.44,
+      "mouthInkPx": 3328,
+      "voiceRms": 0
+    },
+    {
+      "t": 3,
+      "gapMm": 5.44,
+      "mouthInkPx": 3312,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.033,
+      "gapMm": 5.44,
+      "mouthInkPx": 3312,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.067,
+      "gapMm": 5.44,
+      "mouthInkPx": 3312,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.1,
+      "gapMm": 5.44,
+      "mouthInkPx": 3282,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.133,
+      "gapMm": 5.44,
+      "mouthInkPx": 3282,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.167,
+      "gapMm": 5.44,
+      "mouthInkPx": 3319,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.2,
+      "gapMm": 5.44,
+      "mouthInkPx": 3319,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.233,
+      "gapMm": 5.44,
+      "mouthInkPx": 3319,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.267,
+      "gapMm": 5.44,
+      "mouthInkPx": 3275,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.3,
+      "gapMm": 5.44,
+      "mouthInkPx": 3275,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.333,
+      "gapMm": 5.44,
+      "mouthInkPx": 3264,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.367,
+      "gapMm": 5.44,
+      "mouthInkPx": 3264,
+      "voiceRms": 0
+    },
+    {
+      "t": 3.4,
+      "gapMm": 5.44,
+      "mouthInkPx": 3264,
+      "voiceRms": 0
+    }
+  ],
+  "voiceToMouthLag": [
+    {
+      "lagFrames": -4,
+      "r": 0.124
+    },
+    {
+      "lagFrames": -3,
+      "r": 0.187
+    },
+    {
+      "lagFrames": -2,
+      "r": 0.29
+    },
+    {
+      "lagFrames": -1,
+      "r": 0.427
+    },
+    {
+      "lagFrames": 0,
+      "r": 0.555
+    },
+    {
+      "lagFrames": 1,
+      "r": 0.591
+    },
+    {
+      "lagFrames": 2,
+      "r": 0.513
+    },
+    {
+      "lagFrames": 3,
+      "r": 0.388
+    },
+    {
+      "lagFrames": 4,
+      "r": 0.239
+    }
+  ],
+  "head-maren": {
+    "character": "maren",
+    "controls": 30,
+    "primitives": 30,
+    "triangles": 12000,
+    "vertices": 6019,
+    "interiorVertices": 586,
+    "cached": true,
+    "gpuMs": 0,
+    "totalMs": 7.894999999552965
+  },
+  "head-tess": {
+    "character": "tess",
+    "controls": 30,
+    "primitives": 30,
+    "triangles": 12000,
+    "vertices": 6002,
+    "interiorVertices": 561,
+    "cached": false,
+    "gpuMs": 157.88500000163913,
+    "totalMs": 3315.875
+  },
+  "head-carl": {
+    "character": "carl",
+    "controls": 30,
+    "primitives": 30,
+    "triangles": 12000,
+    "vertices": 6002,
+    "interiorVertices": 579,
+    "cached": false,
+    "gpuMs": 152.72500000149012,
+    "totalMs": 3037.0149999968708
+  },
+  "head-thomas": {
+    "character": "thomas",
+    "controls": 30,
+    "primitives": 28,
+    "triangles": 12000,
+    "vertices": 6002,
+    "interiorVertices": 562,
+    "cached": false,
+    "gpuMs": 154.19500000029802,
+    "totalMs": 3122.050000000745
+  },
+  "head-vorne": {
+    "character": "vorne",
+    "controls": 30,
+    "primitives": 30,
+    "triangles": 12000,
+    "vertices": 6002,
+    "interiorVertices": 572,
+    "cached": false,
+    "gpuMs": 150.4699999988079,
+    "totalMs": 3049.995000001043
+  },
+  "head-ruth": {
+    "character": "ruth",
+    "controls": 30,
+    "primitives": 28,
+    "triangles": 12000,
+    "vertices": 6002,
+    "interiorVertices": 561,
+    "cached": false,
+    "gpuMs": 149.20500000193715,
+    "totalMs": 3338.050000000745
+  },
+  "finishedAt": "2026-12-16T11:45:37.187Z"
+}

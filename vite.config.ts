@@ -10,6 +10,9 @@ const isolationHeaders = {
 export default defineConfig({
   server: { headers: isolationHeaders },
   preview: { headers: isolationHeaders },
+  /* Worklets and workers are ES modules: in dev they import the game's modules directly, and
+     the build bundles each into one file. */
+  worker: { format: 'es' },
   build: {
     target: 'esnext',
     assetsInlineLimit: 0,

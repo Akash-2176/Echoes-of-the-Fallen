@@ -1,0 +1,122 @@
+{
+  "startedAt": "2026-12-16T11:55:17.648Z",
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "checks": {
+    "the page is live HTML drawn with HTML-in-Canvas": {
+      "pass": true,
+      "mode": "html-in-canvas"
+    },
+    "writing appears stroke by stroke (ink grows with pen time)": {
+      "pass": true,
+      "counts": [
+        {
+          "frac": 0,
+          "inkPx": 1048
+        },
+        {
+          "frac": 0.1,
+          "inkPx": 1384
+        },
+        {
+          "frac": 0.3,
+          "inkPx": 2131
+        },
+        {
+          "frac": 0.6,
+          "inkPx": 3345
+        },
+        {
+          "frac": 1,
+          "inkPx": 5539
+        }
+      ],
+      "inkAddedOverBaseline": [
+        0,
+        336,
+        1083,
+        2297,
+        4491
+      ]
+    },
+    "dragging across the 3D page selects the real text": {
+      "pass": true,
+      "selected": "flashlight, two batteries",
+      "from": {
+        "x": 1102.1712018105934,
+        "y": 549.9064592289337
+      },
+      "to": {
+        "x": 1293.5179521113012,
+        "y": 565.2397502544679
+      }
+    },
+    "the selection repaints the page texture (live)": {
+      "pass": true,
+      "paintsBefore": 178,
+      "paintsAfter": 193
+    },
+    "the selection highlight is drawn on the 3D page": {
+      "pass": true,
+      "amberPixelsSelected": 3354,
+      "amberPixelsCleared": 0
+    },
+    "the find phrase sits within one written line": {
+      "pass": true,
+      "phrase": "thirty-nine years"
+    },
+    "find locates a phrase on the page and highlights it": {
+      "pass": true,
+      "found": true,
+      "selection": "thirty-nine years",
+      "amberPixels": 2315
+    },
+    "screen readers get the page text": {
+      "pass": true,
+      "roles": [
+        "RootWebArea",
+        "Canvas",
+        "article",
+        "heading",
+        "paragraph",
+        "StaticText",
+        "InlineTextBox"
+      ],
+      "sample": "Ashmoor October 2026 The road up from Lake Hollow is gravel now. Dad fished that lake every Sunday and never once looked up at this hill. The gate is open. Nobo"
+    },
+    "console clean": {
+      "pass": true,
+      "lines": []
+    }
+  },
+  "chrome": "Chrome/158.0.8127.108",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": ""
+  },
+  "page": {
+    "mode": "html-in-canvas",
+    "writeDuration": 68.66909113062248,
+    "text": "Ashmoor October 2026 The road up from Lake Hollow is gravel now. Dad fished that lake every Sunday and never once looked up at this hill. The gate is open. Nobody shuts a place in 1987 and leaves the gate open for thirty-nine years. I have the flashlight, two batteries and this book. If I forget why I came, read this. You came for him."
+  },
+  "pageLines": [
+    "Ashmoor ",
+    "October 2026 ",
+    "The road up from Lake Hollow is gravel ",
+    "now. Dad fished that lake every Sunday ",
+    "and never once looked up at this hill. ",
+    "The gate is open. Nobody shuts a place ",
+    "in 1987 and leaves the gate open for ",
+    "thirty-nine years. ",
+    "I have the flashlight, two batteries and ",
+    "this book. If I forget why I came, read ",
+    "this. You came for him. "
+  ],
+  "axText": "Ashmoor October 2026 The road up from Lake Hollow is gravel now. Dad fished that lake every Sunday and never once looked up at this hill. The gate is open. Nobody shuts a place in 1987 and leaves the gate open for thirty-nine years. I have the flashlight, two batteries and this book. If I forget why I came, read this. You came for him. ",
+  "finishedAt": "2026-12-16T11:56:17.514Z"
+}
