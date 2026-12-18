@@ -1,0 +1,18 @@
+PASS  consent form drawn under 2 s  {"ms":340}
+PASS  Level 1 starts with no errors  {"errors":[]}
+PASS  first playable under 8 s on first visit  {"msFromLoad":3153,"msFromSign":2794,"terrain":{"terrainMs":2338.5250000059605,"workerMs":2145.0349999964237,"cached":false}}
+PASS  the car drives up the road with the radio on  {"metres":83,"lines":["Vorne, on the radio: ...repeat. This is Ashmoor Research Facility.","Vorne, on the radio: If anyone receives this signal, do not approach."]}
+PASS  arrival: out of the car at the gate  {"beat":"grounds","feet":{"x":-8.258969196833638,"y":259.2999701176773,"z":-241.4866463622793}}
+PASS  guard hut: radio lifted, keycard taken, journal read  {"focused":["dead-radio","keycard","journal"],"flags":{"tess_helped":false,"tess_left":false,"tess_taken":false,"journal_read":true,"has_keycard":true,"tower_1":false,"tower_2":false,"tower_3":false,"tower_4":false,"signal_complete":false,"pip_offered":false,"door_reached":false}}
+PASS  Choice 1 made physically: Tess helped by her hand  {"focused":"tess-hand","beat":"ridge","mode":"walk","eyeY":263.3975190026702,"feet":{"x":-2.5923040569802307,"y":261.8775190183983,"z":-262.52750358224955},"tessHand":{"x":-2.99232492136349,"y":262.20067192003546,"z":-259.32751488881485},"flags":{"tess_helped":true,"tess_left":false,"tess_taken":fal
+PASS  all four relay towers repaired by holding interact; the signal completes  {"focused":[{"focused":"tower-1","tries":1},{"focused":"tower-2","tries":2},{"focused":"tower-3","tries":1},{"focused":"tower-4","tries":1}],"flags":{"tess_helped":true,"tess_left":false,"tess_taken":false,"journal_read":true,"has_keycard":true,"tower_1":true,"tower_2":true,"tower_3":true,"tower_4":
+PASS  the desktop radio is offered, with a plain decline  {"buttons":["Take the radio","Leave it"]}
+PASS  nightfall: the first Walker crosses the fence far off, then they come out  {"night":1,"alive":1,"spawned":2,"firstFenceCrossing":true}
+PASS  frame time p95 under 16.7 ms (low-power adapter, 1920 x 1080, night)  {"p95Ms":7.02,"meanMs":6.94,"adapter":{"vendor":"nvidia","architecture":"lovelace","description":"","requested":"low-power"}}
+PASS  draw calls within the Ridge budget (350)  {"drawCalls":64}
+PASS  triangles on screen under 1.2 M  {"triangles":438486}
+PASS  GPU memory under 900 MB  {"mb":253.2}
+PASS  JS heap under 600 MB  {"mb":133.7}
+PASS  the facility door ends Level 1 (end card)  {"focused":"door","tries":1,"beat":"done"}
+PASS  no runtime errors through the run  {"errors":[],"console":[]}
+PASS  first playable under 3 s from cache  {"msFromLoad":1631,"msFromSign":1399,"terrain":{"terrainMs":242.0600000023842,"workerMs":36.275000005960464,"cached":true}}

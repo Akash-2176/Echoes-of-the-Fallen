@@ -22,7 +22,9 @@ import { createServer } from 'vite';
 import { hostGpus } from './host-gpus.mjs';
 import { decodePng } from './lib/png.mjs';
 
-const OUT = 'evidence/p1/ink';
+/* --out <dir> writes elsewhere (the P2 regression run keeps the committed P1 evidence). */
+const outAt = process.argv.indexOf('--out');
+const OUT = outAt > 0 ? process.argv[outAt + 1] : 'evidence/p1/ink';
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const SKIP_HEADFUL = process.argv.includes('--skip-headful');
 const W = 1920, H = 1080;
@@ -41,7 +43,7 @@ const check = (name, pass, detail = {}) => { report.checks[name] = { pass, ...de
 const pct = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : null; };
 const stats = (arr) => ({ n: arr.length, p50: pct(arr, 0.5), p95: pct(arr, 0.95), max: arr.length ? Math.max(...arr) : null });
 
-const server = await createServer({ server: { port: 5197, strictPort: true }, logLevel: 'error' });
+const server = await createServer({ server: { port: 5197, strictPort: true, hmr: false, watch: null }, logLevel: 'error' });
 await server.listen();
 
 async function openLab(headless, query = '') {

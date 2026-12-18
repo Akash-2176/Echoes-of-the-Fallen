@@ -14,12 +14,12 @@ import {
   unpackRGBToNormal, convertToTexture, float, length, luminance, max, mix, normalize, perspectiveDepthToViewZ, pow,
   screenCoordinate, screenSize, screenUV, select, smoothstep, step, texture, uniform, vec2, vec3, vec4,
 } from 'three/tsl';
-import { INK, PAPER_BONE, ZONE_COLOURS } from '../../core/tuning';
+import { INK, PAPER_BONE, ZONE_COLOURS, ZONE_FOG } from '../../core/tuning';
 import { paperTile } from './paper';
 import { colourUniform, setColour } from '../renderer';
 import { createGBuffer, hullInk, hullProjYY } from './gbuffer';
 import { lightBands, lightTint } from './light-bands';
-import { sobelEdges } from './sobel';
+import { edgeFadeFar, sobelEdges } from './sobel';
 import { WobbleBoil } from './wobble-boil';
 import { Hatching } from './hatching';
 import { EchoBleed } from './echo-bleed';
@@ -52,6 +52,12 @@ export class InkPipeline {
   readonly fogColour = colourUniform('#ffffff');
   /** The practical light's colour, which tints the lit band. */
   readonly lightColour = colourUniform('#ffffff');
+  /** Fog distances (§5 "the one gradient"): per zone, and moved by the Ridge's dusk. */
+  readonly fogNear = uniform(INK.fogNearM);
+  readonly fogFar = uniform(INK.fogFarM);
+  readonly fogMax = uniform(INK.fogMax);
+  /** Paper value multiplier (1 by day; the Ridge's night lowers it so night reads as night). */
+  readonly exposure = uniform(1);
   private readonly near = uniform(0.05);
   private readonly far = uniform(2000);
   private readonly projInverse = uniform(new Matrix4());
@@ -78,6 +84,15 @@ export class InkPipeline {
     setColour(this.fogColour, z.base);
     const light: string | undefined = z.light[0];
     setColour(this.lightColour, light ?? PAPER_BONE);
+    const f = ZONE_FOG[zone];
+    this.setFog(f.nearM, f.farM, f.max);
+    edgeFadeFar.value = f.edgeFadeFarM;
+  }
+
+  setFog(nearM: number, farM: number, maxAmount: number): void {
+    this.fogNear.value = nearM;
+    this.fogFar.value = farM;
+    this.fogMax.value = maxAmount;
   }
 
   /** Call after the renderer or camera changes size or field of view. */
@@ -144,8 +159,8 @@ export class InkPipeline {
     /* Live documents keep their own texture (handwriting on paper), shaded by the bands. */
     const doc = float(1).sub(step(0.2, tId.sample(uv).a.sub(0.5).abs())).mul(on(2));
     const docColour = tAlbedo.sample(uv).rgb.mul(pow(bands.tone, float(INK.documentToneGamma)));
-    const tinted = mix(paper.mul(bands.tone).mul(lightTint(this.lightColour, bands.litAmount)), docColour, doc);
-    const fog = max(smoothstep(INK.fogNearM, INK.fogFarM, dist).mul(INK.fogMax), sky);
+    const tinted = mix(paper.mul(bands.tone).mul(lightTint(this.lightColour, bands.litAmount)).mul(this.exposure), docColour, doc);
+    const fog = max(smoothstep(this.fogNear, this.fogFar, dist).mul(this.fogMax), sky);
     const fogged = mix(tinted, this.fogColour.mul(paper.div(paperBone)), fog);
 
     /* 5, 6. Wobble (boil is the seed stepping inside it). */

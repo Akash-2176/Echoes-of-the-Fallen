@@ -15,7 +15,7 @@
    Eyes are separate spheres in carved sockets, with upper lids that close for blinks. */
 
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Mesh, SphereGeometry,
+  BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Group, Mesh, SphereGeometry, TubeGeometry, Vector3,
 } from 'three';
 import { MeshStandardNodeMaterial, type Node, type WebGPURenderer } from 'three/webgpu';
 import { abs, attribute, clamp, dot, float, length, max, mix, normalize, positionLocal, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
@@ -25,6 +25,7 @@ import {
 import { fieldCpu, meshOnGpu, shade, simplify, trianglesCpu, weld, type Grid } from './mesher';
 import { GeneratorCache, opfsStore, packMesh, unpackMesh, type PackedMesh } from './opfs-cache';
 import { FACE, FACE_HAIR_SPOT, FACE_PRESETS, VISEME_SHAPES, WORLD_SEED } from '../core/tuning';
+import { MAREN_FACE_AGE_65 } from '../core/tuning';
 import { spotBlack } from '../render/ink/gbuffer';
 import { VISEMES } from '../audio/phonemes';
 import type { VisemeKey } from '../audio/prosody';
@@ -53,7 +54,23 @@ export function faceControls(overrides: Partial<FaceControls> = {}): FaceControl
   return c;
 }
 
-export const characterControls = (who: Character): FaceControls => faceControls(FACE_PRESETS[who] as Partial<FaceControls>);
+/** Maren is 65 (§3 D-01): her controls come from MAREN_FACE_AGE_65, not the P1 preset. */
+export const characterControls = (who: Character): FaceControls =>
+  faceControls((who === 'maren' ? MAREN_FACE_AGE_65.controls : FACE_PRESETS[who]) as Partial<FaceControls>);
+
+/** What a head carries beyond the 30 controls: gathered hair, and the hair's colour and ink. */
+export interface HeadExtras {
+  /** Hair tied back into a bun on the nape (§7 Maren "grey hair tied back"). */
+  bun?: { r: number; y: number; z: number };
+  hairColour: string;
+  /** 1 dark hair drawn as solid ink, 0 grey hair shaded like skin. */
+  hairSpot: number;
+}
+
+export function characterExtras(who: Character): HeadExtras {
+  if (who === 'maren') return { bun: { ...MAREN_FACE_AGE_65.bun }, hairColour: MAREN_FACE_AGE_65.hairColour, hairSpot: MAREN_FACE_AGE_65.hairSpot };
+  return { hairColour: FACE.hairColour, hairSpot: FACE_HAIR_SPOT[who] };
+}
 
 /* ---------- Layout: where the features sit for a set of controls ---------- */
 
@@ -88,7 +105,7 @@ export function mouthSdf(L: HeadLayout): { slit: Sdf; cavity: Sdf } {
   };
 }
 
-export function headSdf(c: FaceControls): { skin: Sdf; hair: Sdf; all: Sdf; layout: HeadLayout } {
+export function headSdf(c: FaceControls, extras?: HeadExtras): { skin: Sdf; hair: Sdf; all: Sdf; layout: HeadLayout } {
   const L = headLayout(c);
   const k = FACE.smoothK;
   const [W, Hc, D] = L.craniumR;
@@ -136,6 +153,11 @@ export function headSdf(c: FaceControls): { skin: Sdf; hair: Sdf; all: Sdf; layo
   if (c.hairLength > 0) {
     const back = at([0, -0.03 - 0.03 * c.hairLength, -0.058], ellipsoid([0.074, 0.07 + 0.04 * c.hairLength, 0.046]));
     hair = union(0.02, hair, back);
+  }
+  if (extras?.bun) {
+    /* Drawn back from the crown into a bun, with a twist of hair gathering into it. */
+    const b = extras.bun;
+    hair = union(0.014, hair, at([0, b.y, b.z], ellipsoid([b.r * 1.08, b.r * 0.9, b.r * 0.8])), capsule([0, b.y + 0.03, b.z + 0.02], [0, b.y + 0.004, b.z - 0.004], b.r * 0.42));
   }
   hair = folds(0.0022, 48, 3, WORLD_SEED, hair);
   const all = union(0.004, skin, hair);
@@ -306,7 +328,8 @@ export async function headData(
   triangles: number = FACE.triangles,
 ): Promise<{ data: HeadData; layout: HeadLayout; gpuMs: number; primitives: number; interior: number }> {
   const c = characterControls(who);
-  const { skin, hair, all, layout } = headSdf(c);
+  const extras = characterExtras(who);
+  const { skin, hair, all, layout } = headSdf(c, extras);
   const r = await mesh(all, grid);
   const welded = weld(r.values, grid, r.tris);
   /* The lips are locked (the mouth opens between them); the eyes' error counts
@@ -318,8 +341,8 @@ export async function headData(
     return lips ? Infinity : eyes ? FACE.detailImportance : 1;
   });
   const shaded = shade(small, r.values, grid, FACE.aoDistances);
-  const colours = { skin: new Color(FACE.skinColour), lip: new Color(FACE.lipColour), hair: new Color(FACE.hairColour), mouth: new Color(FACE.mouthColour) };
-  const { tint, spot, interior } = tints(shaded.positions, skin, hair, layout, colours, FACE_HAIR_SPOT[who]);
+  const colours = { skin: new Color(FACE.skinColour), lip: new Color(FACE.lipColour), hair: new Color(extras.hairColour), mouth: new Color(FACE.mouthColour) };
+  const { tint, spot, interior } = tints(shaded.positions, skin, hair, layout, colours, extras.hairSpot);
   const hairMask = new Uint8Array(shaded.positions.length / 3);
   for (let v = 0; v < hairMask.length; v++) {
     const x = shaded.positions[v * 3]!, y = shaded.positions[v * 3 + 1]!, z = shaded.positions[v * 3 + 2]!;
@@ -386,7 +409,21 @@ function ageLines(L: HeadLayout, age: number): Node<'float'> {
   let lines: Node<'float'> = float(0);
   if (age > 0.2) lines = stroke(segment([0.017, -0.036], [mw + 0.005, my - 0.011]), w * (0.5 + age)).mul(age);
   if (age > 0.45) for (const y of [0.052, 0.064]) lines = max(lines, stroke(segment([0.004, y], [0.026, y + 0.002]), w * age).mul(age * 0.8));
-  return lines.mul(front);
+  /* From 0.6: crow's feet fanning from the outer eye corners, a line under each eye, and the
+     marionette lines from the mouth's corners. */
+  const { x: ex, y: ey, r: er } = L.eye;
+  let side: Node<'float'> = float(0);
+  if (age > 0.6) {
+    const k = (age - 0.6) / 0.4;
+    for (const [dy, len] of [[0.004, 0.011], [-0.002, 0.012], [-0.008, 0.009]] as const) {
+      side = max(side, stroke(segment([ex + er * 1.25, ey + dy * 0.3], [ex + er * 1.25 + len, ey + dy]), w * 0.8).mul(k));
+    }
+    lines = max(lines, stroke(segment([ex - er * 0.7, ey - er * 1.45], [ex + er * 0.6, ey - er * 1.55]), w * 0.7).mul(k * 0.8));
+    lines = max(lines, stroke(segment([mw + 0.002, my - 0.004], [mw + 0.004, my - 0.022]), w * 0.8).mul(k * 0.7));
+  }
+  /* The crow's feet sit round the side of the head, behind the front mask. */
+  const sideMask = smoothstep(0.035, 0.05, p.z).mul(smoothstep(ex, ex + er, abs(p.x)));
+  return max(lines.mul(front), side.mul(sideMask));
 }
 
 function skinMaterial(L: HeadLayout, age: number): MeshStandardNodeMaterial {
@@ -428,6 +465,13 @@ export class Head {
   readonly report: HeadReport;
   /** The positions and blend shapes, kept for lipGap measurements. */
   readonly basis: { positions: Float32Array; deltas: Float32Array[] };
+  /** Maren's reading glasses on their cord (null for everyone else). */
+  glasses: ReadingGlasses | null = null;
+
+  attachGlasses(g: ReadingGlasses): void {
+    this.glasses = g;
+    this.group.add(g.group);
+  }
 
   constructor(data: HeadData, layout: HeadLayout, report: HeadReport, age = 0) {
     this.layout = layout;
@@ -536,7 +580,7 @@ export async function buildHead(
   let layout = headLayout(characterControls(who));
   let primitives = 0;
   let interior = 0;
-  const { data, cached } = await cache.getOrBuild(`faces-${who}`, VERSION, { who, controls: characterControls(who), grid: HEAD_GRID, budget: FACE.triangles, face: FACE, visemes: VISEME_SHAPES }, async () => {
+  const { data, cached } = await cache.getOrBuild(`faces-${who}`, VERSION, { who, controls: characterControls(who), extras: characterExtras(who), grid: HEAD_GRID, budget: FACE.triangles, face: FACE, visemes: VISEME_SHAPES }, async () => {
     const r = await headData(who, (sdf, grid) => meshOnGpu(device, sdf, grid));
     gpuMs = r.gpuMs;
     layout = r.layout;
@@ -545,8 +589,8 @@ export async function buildHead(
     return packHead(r.data);
   });
   const head = unpackHead(data);
-  if (!primitives) primitives = countLeaves(headSdf(characterControls(who)).all);
-  return new Head(head, layout, {
+  if (!primitives) primitives = countLeaves(headSdf(characterControls(who), characterExtras(who)).all);
+  const built = new Head(head, layout, {
     character: who,
     controls: FACE_CONTROLS.length,
     primitives,
@@ -557,4 +601,67 @@ export async function buildHead(
     gpuMs,
     totalMs: performance.now() - t0,
   }, characterControls(who).age);
+  if (who === 'maren') built.attachGlasses(new ReadingGlasses(built.layout));
+  return built;
+}
+
+/* ---------- Maren's reading glasses on a cord (§3 D-01, §7) ---------- */
+
+/** Half-moon readers on a cord, in head space. setWorn(1) puts them on the nose (reading, the
+    mirror); setWorn(0) lets them hang on the cord at the chest. */
+export class ReadingGlasses {
+  readonly group = new Group();
+  readonly frame = new Group();
+  private readonly cord: Mesh;
+  private readonly frameMat: MeshStandardNodeMaterial;
+  private worn = -1;
+
+  constructor(private readonly layout: HeadLayout) {
+    const G = MAREN_FACE_AGE_65.glasses;
+    this.group.name = 'reading-glasses';
+    this.frameMat = flatMaterial(G.colour, 0.5);
+    const cx = G.bridgeM / 2 + G.rimW;
+    for (const s of [-1, 1]) {
+      /* Half-moon rim: flat along the top, round below. */
+      const pts: Vector3[] = [];
+      for (let i = 0; i <= 10; i++) {
+        const a = Math.PI * (i / 10);
+        pts.push(new Vector3(s * cx + Math.cos(a) * G.rimW, -Math.sin(a) * G.rimH, 0));
+      }
+      pts.push(new Vector3(s * cx - G.rimW * 0.6, G.rimH * 0.18, 0), new Vector3(s * cx + G.rimW * 0.6, G.rimH * 0.18, 0));
+      const rim = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts, true, 'catmullrom', 0.3), 40, G.rimR, 6, true), this.frameMat);
+      const temple = new Mesh(new TubeGeometry(new CatmullRomCurve3([
+        new Vector3(s * (cx + G.rimW), G.rimH * 0.1, 0),
+        new Vector3(s * (layout.craniumR[0] + 0.003), 0.002, -G.templeM * 0.55),
+        new Vector3(s * (layout.craniumR[0] + 0.004), -0.004, -G.templeM * 0.92),
+        new Vector3(s * (layout.craniumR[0] + 0.001), -0.016, -G.templeM),
+      ]), 16, G.rimR * 0.9, 5, false), this.frameMat);
+      this.frame.add(rim, temple);
+    }
+    const bridge = new Mesh(new TubeGeometry(new CatmullRomCurve3([new Vector3(-G.bridgeM / 2, 0.001, 0), new Vector3(0, 0.005, 0.003), new Vector3(G.bridgeM / 2, 0.001, 0)]), 8, G.rimR, 5, false), this.frameMat);
+    this.frame.add(bridge);
+    this.cord = new Mesh(new BufferGeometry(), flatMaterial(G.cordColour, 0.8));
+    this.cord.userData.noInkHull = true;
+    this.group.add(this.frame, this.cord);
+    this.setWorn(1);
+  }
+
+  /** 1 on the nose, 0 hanging at the chest; values between move them. */
+  setWorn(t: number): void {
+    const w = Math.min(1, Math.max(0, t));
+    if (Math.abs(w - this.worn) < 1e-4) return;
+    this.worn = w;
+    const G = MAREN_FACE_AGE_65.glasses;
+    const on = new Vector3(0, G.y, G.z), hang = new Vector3(0, G.hangY, G.hangZ);
+    this.frame.position.lerpVectors(hang, on, w);
+    this.frame.rotation.set((1 - w) * G.hangTiltRad, 0, 0);
+    this.frame.scale.set(1, 1, 1);
+    this.frame.updateMatrix();
+    /* The cord runs from the temple tips round the back of the neck. */
+    const tip = (s: number): Vector3 => new Vector3(s * (this.layout.craniumR[0] + 0.001), -0.016, -G.templeM).applyMatrix4(this.frame.matrix);
+    const nape = (s: number, k: number): Vector3 => new Vector3(s * 0.058 * k, -0.075 - 0.04 * k, -0.06 - 0.016 * (1 - k));
+    const pts = [tip(-1), nape(-1, 1), nape(-1, 0.55), new Vector3(0, -0.122, -0.078), nape(1, 0.55), nape(1, 1), tip(1)];
+    this.cord.geometry.dispose();
+    this.cord.geometry = new TubeGeometry(new CatmullRomCurve3(pts), 48, G.cordR, 4, false);
+  }
 }

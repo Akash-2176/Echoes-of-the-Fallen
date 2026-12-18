@@ -142,6 +142,48 @@ async function main(): Promise<void> {
   (window as unknown as Record<string, unknown>).__inkLab = lab;
   await lab.settle();
   document.title = 'ink lab ready';
+  if (new URLSearchParams(location.search).has('live')) startLive(lab, state);
+}
+
+/* ?live: a hand-driven view for people checking progress. The evidence tools never pass it. */
+function startLive(lab: { render(): void; set(p: Partial<LabState>): void }, state: LabState): void {
+  const views: Record<string, Partial<LabState>> = {
+    r: { eye: [2.1, 1.52, 2.0], yawDeg: 22, pitchDeg: -6 },
+    a: { eye: [1.55, 1.45, 0.35], yawDeg: 12, pitchDeg: -4 },
+    w: { eye: [0.2, 1.6, 0.9], yawDeg: 75, pitchDeg: 4 },
+    j: { eye: [-2.06, 0.93, 0.33], yawDeg: 26.6, pitchDeg: -44.4 },
+  };
+  const modes: Record<string, InkMode> = { '1': 'default', '2': 'viewfinder', '3': 'echo', '4': 'lowResolve' };
+  const help = document.createElement('div');
+  help.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:5;font:13px/1.5 monospace;color:#ECE5D3;background:rgba(17,20,23,.78);padding:8px 12px;border-radius:4px;pointer-events:none;white-space:pre';
+  const show = (): void => { help.textContent = `INK LAB (development page)   mode: ${state.mode}
+1 default  2 viewfinder  3 Echo bleed  4 low Resolve
+R room  A Angel  W trace wall  J journal (drag to select, Ctrl+F to find)
+arrows turn   M reduced motion: ${state.reducedMotion ? 'on' : 'off'}   H hide this`; };
+  document.body.appendChild(help);
+  show();
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (e.ctrlKey || e.metaKey) return;
+    if (modes[k]) state.mode = modes[k]!;
+    else if (views[k]) Object.assign(state, views[k]);
+    else if (k === 'arrowleft') state.yawDeg += 3;
+    else if (k === 'arrowright') state.yawDeg -= 3;
+    else if (k === 'arrowup') state.pitchDeg = Math.min(80, state.pitchDeg + 3);
+    else if (k === 'arrowdown') state.pitchDeg = Math.max(-80, state.pitchDeg - 3);
+    else if (k === 'm') state.reducedMotion = !state.reducedMotion;
+    else if (k === 'h') help.hidden = !help.hidden;
+    else return;
+    e.preventDefault();
+    show();
+  });
+  const t0 = performance.now();
+  const loop = (now: number): void => {
+    state.timeS = (now - t0) / 1000;
+    lab.render();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }
 
 main().catch((err: unknown) => {

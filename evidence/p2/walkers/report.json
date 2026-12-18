@@ -1,0 +1,83 @@
+{
+ "lab": {
+  "genMs": 2434.645000010729,
+  "nav": {
+   "buildMs": 1187.9850000143051,
+   "extractMs": 37.9200000166893,
+   "inputTriangles": 61250,
+   "tiles": 1357,
+   "polygons": 10868,
+   "connected": 9285,
+   "areaM2": 361654.70506298717
+  },
+  "classified": {
+   "dark": 9273,
+   "lit": 12
+  },
+  "body": {
+   "primitives": 39,
+   "triangles": 4840,
+   "partTriangles": {
+    "torso": 1100,
+    "head": 420,
+    "upperArm": 260,
+    "forearm": 600,
+    "thigh": 320,
+    "shin": 300,
+    "foot": 180
+   },
+   "buildMs": 1379.905000001192,
+   "cached": false
+  }
+ },
+ "walkWebm": true,
+ "stats": {
+  "info": {
+   "drawCalls": 0,
+   "triangles": 0
+  },
+  "walkerDrawCalls": 7,
+  "poseUpdates": 2332,
+  "time": 289.4,
+  "walkers": [
+   {
+    "id": 9,
+    "state": "stalk",
+    "x": 1.39,
+    "z": -391.1,
+    "litTotal": 0.2,
+    "coneHold": 0.2,
+    "presence": 1,
+    "poseTick": 3472
+   }
+  ],
+  "near": {
+   "id": 9,
+   "distance": 11.346719955781102,
+   "state": "stalk"
+  },
+  "nav": {
+   "polygons": 9285,
+   "dark": 9273,
+   "lit": 12,
+   "buildMs": 1188
+  },
+  "body": {
+   "primitives": 39,
+   "triangles": 4840,
+   "partTriangles": {
+    "torso": 1100,
+    "head": 420,
+    "upperArm": 260,
+    "forearm": 600,
+    "thigh": 320,
+    "shin": 300,
+    "foot": 180
+   },
+   "buildMs": 1379.905000001192,
+   "cached": false
+  }
+ },
+ "fenceClosestM": 140.07164024169916,
+ "console": []
+}

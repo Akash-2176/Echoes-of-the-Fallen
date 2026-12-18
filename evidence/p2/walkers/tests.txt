@@ -1,0 +1,30 @@
+ RUN  v5.1.2 D:/Games/Game_Web/echoes
+stdout | tests/walkers.test.ts > Walker navmesh > builds the 700 m region under 1500 ms and round-trips through bytes
+navmesh {"buildMs":1121.2853999999998,"extractMs":62.53980000000047,"inputTriangles":61250,"tiles":1357,"polygons":10868,"connected":9285,"areaM2":361654.70506298717}
+navmesh bytes 2220776 import ms 8.7
+ ✓ tests/walkers.test.ts > Walker navmesh > builds the 700 m region under 1500 ms and round-trips through bytes 54ms
+ ✓ tests/walkers.test.ts > Walker navmesh > finds paths and closest points on the grounds 4ms
+ ✓ tests/walkers.test.ts > Walker navmesh > obstacle boxes block the ground and their roofs are pruned 41ms
+ ✓ tests/walkers.test.ts > Walker navmesh > classifies polygons by the lamps, and wander targets and dark paths never enter light 154ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > idle turns to wander in the dark; a Walker spawned in lamplight flees instead 22ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > wander walks at the prowl speed; stalk runs at 3.2 m/s (§4) 6ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > stalks on sight only when Maren is in the dark, in view and in line of sight 3ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > hears a loud room within 15 m when the microphone sense is on (§11) 2ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > flees after 0.3 s held in the cone with line of sight, never without it 17ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > despawns after 10 s of light in total, not in one stretch 117ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > never spawns by day; at night spawns out of sight, in the dark, within the cap 147ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > catches Maren in the dark ('walker:caught'), never inside a lamp's light 77ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > emits walker:near for audio and haptics, then clears 2ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > crossFence walks one Walker over the fence far from Maren and dissolves it (§13 beat 2) 9ms
+ ✓ tests/walkers.test.ts > Walker state machine (§11) > is deterministic from the seeded stream 277ms
+stdout | tests/walkers.test.ts > Walker body (§7) and posing on twos (§5) > is about 2.4 m tall, inside the 5 k budget, built from 20 to 40 primitives, every part closed
+walker body {"primitives":39,"triangles":4840,"partTriangles":{"torso":1100,"head":420,"upperArm":260,"forearm":600,"thigh":320,"shin":300,"foot":180},"buildMs":1604.5478000000003,"cached":false}
+walker height 2.391 feet 0.001
+ ✓ tests/walkers.test.ts > Walker body (§7) and posing on twos (§5) > is about 2.4 m tall, inside the 5 k budget, built from 20 to 40 primitives, every part closed 17ms
+ ✓ tests/walkers.test.ts > Walker body (§7) and posing on twos (§5) > changes pose exactly 12 times a second and holds it between 1ms
+ ✓ tests/walkers.test.ts > Walker body (§7) and posing on twos (§5) > poses come from seeded noise: the same inputs give the same pose, the next tick a new one 2ms
+ ✓ tests/walkers.test.ts > Walker body (§7) and posing on twos (§5) > coneFlashlight follows §11 (35 degree half-angle, 14 m) with line of sight from the raycast 0ms
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  13:57:40
+   Duration  7.63s (tests 96%, import 3%, transform 2%)

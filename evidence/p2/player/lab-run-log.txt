@@ -1,0 +1,11 @@
+walk-sync {"avgSpeed":"2.4000","simS":"3.000","wallS":"0.03","rise":"0.00","stamina":"1.000","heart":"72.0","battery":"99.53","footsteps":11,"surface":"gravel","mode":"walk"}
+walk-realtime {"avgSpeed":"2.4000","simS":"3.000","wallS":"3.99","rise":"0.00","stamina":"1.000","heart":"72.0","battery":"99.12","footsteps":23,"surface":"gravel","mode":"walk"}
+sprint-sync {"avgSpeed":"4.1999","simS":"2.000","wallS":"0.01","rise":"0.00","stamina":"0.017","heart":"113.3","battery":"98.83","footsteps":34,"surface":"gravel","mode":"walk"}
+forced-walk-after-sprint {"avgSpeed":"2.4000","simS":"2.000","wallS":"0.01","rise":"-0.00","stamina":"0.583","heart":"124.2","battery":"98.52","footsteps":44,"surface":"gravel","mode":"walk"}
+recovery-standing {"avgSpeed":"0.0350","simS":"5.050","wallS":"0.01","rise":"-0.00","stamina":"1.000","heart":"110.9","battery":"98.01","footsteps":44,"surface":"gravel","mode":"walk"}
+sprint-realtime {"avgSpeed":"4.1999","simS":"2.000","wallS":"2.94","rise":"0.00","stamina":"0.017","heart":"123.5","battery":"97.71","footsteps":55,"surface":"gravel","mode":"walk"}
+ladder-climb {"avgSpeed":"0.8799","simS":"6.000","wallS":"0.01","rise":"2.70","stamina":"0.440","heart":"98.3","battery":"97.11","footsteps":70,"surface":"concrete","mode":"walk"}
+pickup {"avgSpeed":"0.0000","simS":"0.100","wallS":"0.00","rise":"0.00","stamina":"0.477","heart":"97.8","battery":"64.98","footsteps":70,"surface":"concrete","mode":"walk"}
+drain-realtime-10s {"avgSpeed":"0.0000","simS":"10.000","wallS":"9.99","rise":"0.00","stamina":"1.000","heart":"80.4","battery":"49.00","footsteps":70,"surface":"concrete","mode":"walk"}
+room-recharge-5s {"avgSpeed":"0.0000","simS":"5.000","wallS":"0.01","rise":"0.00","stamina":"1.000","heart":"76.8","battery":"25.03","footsteps":70,"surface":"concrete","mode":"walk"}
+shadow cost {"gpuFrameMsShadowsOff":4.534833334386349,"gpuFrameMsShadowsOn":3.865541666249434,"deltaMs":-0.6692916681369145} frames {"frames":600,"meanMs":7.349616666666668,"p95Ms":7} render {"calls":32453,"frameCalls":10,"drawCalls":34,"triangles":71988,"points":0,"lines":0,"timestamp":0}

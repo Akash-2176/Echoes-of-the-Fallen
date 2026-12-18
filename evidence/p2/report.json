@@ -1,0 +1,336 @@
+{
+  "when": "2026-12-18T16:54:23.206Z",
+  "host": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "checks": {
+    "consent form drawn under 2 s": {
+      "pass": true,
+      "ms": 340
+    },
+    "Level 1 starts with no errors": {
+      "pass": true,
+      "errors": []
+    },
+    "first playable under 8 s on first visit": {
+      "pass": true,
+      "msFromLoad": 3153,
+      "msFromSign": 2794,
+      "terrain": {
+        "terrainMs": 2338.5250000059605,
+        "workerMs": 2145.0349999964237,
+        "cached": false
+      }
+    },
+    "the car drives up the road with the radio on": {
+      "pass": true,
+      "metres": 83,
+      "lines": [
+        "Vorne, on the radio: ...repeat. This is Ashmoor Research Facility.",
+        "Vorne, on the radio: If anyone receives this signal, do not approach."
+      ]
+    },
+    "arrival: out of the car at the gate": {
+      "pass": true,
+      "beat": "grounds",
+      "feet": {
+        "x": -8.258969196833638,
+        "y": 259.2999701176773,
+        "z": -241.4866463622793
+      }
+    },
+    "guard hut: radio lifted, keycard taken, journal read": {
+      "pass": true,
+      "focused": [
+        "dead-radio",
+        "keycard",
+        "journal"
+      ],
+      "flags": {
+        "tess_helped": false,
+        "tess_left": false,
+        "tess_taken": false,
+        "journal_read": true,
+        "has_keycard": true,
+        "tower_1": false,
+        "tower_2": false,
+        "tower_3": false,
+        "tower_4": false,
+        "signal_complete": false,
+        "pip_offered": false,
+        "door_reached": false
+      }
+    },
+    "Choice 1 made physically: Tess helped by her hand": {
+      "pass": true,
+      "focused": "tess-hand",
+      "beat": "ridge",
+      "mode": "walk",
+      "eyeY": 263.3975190026702,
+      "feet": {
+        "x": -2.5923040569802307,
+        "y": 261.8775190183983,
+        "z": -262.52750358224955
+      },
+      "tessHand": {
+        "x": -2.99232492136349,
+        "y": 262.20067192003546,
+        "z": -259.32751488881485
+      },
+      "flags": {
+        "tess_helped": true,
+        "tess_left": false,
+        "tess_taken": false,
+        "journal_read": true,
+        "has_keycard": true,
+        "tower_1": false,
+        "tower_2": false,
+        "tower_3": false,
+        "tower_4": false,
+        "signal_complete": false,
+        "pip_offered": false,
+        "door_reached": false
+      }
+    },
+    "all four relay towers repaired by holding interact; the signal completes": {
+      "pass": true,
+      "focused": [
+        {
+          "focused": "tower-1",
+          "tries": 1
+        },
+        {
+          "focused": "tower-2",
+          "tries": 2
+        },
+        {
+          "focused": "tower-3",
+          "tries": 1
+        },
+        {
+          "focused": "tower-4",
+          "tries": 1
+        }
+      ],
+      "flags": {
+        "tess_helped": true,
+        "tess_left": false,
+        "tess_taken": false,
+        "journal_read": true,
+        "has_keycard": true,
+        "tower_1": true,
+        "tower_2": true,
+        "tower_3": true,
+        "tower_4": true,
+        "signal_complete": true,
+        "pip_offered": true,
+        "door_reached": false
+      }
+    },
+    "the desktop radio is offered, with a plain decline": {
+      "pass": true,
+      "buttons": [
+        "Take the radio",
+        "Leave it"
+      ]
+    },
+    "nightfall: the first Walker crosses the fence far off, then they come out": {
+      "pass": true,
+      "night": 1,
+      "alive": 1,
+      "spawned": 2,
+      "firstFenceCrossing": true
+    },
+    "frame time p95 under 16.7 ms (low-power adapter, 1920 x 1080, night)": {
+      "pass": true,
+      "p95Ms": 7.02,
+      "meanMs": 6.94,
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      }
+    },
+    "draw calls within the Ridge budget (350)": {
+      "pass": true,
+      "drawCalls": 64
+    },
+    "triangles on screen under 1.2 M": {
+      "pass": true,
+      "triangles": 438486
+    },
+    "GPU memory under 900 MB": {
+      "pass": true,
+      "mb": 253.2
+    },
+    "JS heap under 600 MB": {
+      "pass": true,
+      "mb": 133.7
+    },
+    "the facility door ends Level 1 (end card)": {
+      "pass": true,
+      "focused": "door",
+      "tries": 1,
+      "beat": "done"
+    },
+    "no runtime errors through the run": {
+      "pass": true,
+      "errors": [],
+      "console": []
+    },
+    "first playable under 3 s from cache": {
+      "pass": true,
+      "msFromLoad": 1631,
+      "msFromSign": 1399,
+      "terrain": {
+        "terrainMs": 242.0600000023842,
+        "workerMs": 36.275000005960464,
+        "cached": true
+      }
+    }
+  },
+  "beats": [
+    {
+      "step": "drive",
+      "probe": {
+        "beat": "drive",
+        "elapsedS": 0,
+        "night": 0,
+        "feet": {
+          "x": 150,
+          "y": 128.5346484375,
+          "z": 896
+        },
+        "mode": "locked",
+        "eyeY": 136.43104403311537,
+        "drive": {
+          "s": 82.6638126202019,
+          "done": false,
+          "dialKHz": 1610
+        },
+        "flags": {
+          "tess_helped": false,
+          "tess_left": false,
+          "tess_taken": false,
+          "journal_read": false,
+          "has_keycard": false,
+          "tower_1": false,
+          "tower_2": false,
+          "tower_3": false,
+          "tower_4": false,
+          "signal_complete": false,
+          "pip_offered": false,
+          "door_reached": false
+        },
+        "walkers": 0,
+        "walkerSpawns": 0,
+        "firstCrossing": null,
+        "ended": false,
+        "setupMs": {
+          "terrainLod": 182.21000000834465,
+          "buildings": 56.74499997496605,
+          "vegetation": 201.17999997735023,
+          "scatter": 29.964999973773956,
+          "physics": 26.924999982118607,
+          "audio": 377.99000000953674,
+          "colliders": 122.37000000476837,
+          "navInit": 49.23499998450279,
+          "navmesh": 977.7549999952316,
+          "walkerBody": 990.8100000023842,
+          "tess": 11383.915000021458,
+          "hands": 9740.770000010729
+        }
+      },
+      "radioLines": [
+        "Vorne, on the radio: ...repeat. This is Ashmoor Research Facility.",
+        "Vorne, on the radio: If anyone receives this signal, do not approach."
+      ]
+    }
+  ],
+  "measures": {
+    "coldBoot": {
+      "firstFrameMs": 340.2649999856949,
+      "signAt": 358.7649999856949,
+      "fp": 3153.020000010729,
+      "errors": [],
+      "gen": {
+        "terrainMs": 2338.5250000059605,
+        "workerMs": 2145.0349999964237,
+        "cached": false
+      },
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      },
+      "setup": 639.25
+    },
+    "night": {
+      "frames": {
+        "frames": 14798,
+        "meanMs": 6.944458332856496,
+        "p95Ms": 7.019999980926514
+      },
+      "info": {
+        "calls": 154827,
+        "frameCalls": 10,
+        "drawCalls": 64,
+        "triangles": 438486,
+        "points": 0,
+        "lines": 0,
+        "timestamp": 0,
+        "memory": {
+          "attributes": 502,
+          "attributesSize": 8390456,
+          "geometries": 161,
+          "indexAttributes": 160,
+          "indexAttributesSize": 2876124,
+          "indirectStorageAttributes": 0,
+          "indirectStorageAttributesSize": 0,
+          "programs": 59,
+          "programsSize": 423891,
+          "readbackBuffers": 0,
+          "readbackBuffersSize": 0,
+          "renderTargets": 10,
+          "storageAttributes": 0,
+          "storageAttributesSize": 0,
+          "textures": 26,
+          "texturesSize": 253743951,
+          "uniformBuffers": 211,
+          "uniformBuffersSize": 35760,
+          "total": 265470182
+        }
+      },
+      "heapMB": 133.70028686523438
+    },
+    "cachedBoot": {
+      "firstFrameMs": 195.72999998927116,
+      "signAt": 232.02500000596046,
+      "fp": 1630.5550000071526,
+      "errors": [],
+      "gen": {
+        "terrainMs": 242.0600000023842,
+        "workerMs": 36.275000005960464,
+        "cached": true
+      },
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": "",
+        "requested": "low-power"
+      },
+      "setup": 809.5699999928474
+    }
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": "",
+    "requested": "low-power"
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Audio lab (development only)</title><link rel="icon" href="data:,">
+<style>
+body{font:14px/1.4 system-ui,sans-serif;margin:16px;background:#e8e4da;color:#111417}
+fieldset{margin:8px 0;border:1px solid #8a9a9e}button{margin:2px}label{margin-right:12px}
+input[type=range]{width:220px;vertical-align:middle}#log{white-space:pre;font:12px monospace}
+</style>
+</head>
+<body>
+<p>Audio lab: auditions the Ridge stems, foley, heartbeat and radio through the real modules (src/audio). Development only; not part of the build. Keys: 1-6 steps (gravel, grass, metal, wood, linoleum, puddle), F flashlight, B battery, T tower repair, K keycard, R radio click, S tuning sweep.</p>
+<button id="start">Start audio (Ridge)</button>
+<fieldset><legend>Stems and state</legend>
+<label>Resolve <input id="resolve" type="range" min="0" max="100" value="100"></label>
+<label>Night <input id="night" type="range" min="0" max="100" value="0"></label>
+<label>Walker distance <input id="walker" type="range" min="0" max="60" value="60"></label>
+<label>Exertion <input id="exertion" type="range" min="0" max="100" value="0"></label>
+<label>Wind <input id="wind" type="range" min="0" max="150" value="100"></label>
+<div id="towers"></div>
+<label>Room <select id="room"></select></label>
+<label>Rain <select id="rainmode"><option>outdoor</option><option>car</option><option>indoor</option></select></label>
+</fieldset>
+<fieldset><legend>Foley</legend><div id="foley"></div></fieldset>
+<fieldset><legend>Car</legend><button id="car">Start car</button>
+<label>RPM <input id="rpm" type="range" min="800" max="3200" value="800"></label>
+<label>Speed <input id="speed" type="range" min="0" max="20" value="0"></label>
+<label><input id="wipers" type="checkbox"> Wipers</label></fieldset>
+<fieldset><legend>Radio</legend><button id="radio">Radio on</button>
+<label>Dial <input id="dial" type="range" min="530" max="1700" value="1610"> <span id="dialv"></span> kHz</label>
+<label>Signal <input id="signal" type="range" min="0" max="100" value="80"></label>
+<label>Crackle <input id="crackle" type="range" min="0" max="100" value="0"></label>
+<button id="sweep">Sweep to Hollow County</button> <span id="onair"></span></fieldset>
+<div id="log"></div>
+<script type="module" src="/lab/audio-lab.ts"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+
+ RUN  v5.1.2 D:/Games/Game_Web/echoes
+
+stdout | tests/player.test.ts > physics: terrain heightfield > matches heightAt at every sample and the render mesh triangles anywhere, within 2 cm
+heightfield: max error at samples 0.011 cm, vs render triangles 0.017 cm; bilinear heightAt between samples differs by median 0.23 cm, p99 9.86 cm, max 19.30 cm
+
+ ✓ tests/player.test.ts > physics: terrain heightfield > matches heightAt at every sample and the render mesh triangles anywhere, within 2 cm 116ms
+stdout | tests/player.test.ts > physics: terrain heightfield > walks the real grounds pad at a steady 2.4 m/s, never stalling at triangle edges
+grounds pad: 2.4000 m/s over 60 s, slowest step 2.399 m/s
+
+ ✓ tests/player.test.ts > physics: terrain heightfield > walks the real grounds pad at a steady 2.4 m/s, never stalling at triangle edges 290ms
+stdout | tests/player.test.ts > physics: terrain heightfield > streams the 3 x 3 block around the player and drops chunks left behind
+chunk load 0.3 ms
+
+stdout | tests/player.test.ts > player controller > walks at 2.4 m/s on flat ground
+walk 2.4000 m/s
+
+stdout | tests/player.test.ts > player controller > sprints at 4.2 m/s for 3 s, then walks until stamina is back 5 s later
+sprint 4.1997 m/s for 2.983 s
+exhausted at 3.000 s, recovered at 8.000 s
+
+stdout | tests/player.test.ts > player controller > climbs a 30 degree slope and is stopped by a 55 degree one
+30 deg slope: rose 4.01 m, reached x 11.83
+55 deg slope: rose 0.03 m, reached x 4.85
+
+ ✓ tests/player.test.ts > physics: terrain heightfield > streams the 3 x 3 block around the player and drops chunks left behind 9ms
+ ✓ tests/player.test.ts > player controller > walks at 2.4 m/s on flat ground 15ms
+ ✓ tests/player.test.ts > player controller > sprints at 4.2 m/s for 3 s, then walks until stamina is back 5 s later 44ms
+ ✓ tests/player.test.ts > player controller > climbs a 30 degree slope and is stopped by a 55 degree one 118ms
+stdout | tests/player.test.ts > player controller > climbs a ladder onto a roof and climbs back down from the top
+ladder: feet at y 3.02 m, z -3.25
+
+ ✓ tests/player.test.ts > player controller > steps up a kerb and is stopped by a wall-high box 24ms
+ ✓ tests/player.test.ts > player controller > reads footstep surfaces from colliders and the terrain mask 37ms
+ ✓ tests/player.test.ts > player controller > climbs a ladder onto a roof and climbs back down from the top 38ms
+stdout | tests/player.test.ts > flashlight > flickers at 6 Hz below 20, with dropouts capped at 3 a second, and dies at 0
+flicker: 6.0 peaks/s, 1.5 dropouts/s
+
+ ✓ tests/player.test.ts > player controller > keeps the look free within limits while controls are locked, and hands back on unlock 7ms
+ ✓ tests/player.test.ts > player controller > loses the thread: static, then wakes at the checkpoint 17ms
+ ✓ tests/player.test.ts > flashlight > drains 0.1 per second while on, and only while on 9ms
+ ✓ tests/player.test.ts > flashlight > flickers at 6 Hz below 20, with dropouts capped at 3 a second, and dies at 0 7ms
+ ✓ tests/player.test.ts > flashlight > cone test: 35 degree half-angle, 14 m, blocked by cover 10ms
+ ✓ tests/player.test.ts > flashlight > fires repel after the target is held in the beam for 0.3 s, and resets when it leaves 1ms
+ ✓ tests/player.test.ts > batteries > a pickup adds 35, clamped to 100, and is taken once 0ms
+ ✓ tests/player.test.ts > batteries > a powered lit room recharges to 40 at 1 per second, never higher 3ms
+ ✓ tests/player.test.ts > batteries > places 2 to 4 cells per zone, deterministically and spread out 2ms
+ ✓ tests/player.test.ts > interaction > focuses what she looks at, uses on E, and holds with progress 2ms
+ ✓ tests/player.test.ts > interaction > a battery cell is taken by hand through interaction 6ms
+ ✓ tests/player.test.ts > gamepad and haptics > shapes sticks with a radial dead zone and a curve 0ms
+ ✓ tests/player.test.ts > gamepad and haptics > reads buttons as edges with trigger hysteresis 1ms
+ ✓ tests/player.test.ts > gamepad and haptics > heartbeat: lub-dub timing follows the heart rate 1ms
+ ✓ tests/player.test.ts > gamepad and haptics > plays the heartbeat through dual-rumble and clicks the left trigger for the flashlight 3ms
+ ✓ tests/player.test.ts > gamepad and haptics > never throws without a pad or an actuator 2ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  13:59:06
+   Duration  4.28s (tests 93%, import 4%, transform 3%)
+

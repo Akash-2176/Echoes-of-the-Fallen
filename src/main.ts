@@ -9,19 +9,17 @@ import { showUnsupported } from './boot/unsupported';
 import { AudioEngine } from './audio/engine';
 import { World } from './core/ecs';
 import { FixedClock } from './core/time';
-import { UI_INK } from './core/tuning';
+import { FRAME_WINDOW, RIDGE_CAMERA_FAR_M } from './core/tuning';
 import type { RenderContext } from './render/renderer';
-import type { RenderSystem } from './render/render-system';
 import { InputSystem } from './systems/input';
 import { enterImmersion, lockPointer, type ImmersionReport } from './systems/immersion/immersion-mode';
 import { SaveStore, newGameSave, type SaveData } from './systems/save';
-import { drawText } from './text/hershey-render';
+import { generateRidgeInWorker, type TerrainResult } from './gen/world-client';
 
 const AUTOSAVE_SLOT = 'auto';
 
 interface GpuStack {
   rc: RenderContext;
-  makeRenderSystem: (rc: RenderContext) => RenderSystem;
 }
 
 /** Boot facts, readable by the automated evidence run (tools/p0-evidence.mjs). */
@@ -38,6 +36,12 @@ interface BootState {
   running?: boolean;
   frameStats?: () => { frames: number; meanMs: number; p95Ms: number };
   hitAreas?: () => unknown;
+  generation?: { terrainMs: number; workerMs: number; cached: boolean };
+  levelSetupMs?: number;
+  firstPlayableMs?: number;
+  renderInfo?: () => unknown;
+  /** Level 1, for the automated evidence run (tools/p2-evidence.mjs). */
+  gate?: import('./levels/gate').GateLevel;
   /** Licence acknowledgements that must travel with bundled data (Hershey use restriction). */
   credits: { hershey: string };
   errors: string[];
@@ -53,6 +57,7 @@ function el<T extends HTMLElement>(id: string): T {
 
 function main(): void {
   const ink = el<HTMLCanvasElement>('ink');
+  const ink2d = ink;
   const gpuCanvas = el<HTMLCanvasElement>('gpu');
   const form = el<HTMLFormElement>('consent');
   const live = el<HTMLElement>('live');
@@ -64,6 +69,11 @@ function main(): void {
     return;
   }
 
+  /* §10: generation runs in a worker behind the consent form. */
+  const terrainP: Promise<TerrainResult> = generateRidgeInWorker();
+  const tGen = performance.now();
+  void terrainP.then((r) => { boot.generation = { terrainMs: performance.now() - tGen, workerMs: r.workerMs, cached: r.cached }; }, (err: unknown) => { boot.errors.push(`generation: ${String(err)}`); });
+
   /* Started now, finished behind the form. */
   const storeP: Promise<SaveStore | null> = SaveStore.open().catch((err: unknown) => {
     boot.saveError = String(err);
@@ -74,13 +84,10 @@ function main(): void {
   const gpuP: Promise<GpuStack> = fullCheck(navigator, power).then(async (report) => {
     boot.capability = report;
     if (!report.ok) throw report;
-    const [{ createRenderer }, { RenderSystem }] = await Promise.all([
-      import('./render/renderer'),
-      import('./render/render-system'),
-    ]);
+    const { createRenderer } = await import('./render/renderer');
     const rc = await createRenderer(gpuCanvas, power);
     boot.renderer = { backend: 'webgpu', adapter: report.adapter };
-    return { rc, makeRenderSystem: (c: RenderContext) => new RenderSystem(c) };
+    return { rc };
   });
   const audio = new AudioEngine();
 
@@ -139,63 +146,73 @@ function main(): void {
     } catch {
       return; /* the unsupported page is already showing */
     }
-    await consent.signatureWritten();
-    consent.destroy();
-    start(gpu, settings);
+    /* Level 1 builds while the signature is still being written; the loop starts when both are done. */
+    const formDone = consent.signatureWritten().then(() => consent.destroy());
+    start(gpu, settings, boot.loadedSave ?? newGameSave(), store, formDone);
   }
 
-  function start(gpu: GpuStack, settings: ConsentSettings): void {
+  function start(gpu: GpuStack, settings: ConsentSettings, save: SaveData, store: SaveStore | null, formDone: Promise<void>): void {
     const { rc } = gpu;
     const world = new World();
     const input = new InputSystem(gpuCanvas, world.events);
-    const render = gpu.makeRenderSystem(rc);
-    world.addSystem(render);
     world.addSystem(input);
-    boot.frameStats = () => render.stats();
-    window.addEventListener('resize', rc.resize);
+    ink2d.style.pointerEvents = 'none';
+    const ctx = audio.context, out = audio.output;
+    void (async () => {
+      const [{ InkPipeline }, { GateLevel }] = await Promise.all([import('./render/ink/pipeline'), import('./levels/gate')]);
+      const { terrain } = await terrainP;
+      rc.renderer.shadowMap.enabled = true;
+      const ink = new InkPipeline(rc.renderer, rc.scene, rc.camera);
+      rc.camera.far = RIDGE_CAMERA_FAR_M;
+      rc.camera.updateProjectionMatrix();
+      const onResize = (): void => { rc.resize(); ink.resize(); };
+      window.addEventListener('resize', onResize);
+      onResize();
+      const tLevel = performance.now();
+      const gate = await GateLevel.create({
+        renderer: rc.renderer, scene: rc.scene, camera: rc.camera, ink, terrain, world, input,
+        hudCanvas: ink2d, live, audio: ctx && out ? { ctx, out } : null, store, save, haptics: settings.haptics,
+      });
+      boot.levelSetupMs = performance.now() - tLevel;
+      await formDone;
+      world.events.on('level:error', (e) => boot.errors.push(`level: ${e.message}`));
+      boot.gate = gate;
 
-    /* If the browser refused pointer lock in the Sign gesture, the next click on the game asks again. */
-    ink.style.pointerEvents = 'none';
-    gpuCanvas.addEventListener('click', () => {
-      if (settings.immersion && document.pointerLockElement !== gpuCanvas) void lockPointer(gpuCanvas);
+      /* If the browser refused pointer lock in the Sign gesture, the next click on the game asks again. */
+      ink.resize();
+      gpuCanvas.addEventListener('click', () => {
+        if (settings.immersion && document.pointerLockElement !== gpuCanvas) void lockPointer(gpuCanvas);
+      });
+      const frames = new Float32Array(FRAME_WINDOW);
+      let count = 0, last = 0;
+      boot.frameStats = () => {
+        const n = Math.min(count, FRAME_WINDOW);
+        if (n === 0) return { frames: 0, meanMs: 0, p95Ms: 0 };
+        const arr = Array.from(frames.subarray(0, n)).sort((a, b) => a - b);
+        return { frames: count, meanMs: arr.reduce((a, b) => a + b, 0) / n, p95Ms: arr[Math.min(n - 1, Math.floor(n * 0.95))] ?? 0 };
+      };
+      boot.renderInfo = () => ({ ...rc.renderer.info.render, memory: { ...rc.renderer.info.memory } });
+      const clock = new FixedClock();
+      const loop = (now: number): void => {
+        if (last > 0) frames[count++ % FRAME_WINDOW] = now - last;
+        last = now;
+        const t = clock.tick(now);
+        world.frame(t.steps, clock.fixedDt, t.frameDt);
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+      boot.running = true;
+      boot.firstPlayableMs = performance.now();
+    })().catch((err: unknown) => {
+      boot.errors.push(`level: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+      console.error('[echoes] Level 1 failed to start', err);
     });
 
-    drawFoundationNote(ink, boot.renderer?.adapter ?? null);
-    const clock = new FixedClock();
-    const loop = (now: number): void => {
-      const t = clock.tick(now);
-      world.frame(t.steps, clock.fixedDt, t.frameDt);
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-    boot.running = true;
   }
 }
 
 function isReport(x: unknown): x is CapabilityReport {
   return typeof x === 'object' && x !== null && 'problems' in x && Array.isArray((x as CapabilityReport).problems);
-}
-
-/** The foundation build ends after the form: say so plainly, in ink, over the WebGPU frame. */
-function drawFoundationNote(ink: HTMLCanvasElement, adapter: CapabilityReport['adapter']): void {
-  const ctx = ink.getContext('2d');
-  if (!ctx) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ink.width, ink.height);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const size = 12;
-  const x = 28;
-  let y = window.innerHeight - 64;
-  const lines = [
-    'P0 FOUNDATION BUILD',
-    `WebGPU renderer running on ${adapter ? `${adapter.vendor} ${adapter.architecture}` : 'an unknown adapter'}.`,
-    'The road to Ashmoor (Level 1) is built in phase P2.',
-  ];
-  for (const [i, line] of lines.entries()) {
-    drawText(ctx, 'simplex', line, x, y, size, { color: UI_INK, weight: i === 0 ? 1.8 : 1.2, seed: `note-${i}` });
-    y += size * 1.9;
-  }
 }
 
 try {

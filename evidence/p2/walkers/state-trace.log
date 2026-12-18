@@ -1,0 +1,41 @@
+# t=5.7 scene A: Maren at (0, -380) in the dark facing north; Walker A spawned 15 m north facing her
+t=5.7 state id=2 - -> idle (lab) at (0.0, -395.0)
+t=5.717 state id=2 idle -> stalk (sight) at (0.0, -395.0)
+# t=6.7 flashlight on, aimed at Walker A, held on it; Maren follows it at up to 4 m/s
+t=7 state id=2 stalk -> flee (flashlight) at (0.0, -390.9)
+t=16.7 state id=2 flee -> despawn (lit) at (-31.0, -392.3)
+# t=17.7 Walker A gone; flashlight off
+# t=17.7 scene B: Walker B spawned under the facility-door lamp (0, -428); Maren far away
+t=17.7 state id=3 - -> idle (lab) at (0.0, -426.0)
+t=17.717 state id=3 idle -> flee (lamp) at (0.0, -426.0)
+t=25.733 state id=3 flee -> idle (calm) at (-25.1, -431.5)
+# t=27.7 scene C: crossFence {"from":{"x":60.400000000000205,"y":278.33259887695306,"z":-514},"to":{"x":60.400000000000205,"y":262,"z":-486},"id":4}
+t=27.7 state id=3 idle -> despawn (cleared) at (-25.1, -431.5)
+t=27.7 state id=4 - -> idle (cross-fence) at (60.4, -514.0)
+t=27.7 state id=4 idle -> wander (cross-fence) at (60.4, -514.0)
+t=42.1 state id=4 wander -> despawn (scripted) at (60.4, -486.4)
+# t=43.1 crossing over; closest approach to Maren 140.1 m
+# t=43.1 scene D: Walker D spawned 9 m behind Maren facing her, flashlight off
+t=43.1 state id=5 - -> idle (lab) at (0.0, -371.0)
+t=43.117 state id=5 idle -> stalk (sight) at (0.0, -371.0)
+t=45.633 caught id=5 at (0.0, -379.1)
+t=45.633 state id=5 stalk -> despawn (caught) at (0.0, -379.1)
+# t=49.1 scene E: autoSpawn on, nightAmount 0 for 120 s
+# t=169.1 nightAmount 1 for 120 s (Maren standing still, flashlight off)
+t=198.433 state id=6 - -> idle (night) at (26.2, -312.4)
+t=201.733 state id=6 idle -> wander (rested) at (26.2, -312.4)
+t=230.883 state id=6 wander -> idle (arrived) at (14.1, -352.6)
+t=234.033 state id=7 - -> idle (night) at (-14.3, -326.7)
+t=234.033 state id=6 idle -> wander (rested) at (14.1, -352.6)
+t=236.017 state id=7 idle -> wander (rested) at (-14.3, -326.7)
+t=253.217 state id=6 wander -> idle (arrived) at (-13.5, -351.6)
+t=255.517 state id=6 idle -> wander (rested) at (-13.5, -351.6)
+t=265.167 state id=6 wander -> stalk (sight) at (-5.3, -362.8)
+t=266.867 state id=7 wander -> idle (arrived) at (-37.8, -289.0)
+t=270.35 state id=7 idle -> wander (rested) at (-37.8, -289.0)
+t=270.433 state id=8 - -> idle (night) at (62.4, -409.0)
+t=270.5 caught id=6 at (-0.3, -379.1)
+t=270.5 state id=6 stalk -> despawn (caught) at (-0.3, -379.1)
+t=274.367 state id=8 idle -> wander (rested) at (62.4, -409.0)
+t=282.033 state id=7 wander -> idle (arrived) at (-54.0, -284.7)
+t=285.8 state id=7 idle -> wander (rested) at (-54.0, -284.7)

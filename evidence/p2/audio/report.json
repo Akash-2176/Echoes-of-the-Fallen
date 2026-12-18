@@ -1,0 +1,876 @@
+{
+  "startedAt": "2026-12-18T16:42:32.315Z",
+  "chrome": "Chrome/158.0.8127.108",
+  "scenes": {
+    "ridge-drone-night": {
+      "durationS": 30,
+      "peak": 0.161,
+      "peakDbfs": -15.9,
+      "rmsDbfs": -27.3,
+      "renderMs": 2072,
+      "info": {}
+    },
+    "dread-ramp": {
+      "durationS": 40,
+      "peak": 0.961,
+      "peakDbfs": -0.3,
+      "rmsDbfs": -22.8,
+      "renderMs": 2843,
+      "info": {
+        "steps": [
+          {
+            "t": 0,
+            "dread": 0
+          },
+          {
+            "t": 5.5,
+            "dread": 0.016666666666666666
+          },
+          {
+            "t": 6,
+            "dread": 0.03333333333333333
+          },
+          {
+            "t": 6.5,
+            "dread": 0.05
+          },
+          {
+            "t": 7,
+            "dread": 0.06666666666666667
+          },
+          {
+            "t": 7.5,
+            "dread": 0.08333333333333333
+          },
+          {
+            "t": 8,
+            "dread": 0.1
+          },
+          {
+            "t": 8.5,
+            "dread": 0.11666666666666667
+          },
+          {
+            "t": 9,
+            "dread": 0.13333333333333333
+          },
+          {
+            "t": 9.5,
+            "dread": 0.15
+          },
+          {
+            "t": 10,
+            "dread": 0.16666666666666666
+          },
+          {
+            "t": 10.5,
+            "dread": 0.18333333333333332
+          },
+          {
+            "t": 11,
+            "dread": 0.2
+          },
+          {
+            "t": 11.5,
+            "dread": 0.21666666666666667
+          },
+          {
+            "t": 12,
+            "dread": 0.23333333333333334
+          },
+          {
+            "t": 12.5,
+            "dread": 0.25
+          },
+          {
+            "t": 13,
+            "dread": 0.26666666666666666
+          },
+          {
+            "t": 13.5,
+            "dread": 0.2833333333333333
+          },
+          {
+            "t": 14,
+            "dread": 0.3
+          },
+          {
+            "t": 14.5,
+            "dread": 0.31666666666666665
+          },
+          {
+            "t": 15,
+            "dread": 0.3333333333333333
+          },
+          {
+            "t": 15.5,
+            "dread": 0.35
+          },
+          {
+            "t": 16,
+            "dread": 0.36666666666666664
+          },
+          {
+            "t": 16.5,
+            "dread": 0.38333333333333336
+          },
+          {
+            "t": 17,
+            "dread": 0.4
+          },
+          {
+            "t": 17.5,
+            "dread": 0.4166666666666667
+          },
+          {
+            "t": 18,
+            "dread": 0.43333333333333335
+          },
+          {
+            "t": 18.5,
+            "dread": 0.45
+          },
+          {
+            "t": 19,
+            "dread": 0.4666666666666667
+          },
+          {
+            "t": 19.5,
+            "dread": 0.48333333333333334
+          },
+          {
+            "t": 20,
+            "dread": 0.5
+          },
+          {
+            "t": 20.5,
+            "dread": 0.5166666666666667
+          },
+          {
+            "t": 21,
+            "dread": 0.5333333333333333
+          },
+          {
+            "t": 21.5,
+            "dread": 0.55
+          },
+          {
+            "t": 22,
+            "dread": 0.5666666666666667
+          },
+          {
+            "t": 22.5,
+            "dread": 0.5833333333333334
+          },
+          {
+            "t": 23,
+            "dread": 0.6
+          },
+          {
+            "t": 23.5,
+            "dread": 0.6166666666666667
+          },
+          {
+            "t": 24,
+            "dread": 0.6333333333333333
+          },
+          {
+            "t": 24.5,
+            "dread": 0.65
+          },
+          {
+            "t": 25,
+            "dread": 0.6666666666666666
+          },
+          {
+            "t": 25.5,
+            "dread": 0.6833333333333333
+          },
+          {
+            "t": 26,
+            "dread": 0.7
+          },
+          {
+            "t": 26.5,
+            "dread": 0.7166666666666667
+          },
+          {
+            "t": 27,
+            "dread": 0.7333333333333333
+          },
+          {
+            "t": 27.5,
+            "dread": 0.75
+          },
+          {
+            "t": 28,
+            "dread": 0.7666666666666667
+          },
+          {
+            "t": 28.5,
+            "dread": 0.7833333333333333
+          },
+          {
+            "t": 29,
+            "dread": 0.8
+          },
+          {
+            "t": 29.5,
+            "dread": 0.8166666666666667
+          },
+          {
+            "t": 30,
+            "dread": 0.8333333333333334
+          },
+          {
+            "t": 30.5,
+            "dread": 0.85
+          },
+          {
+            "t": 31,
+            "dread": 0.8666666666666667
+          },
+          {
+            "t": 31.5,
+            "dread": 0.8833333333333333
+          },
+          {
+            "t": 32,
+            "dread": 0.9
+          },
+          {
+            "t": 32.5,
+            "dread": 0.9166666666666666
+          },
+          {
+            "t": 33,
+            "dread": 0.9333333333333333
+          },
+          {
+            "t": 33.5,
+            "dread": 0.95
+          },
+          {
+            "t": 34,
+            "dread": 0.9666666666666667
+          },
+          {
+            "t": 34.5,
+            "dread": 0.9833333333333333
+          },
+          {
+            "t": 35,
+            "dread": 1
+          }
+        ]
+      }
+    },
+    "foley-steps": {
+      "durationS": 31,
+      "peak": 0.439,
+      "peakDbfs": -7.1,
+      "rmsDbfs": -32.7,
+      "renderMs": 688,
+      "info": {
+        "surfaces": [
+          "gravel",
+          "grass",
+          "metal",
+          "wood",
+          "linoleum",
+          "puddle"
+        ],
+        "stepsPerSurface": 8,
+        "intervalS": 0.5,
+        "gapS": 1
+      }
+    },
+    "rain-and-wind": {
+      "durationS": 30,
+      "peak": 0.961,
+      "peakDbfs": -0.3,
+      "rmsDbfs": -24.6,
+      "renderMs": 1533,
+      "info": {}
+    },
+    "radio-broadcast": {
+      "durationS": 25.77,
+      "peak": 0.829,
+      "peakDbfs": -1.6,
+      "rmsDbfs": -18.4,
+      "renderMs": 387,
+      "info": {
+        "lines": [
+          {
+            "id": "bc-1",
+            "who": "vorne",
+            "text": "...repeat. This is Ashmoor Research Facility.",
+            "startS": 0,
+            "endS": 4.1740594
+          },
+          {
+            "id": "bc-2",
+            "who": "vorne",
+            "text": "If anyone receives this signal, do not approach.",
+            "startS": 5.574059399999999,
+            "endS": 9.482664
+          },
+          {
+            "id": "bc-3",
+            "who": "vorne",
+            "text": "They remember us.",
+            "startS": 10.882663999999998,
+            "endS": 12.498129999999998
+          },
+          {
+            "id": "bc-4",
+            "who": "vorne",
+            "text": "Don't let them remember you.",
+            "startS": 13.898129999999998,
+            "endS": 16.212232
+          },
+          {
+            "id": "bc-5",
+            "who": "vorne",
+            "text": "If Maren Cole hears this... I chose this mountain because of you.",
+            "startS": 17.612232,
+            "endS": 22.571959999999997
+          }
+        ],
+        "dialKHz": 1610
+      }
+    },
+    "radio-tuning-sweep": {
+      "durationS": 9.54,
+      "peak": 0.602,
+      "peakDbfs": -4.4,
+      "rmsDbfs": -19.6,
+      "renderMs": 200,
+      "info": {
+        "fromKHz": 1300,
+        "toKHz": 920,
+        "sweepStartS": 0.3,
+        "sweepEndS": 3.6901800000000002,
+        "line": {
+          "id": "pr-1",
+          "who": "presenter",
+          "text": "Hollow County Radio. Six forty, Friday, the twenty-third of October, twenty twenty-six.",
+          "startS": 0,
+          "endS": 8.343025499999998
+        }
+      }
+    },
+    "heartbeat": {
+      "durationS": 22,
+      "peak": 0.291,
+      "peakDbfs": -10.7,
+      "rmsDbfs": -34.2,
+      "renderMs": 927,
+      "info": {
+        "beats": [
+          {
+            "t": 0,
+            "bpm": 64,
+            "strength": 0
+          },
+          {
+            "t": 0.9375,
+            "bpm": 64.3,
+            "strength": 0.005
+          },
+          {
+            "t": 1.8708,
+            "bpm": 65.2,
+            "strength": 0.023
+          },
+          {
+            "t": 2.7904,
+            "bpm": 66.4,
+            "strength": 0.044
+          },
+          {
+            "t": 3.6936,
+            "bpm": 67.9,
+            "strength": 0.07
+          },
+          {
+            "t": 4.5779,
+            "bpm": 69.5,
+            "strength": 0.1
+          },
+          {
+            "t": 5.4414,
+            "bpm": 71.1,
+            "strength": 0.129
+          },
+          {
+            "t": 6.2855,
+            "bpm": 73,
+            "strength": 0.164
+          },
+          {
+            "t": 7.107,
+            "bpm": 74.9,
+            "strength": 0.198
+          },
+          {
+            "t": 7.908,
+            "bpm": 76.9,
+            "strength": 0.234
+          },
+          {
+            "t": 8.6884,
+            "bpm": 79,
+            "strength": 0.272
+          },
+          {
+            "t": 9.4482,
+            "bpm": 80.9,
+            "strength": 0.307
+          },
+          {
+            "t": 10.19,
+            "bpm": 83.2,
+            "strength": 0.348
+          },
+          {
+            "t": 10.9116,
+            "bpm": 85.2,
+            "strength": 0.386
+          },
+          {
+            "t": 11.6156,
+            "bpm": 87.4,
+            "strength": 0.425
+          },
+          {
+            "t": 12.3025,
+            "bpm": 89.6,
+            "strength": 0.465
+          },
+          {
+            "t": 12.9724,
+            "bpm": 91.8,
+            "strength": 0.506
+          },
+          {
+            "t": 13.6258,
+            "bpm": 93.8,
+            "strength": 0.542
+          },
+          {
+            "t": 14.2652,
+            "bpm": 96.2,
+            "strength": 0.586
+          },
+          {
+            "t": 14.8889,
+            "bpm": 98.3,
+            "strength": 0.624
+          },
+          {
+            "t": 15.4992,
+            "bpm": 100.4,
+            "strength": 0.663
+          },
+          {
+            "t": 16.0966,
+            "bpm": 102.6,
+            "strength": 0.702
+          },
+          {
+            "t": 16.6813,
+            "bpm": 104.8,
+            "strength": 0.743
+          },
+          {
+            "t": 17.2536,
+            "bpm": 107.1,
+            "strength": 0.784
+          },
+          {
+            "t": 17.8138,
+            "bpm": 109,
+            "strength": 0.818
+          },
+          {
+            "t": 18.3642,
+            "bpm": 111.4,
+            "strength": 0.861
+          },
+          {
+            "t": 18.903,
+            "bpm": 113.3,
+            "strength": 0.897
+          },
+          {
+            "t": 19.4324,
+            "bpm": 115.3,
+            "strength": 0.933
+          },
+          {
+            "t": 19.9527,
+            "bpm": 117.8,
+            "strength": 0.978
+          },
+          {
+            "t": 20.4622,
+            "bpm": 119,
+            "strength": 1
+          },
+          {
+            "t": 20.9664,
+            "bpm": 119,
+            "strength": 1
+          },
+          {
+            "t": 21.4706,
+            "bpm": 119,
+            "strength": 1
+          },
+          {
+            "t": 21.9748,
+            "bpm": 119,
+            "strength": 1
+          }
+        ]
+      }
+    },
+    "car-drive": {
+      "durationS": 30,
+      "peak": 0.966,
+      "peakDbfs": -0.3,
+      "rmsDbfs": -12.1,
+      "renderMs": 1184,
+      "info": {
+        "radioLines": [
+          {
+            "id": "bc-1",
+            "who": "vorne",
+            "text": "...repeat. This is Ashmoor Research Facility.",
+            "startS": 0,
+            "endS": 4.1740594
+          },
+          {
+            "id": "bc-2",
+            "who": "vorne",
+            "text": "If anyone receives this signal, do not approach.",
+            "startS": 5.574059399999999,
+            "endS": 9.482664
+          },
+          {
+            "id": "bc-3",
+            "who": "vorne",
+            "text": "They remember us.",
+            "startS": 10.882663999999998,
+            "endS": 12.498129999999998
+          },
+          {
+            "id": "bc-4",
+            "who": "vorne",
+            "text": "Don't let them remember you.",
+            "startS": 13.898129999999998,
+            "endS": 16.212232
+          }
+        ]
+      }
+    }
+  },
+  "checks": {
+    "ridge-drone-night: no clipping": {
+      "pass": true,
+      "peak": 0.161
+    },
+    "dread-ramp: no clipping": {
+      "pass": true,
+      "peak": 0.961
+    },
+    "foley-steps: no clipping": {
+      "pass": true,
+      "peak": 0.439
+    },
+    "rain-and-wind: no clipping": {
+      "pass": true,
+      "peak": 0.961
+    },
+    "radio-broadcast: no clipping": {
+      "pass": true,
+      "peak": 0.829
+    },
+    "radio-tuning-sweep: no clipping": {
+      "pass": true,
+      "peak": 0.602
+    },
+    "heartbeat: no clipping": {
+      "pass": true,
+      "peak": 0.291
+    },
+    "car-drive: no clipping": {
+      "pass": true,
+      "peak": 0.966
+    },
+    "§8 drone sits 12 dB under dialogue (±1.5 dB)": {
+      "pass": true,
+      "dialogueVoicedRmsDbfs": -18.61,
+      "droneRmsDbfs": -30.64,
+      "droneDuckedRmsDbfs": -34.64,
+      "musicAtFullDreadRmsDbfs": -27.15,
+      "droneUnderDialogueDb": -12.03,
+      "duckDb": -4
+    },
+    "§8 drone ducks a further 4 dB while anyone speaks (±0.3 dB)": {
+      "pass": true,
+      "duckDb": -4
+    },
+    "§8 radio band: below 300 Hz attenuated by 20 dB or more (60-200 Hz vs 500-3000 Hz)": {
+      "pass": true,
+      "lowDb_60_200Hz": -41.6,
+      "lowDb_150_250Hz": -21.4,
+      "highDb_4500_6000Hz": -26.4,
+      "highDb_6000_16000Hz": -57.3,
+      "inBandEnergyShare_300_3400": 0.9473,
+      "broadcastInBandEnergyShare_300_3400": 0.9552,
+      "broadcastBelow300Db": -18.4,
+      "broadcastAbove3400Db": -34.4
+    },
+    "§8 radio band: above 3.4 kHz attenuated by 20 dB or more (4.5-6 kHz vs 500-3000 Hz)": {
+      "pass": true
+    },
+    "radio broadcast: 95 % of its energy inside 300 Hz-3.4 kHz": {
+      "pass": true,
+      "share": 0.9552
+    },
+    "tuning sweep: static falls as the dial reaches the station, voice 10 dB over it": {
+      "pass": true,
+      "staticBetweenStationsDbfs": -16.9,
+      "presenterVoicedDbfs": -23.5,
+      "staticOnStationDbfs": -35.3,
+      "voiceOverStaticDb": 11.7,
+      "staticDropDb": -18.4
+    },
+    "§6 rain intensity follows the dread stem (r > 0.9 between dread and rain level)": {
+      "pass": true,
+      "r": 0.99,
+      "riseDb": 10.41
+    },
+    "heartbeat: each beat one period after the last (within 1 ms)": {
+      "pass": true,
+      "beats": 33,
+      "firstBpm": 64,
+      "lastBpm": 119,
+      "worstIntervalErrorMs": 0.648,
+      "levelRiseDb": 34.6
+    },
+    "§8 heartbeat rises as Resolve falls (20 dB or more from Resolve 100 to 0)": {
+      "pass": true,
+      "riseDb": 34.6
+    },
+    "generated rooms decay at their target T60 (mid band, ±20 %)": {
+      "pass": true,
+      "ridge": {
+        "targetT60S": 2.6,
+        "measuredMidT60S": 2.513,
+        "broadbandT60S": 2.353,
+        "lengthS": 2.655
+      },
+      "guardHut": {
+        "targetT60S": 0.5,
+        "measuredMidT60S": 0.489,
+        "broadbandT60S": 0.425,
+        "lengthS": 0.578
+      },
+      "car": {
+        "targetT60S": 0.13,
+        "measuredMidT60S": 0.129,
+        "broadbandT60S": 0.105,
+        "lengthS": 0.17
+      },
+      "concrete": {
+        "targetT60S": 1.8,
+        "measuredMidT60S": 1.709,
+        "broadbandT60S": 1.652,
+        "lengthS": 1.808
+      }
+    },
+    "§8 / P2 budget: full Ridge mix under 15 % of one core (offline, 60 s)": {
+      "pass": true,
+      "scene": "RidgeAudio (drone, towers, dread, rain, wind, steps, breathing, heartbeat, ridge room) + radio voice (Vorne loop)",
+      "audioS": 60,
+      "renderWallMs": 5908,
+      "schedulingJsMs": 72,
+      "fractionOfOneCore": 0.0985,
+      "fractionExcludingMainThreadScheduling": 0.0973,
+      "budget": 0.15,
+      "note": "Wall time of OfflineAudioContext.startRendering for 60 s of audio, including suspend/resume round trips every 0.25 s; the first figure is the conservative one."
+    },
+    "lab page console clean": {
+      "pass": true,
+      "console": []
+    }
+  },
+  "measures": {
+    "levels": {
+      "dialogueVoicedRmsDbfs": -18.61,
+      "droneRmsDbfs": -30.64,
+      "droneDuckedRmsDbfs": -34.64,
+      "musicAtFullDreadRmsDbfs": -27.15,
+      "droneUnderDialogueDb": -12.03,
+      "duckDb": -4
+    },
+    "radioBand": {
+      "lowDb_60_200Hz": -41.6,
+      "lowDb_150_250Hz": -21.4,
+      "highDb_4500_6000Hz": -26.4,
+      "highDb_6000_16000Hz": -57.3,
+      "inBandEnergyShare_300_3400": 0.9473,
+      "broadcastInBandEnergyShare_300_3400": 0.9552,
+      "broadcastBelow300Db": -18.4,
+      "broadcastAbove3400Db": -34.4
+    },
+    "tuningSweep": {
+      "staticBetweenStationsDbfs": -16.9,
+      "presenterVoicedDbfs": -23.5,
+      "staticOnStationDbfs": -35.3,
+      "voiceOverStaticDb": 11.7,
+      "staticDropDb": -18.4
+    },
+    "rainFollowsDread": {
+      "pearsonR": 0.99,
+      "riseDb": 10.41,
+      "segments": [
+        {
+          "t": 0,
+          "dreadTarget": 0,
+          "rainHfDb": -10.95
+        },
+        {
+          "t": 2.5,
+          "dreadTarget": 0,
+          "rainHfDb": -11.25
+        },
+        {
+          "t": 5,
+          "dreadTarget": 0.042,
+          "rainHfDb": -11.45
+        },
+        {
+          "t": 7.5,
+          "dreadTarget": 0.125,
+          "rainHfDb": -9.64
+        },
+        {
+          "t": 10,
+          "dreadTarget": 0.208,
+          "rainHfDb": -8.65
+        },
+        {
+          "t": 12.5,
+          "dreadTarget": 0.292,
+          "rainHfDb": -7.09
+        },
+        {
+          "t": 15,
+          "dreadTarget": 0.375,
+          "rainHfDb": -6.48
+        },
+        {
+          "t": 17.5,
+          "dreadTarget": 0.458,
+          "rainHfDb": -5.3
+        },
+        {
+          "t": 20,
+          "dreadTarget": 0.542,
+          "rainHfDb": -4.62
+        },
+        {
+          "t": 22.5,
+          "dreadTarget": 0.625,
+          "rainHfDb": -3.95
+        },
+        {
+          "t": 25,
+          "dreadTarget": 0.708,
+          "rainHfDb": -3.39
+        },
+        {
+          "t": 27.5,
+          "dreadTarget": 0.792,
+          "rainHfDb": -2.16
+        },
+        {
+          "t": 30,
+          "dreadTarget": 0.875,
+          "rainHfDb": -2.37
+        },
+        {
+          "t": 32.5,
+          "dreadTarget": 0.958,
+          "rainHfDb": -1.68
+        },
+        {
+          "t": 35,
+          "dreadTarget": 1,
+          "rainHfDb": -0.38
+        },
+        {
+          "t": 37.5,
+          "dreadTarget": 1,
+          "rainHfDb": -0.54
+        }
+      ]
+    },
+    "heartbeat": {
+      "beats": 33,
+      "firstBpm": 64,
+      "lastBpm": 119,
+      "worstIntervalErrorMs": 0.648,
+      "levelRiseDb": 34.6
+    },
+    "rooms": {
+      "ridge": {
+        "targetT60S": 2.6,
+        "measuredMidT60S": 2.513,
+        "broadbandT60S": 2.353,
+        "lengthS": 2.655
+      },
+      "guardHut": {
+        "targetT60S": 0.5,
+        "measuredMidT60S": 0.489,
+        "broadbandT60S": 0.425,
+        "lengthS": 0.578
+      },
+      "car": {
+        "targetT60S": 0.13,
+        "measuredMidT60S": 0.129,
+        "broadbandT60S": 0.105,
+        "lengthS": 0.17
+      },
+      "concrete": {
+        "targetT60S": 1.8,
+        "measuredMidT60S": 1.709,
+        "broadbandT60S": 1.652,
+        "lengthS": 1.808
+      }
+    },
+    "cpu": {
+      "scene": "RidgeAudio (drone, towers, dread, rain, wind, steps, breathing, heartbeat, ridge room) + radio voice (Vorne loop)",
+      "audioS": 60,
+      "renderWallMs": 5908,
+      "schedulingJsMs": 72,
+      "fractionOfOneCore": 0.0985,
+      "fractionExcludingMainThreadScheduling": 0.0973,
+      "budget": 0.15,
+      "note": "Wall time of OfflineAudioContext.startRendering for 60 s of audio, including suspend/resume round trips every 0.25 s; the first figure is the conservative one."
+    },
+    "liveRenderCapacity": {
+      "available": false,
+      "sampleRate": 48000,
+      "baseLatency": 0.01,
+      "state": "running",
+      "samples": [],
+      "meanAverageLoad": null,
+      "maxPeakLoad": null
+    }
+  }
+}

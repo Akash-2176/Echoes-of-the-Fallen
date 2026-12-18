@@ -1,0 +1,11 @@
+  1328835 B br    4811887 B raw  assets/gate-BytvCwwb.js
+   184625 B br     854480 B raw  assets/renderer-_otL66rx.js
+   172190 B br     728176 B raw  assets/recast-navigation.wasm-compat-CNw4hL7c.js
+    33389 B br      90804 B raw  assets/index-95o3vqg9.js
+     5300 B br      13162 B raw  assets/world.worker-CaZZWWNI.js
+     4474 B br      12073 B raw  assets/pipeline-0JeEBY0s.js
+     3534 B br       9327 B raw  assets/klatt-BvAjcuX-.js
+     1374 B br       2904 B raw  assets/gbuffer-CDVLwlZc.js
+      353 B br        892 B raw  index.html
+total brotli: 1734074 B (1.734 MB) of 6 MB limit
+asset audit: 9 files, 0 not allowed

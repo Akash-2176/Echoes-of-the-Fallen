@@ -1,0 +1,619 @@
+{
+  "startedAt": "2026-12-18T08:26:31.874Z",
+  "hostGpus": [
+    {
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
+      "driver": "32.0.15.9166"
+    }
+  ],
+  "checks": {
+    "Echo trace glows only in the viewfinder": {
+      "pass": true,
+      "accentPixelsEye": 0,
+      "accentPixelsViewfinder": 6977
+    },
+    "viewfinder is a negative (dark paper)": {
+      "pass": true,
+      "luminanceCorrelation": -0.987,
+      "medianEye": 163.3333282470703,
+      "medianViewfinder": 90,
+      "meanEye": 147,
+      "meanViewfinder": 105.6
+    },
+    "Echo bleed adds the accent colour": {
+      "pass": true,
+      "accentPercentEye": 0,
+      "accentPercentBleed": 8.92
+    },
+    "lines change only on boil steps (12 per second at 60 fps)": {
+      "pass": true,
+      "stepFramesMinChanged": 9192,
+      "holdFramesMaxChanged": 0,
+      "steps": 23
+    },
+    "reduced motion freezes the boil": {
+      "pass": true,
+      "maxChanged": 0
+    },
+    "hatching is pinned to the world under rotation (does not swim)": {
+      "pass": true,
+      "yawA": 22,
+      "yawB": 26,
+      "worldPinned": {
+        "reprojected": 0.776,
+        "samePixel": 0.038
+      },
+      "screenSpaceControl": {
+        "reprojected": 0.129,
+        "samePixel": 0.859
+      }
+    },
+    "ink pipeline GPU time p95 within the 16.7 ms frame (low-power request, 1920 x 1080)": {
+      "pass": true,
+      "gpuP95": 3.9976960000000004,
+      "intervalP95": 14.089999973773956
+    },
+    "console clean": {
+      "pass": true,
+      "lines": []
+    }
+  },
+  "stills": [
+    "stills/default.png",
+    "stills/viewfinder.png",
+    "stills/viewfinder-trace-wall.png",
+    "stills/default-trace-wall.png",
+    "stills/echo-bleed.png",
+    "stills/low-resolve.png",
+    "stills/angel-closeup.png"
+  ],
+  "frameTimes": {
+    "headlessLowPower": {
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "description": ""
+      },
+      "canvas": [
+        1920,
+        1080
+      ],
+      "frameIntervalMs": {
+        "n": 599,
+        "p50": 13.889999985694885,
+        "p95": 14.089999973773956,
+        "max": 70.71499997377396
+      },
+      "cpuEncodeMs": {
+        "n": 600,
+        "p50": 2.094999998807907,
+        "p95": 3.2450000047683716,
+        "max": 5.389999985694885
+      },
+      "gpuMs": {
+        "n": 600,
+        "p50": 3.4078720000000002,
+        "p95": 3.9976960000000004,
+        "max": 17.956863999999996
+      },
+      "console": []
+    }
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": ""
+  },
+  "figure": {
+    "primitives": 35,
+    "grid": [
+      48,
+      48,
+      48
+    ],
+    "mcTriangles": 18346,
+    "triangles": 8000,
+    "vertices": 4073,
+    "cached": false,
+    "gpuMs": 364.4099999964237,
+    "totalMs": 1238.7299999892712
+  },
+  "chrome": "Chrome/158.0.8127.108",
+  "boil": {
+    "perFrame": [
+      {
+        "frame": 1,
+        "changedPx": 0
+      },
+      {
+        "frame": 2,
+        "changedPx": 0
+      },
+      {
+        "frame": 3,
+        "changedPx": 0
+      },
+      {
+        "frame": 4,
+        "changedPx": 0
+      },
+      {
+        "frame": 5,
+        "changedPx": 9192
+      },
+      {
+        "frame": 6,
+        "changedPx": 0
+      },
+      {
+        "frame": 7,
+        "changedPx": 0
+      },
+      {
+        "frame": 8,
+        "changedPx": 0
+      },
+      {
+        "frame": 9,
+        "changedPx": 0
+      },
+      {
+        "frame": 10,
+        "changedPx": 11158
+      },
+      {
+        "frame": 11,
+        "changedPx": 0
+      },
+      {
+        "frame": 12,
+        "changedPx": 0
+      },
+      {
+        "frame": 13,
+        "changedPx": 0
+      },
+      {
+        "frame": 14,
+        "changedPx": 0
+      },
+      {
+        "frame": 15,
+        "changedPx": 11322
+      },
+      {
+        "frame": 16,
+        "changedPx": 0
+      },
+      {
+        "frame": 17,
+        "changedPx": 0
+      },
+      {
+        "frame": 18,
+        "changedPx": 0
+      },
+      {
+        "frame": 19,
+        "changedPx": 0
+      },
+      {
+        "frame": 20,
+        "changedPx": 9344
+      },
+      {
+        "frame": 21,
+        "changedPx": 0
+      },
+      {
+        "frame": 22,
+        "changedPx": 0
+      },
+      {
+        "frame": 23,
+        "changedPx": 0
+      },
+      {
+        "frame": 24,
+        "changedPx": 0
+      },
+      {
+        "frame": 25,
+        "changedPx": 11271
+      },
+      {
+        "frame": 26,
+        "changedPx": 0
+      },
+      {
+        "frame": 27,
+        "changedPx": 0
+      },
+      {
+        "frame": 28,
+        "changedPx": 0
+      },
+      {
+        "frame": 29,
+        "changedPx": 0
+      },
+      {
+        "frame": 30,
+        "changedPx": 10872
+      },
+      {
+        "frame": 31,
+        "changedPx": 0
+      },
+      {
+        "frame": 32,
+        "changedPx": 0
+      },
+      {
+        "frame": 33,
+        "changedPx": 0
+      },
+      {
+        "frame": 34,
+        "changedPx": 0
+      },
+      {
+        "frame": 35,
+        "changedPx": 10487
+      },
+      {
+        "frame": 36,
+        "changedPx": 0
+      },
+      {
+        "frame": 37,
+        "changedPx": 0
+      },
+      {
+        "frame": 38,
+        "changedPx": 0
+      },
+      {
+        "frame": 39,
+        "changedPx": 0
+      },
+      {
+        "frame": 40,
+        "changedPx": 10933
+      },
+      {
+        "frame": 41,
+        "changedPx": 0
+      },
+      {
+        "frame": 42,
+        "changedPx": 0
+      },
+      {
+        "frame": 43,
+        "changedPx": 0
+      },
+      {
+        "frame": 44,
+        "changedPx": 0
+      },
+      {
+        "frame": 45,
+        "changedPx": 10807
+      },
+      {
+        "frame": 46,
+        "changedPx": 0
+      },
+      {
+        "frame": 47,
+        "changedPx": 0
+      },
+      {
+        "frame": 48,
+        "changedPx": 0
+      },
+      {
+        "frame": 49,
+        "changedPx": 0
+      },
+      {
+        "frame": 50,
+        "changedPx": 10371
+      },
+      {
+        "frame": 51,
+        "changedPx": 0
+      },
+      {
+        "frame": 52,
+        "changedPx": 0
+      },
+      {
+        "frame": 53,
+        "changedPx": 0
+      },
+      {
+        "frame": 54,
+        "changedPx": 0
+      },
+      {
+        "frame": 55,
+        "changedPx": 10474
+      },
+      {
+        "frame": 56,
+        "changedPx": 0
+      },
+      {
+        "frame": 57,
+        "changedPx": 0
+      },
+      {
+        "frame": 58,
+        "changedPx": 0
+      },
+      {
+        "frame": 59,
+        "changedPx": 0
+      },
+      {
+        "frame": 60,
+        "changedPx": 9902
+      },
+      {
+        "frame": 61,
+        "changedPx": 0
+      },
+      {
+        "frame": 62,
+        "changedPx": 0
+      },
+      {
+        "frame": 63,
+        "changedPx": 0
+      },
+      {
+        "frame": 64,
+        "changedPx": 0
+      },
+      {
+        "frame": 65,
+        "changedPx": 10026
+      },
+      {
+        "frame": 66,
+        "changedPx": 0
+      },
+      {
+        "frame": 67,
+        "changedPx": 0
+      },
+      {
+        "frame": 68,
+        "changedPx": 0
+      },
+      {
+        "frame": 69,
+        "changedPx": 0
+      },
+      {
+        "frame": 70,
+        "changedPx": 10416
+      },
+      {
+        "frame": 71,
+        "changedPx": 0
+      },
+      {
+        "frame": 72,
+        "changedPx": 0
+      },
+      {
+        "frame": 73,
+        "changedPx": 0
+      },
+      {
+        "frame": 74,
+        "changedPx": 0
+      },
+      {
+        "frame": 75,
+        "changedPx": 10015
+      },
+      {
+        "frame": 76,
+        "changedPx": 0
+      },
+      {
+        "frame": 77,
+        "changedPx": 0
+      },
+      {
+        "frame": 78,
+        "changedPx": 0
+      },
+      {
+        "frame": 79,
+        "changedPx": 0
+      },
+      {
+        "frame": 80,
+        "changedPx": 11323
+      },
+      {
+        "frame": 81,
+        "changedPx": 0
+      },
+      {
+        "frame": 82,
+        "changedPx": 0
+      },
+      {
+        "frame": 83,
+        "changedPx": 0
+      },
+      {
+        "frame": 84,
+        "changedPx": 0
+      },
+      {
+        "frame": 85,
+        "changedPx": 10722
+      },
+      {
+        "frame": 86,
+        "changedPx": 0
+      },
+      {
+        "frame": 87,
+        "changedPx": 0
+      },
+      {
+        "frame": 88,
+        "changedPx": 0
+      },
+      {
+        "frame": 89,
+        "changedPx": 0
+      },
+      {
+        "frame": 90,
+        "changedPx": 11574
+      },
+      {
+        "frame": 91,
+        "changedPx": 0
+      },
+      {
+        "frame": 92,
+        "changedPx": 0
+      },
+      {
+        "frame": 93,
+        "changedPx": 0
+      },
+      {
+        "frame": 94,
+        "changedPx": 0
+      },
+      {
+        "frame": 95,
+        "changedPx": 10978
+      },
+      {
+        "frame": 96,
+        "changedPx": 0
+      },
+      {
+        "frame": 97,
+        "changedPx": 0
+      },
+      {
+        "frame": 98,
+        "changedPx": 0
+      },
+      {
+        "frame": 99,
+        "changedPx": 0
+      },
+      {
+        "frame": 100,
+        "changedPx": 10454
+      },
+      {
+        "frame": 101,
+        "changedPx": 0
+      },
+      {
+        "frame": 102,
+        "changedPx": 0
+      },
+      {
+        "frame": 103,
+        "changedPx": 0
+      },
+      {
+        "frame": 104,
+        "changedPx": 0
+      },
+      {
+        "frame": 105,
+        "changedPx": 9641
+      },
+      {
+        "frame": 106,
+        "changedPx": 0
+      },
+      {
+        "frame": 107,
+        "changedPx": 0
+      },
+      {
+        "frame": 108,
+        "changedPx": 0
+      },
+      {
+        "frame": 109,
+        "changedPx": 0
+      },
+      {
+        "frame": 110,
+        "changedPx": 10913
+      },
+      {
+        "frame": 111,
+        "changedPx": 0
+      },
+      {
+        "frame": 112,
+        "changedPx": 0
+      },
+      {
+        "frame": 113,
+        "changedPx": 0
+      },
+      {
+        "frame": 114,
+        "changedPx": 0
+      },
+      {
+        "frame": 115,
+        "changedPx": 10945
+      },
+      {
+        "frame": 116,
+        "changedPx": 0
+      },
+      {
+        "frame": 117,
+        "changedPx": 0
+      },
+      {
+        "frame": 118,
+        "changedPx": 0
+      },
+      {
+        "frame": 119,
+        "changedPx": 0
+      }
+    ]
+  },
+  "boilVideo": "boil/boil.webm",
+  "hatching": {
+    "yawA": 22,
+    "yawB": 26,
+    "worldPinned": {
+      "reprojected": 0.776,
+      "samePixel": 0.038
+    },
+    "screenSpaceControl": {
+      "reprojected": 0.129,
+      "samePixel": 0.859
+    }
+  },
+  "platformNotices": [
+    "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127"
+  ],
+  "finishedAt": "2026-12-18T08:28:56.060Z"
+}

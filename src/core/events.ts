@@ -4,14 +4,20 @@
 
 import type { ConsentSettings } from '../boot/consent-form';
 import type { ImmersionReport } from '../systems/immersion/immersion-mode';
+import type { StoryLine } from '../story/bridge';
 
 export interface EventMap {
   'boot:first-frame': { ms: number };
+  /** A level failed to build a part after it started (shown in the boot errors). */
+  'level:error': { message: string };
   'consent:signed': { settings: ConsentSettings };
   'immersion:changed': ImmersionReport;
   'input:escape': Record<string, never>;
   'input:pointer-lock': { locked: boolean };
   'save:written': { slot: string };
+  'story:line': StoryLine;
+  'story:choices': { labels: string[] };
+  'story:variable': { name: string; value: boolean | number | string };
 }
 
 export type EventName = keyof EventMap;

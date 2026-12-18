@@ -1,0 +1,615 @@
+{
+  "url": "http://localhost:5183/lab/player.html",
+  "genMs": 1779.8650000095367,
+  "runs": {
+    "walk-sync": {
+      "distanceM": 7.19993045553619,
+      "simS": 3,
+      "avgSpeed": 2.3999768185120636,
+      "wallS": 0.025349999994039536,
+      "rise": 0.00011060558972530998,
+      "state": {
+        "position": {
+          "x": 50.668,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 2.3999999463558197,
+        "stamina": 1,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 72,
+        "surface": "gravel",
+        "footsteps": 11,
+        "breaths": [],
+        "battery": 99.53000000000043,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "walk-realtime": {
+      "distanceM": 7.19993045553619,
+      "simS": 3,
+      "avgSpeed": 2.3999768185120636,
+      "wallS": 3.9852099999785424,
+      "rise": 0.00011060558972530998,
+      "state": {
+        "position": {
+          "x": 50.668,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 2.3999999463558197,
+        "stamina": 1,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 72,
+        "surface": "gravel",
+        "footsteps": 23,
+        "breaths": [],
+        "battery": 99.12333333333413,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "sprint-sync": {
+      "distanceM": 8.3998286053539,
+      "simS": 2,
+      "avgSpeed": 4.19991430267695,
+      "wallS": 0.012695000022649765,
+      "rise": 0.0000958461532718502,
+      "state": {
+        "position": {
+          "x": 48.08,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 4.200000017881393,
+        "stamina": 0.01666666666666921,
+        "sprinting": true,
+        "exhausted": false,
+        "heartBpm": 113.34996682704488,
+        "surface": "gravel",
+        "footsteps": 34,
+        "breaths": [],
+        "battery": 98.82500000000107,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "forced-walk-after-sprint": {
+      "distanceM": 4.800056170672201,
+      "simS": 2,
+      "avgSpeed": 2.4000280853361007,
+      "wallS": 0.010555000007152558,
+      "rise": -0.00001759882434271276,
+      "state": {
+        "position": {
+          "x": 40.558,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 2.3999999463558197,
+        "stamina": 0.5833333333333337,
+        "sprinting": false,
+        "exhausted": true,
+        "heartBpm": 124.21446734537228,
+        "surface": "gravel",
+        "footsteps": 44,
+        "breaths": [
+          "winded@113",
+          "exhausted@114"
+        ],
+        "battery": 98.52166666666801,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "recovery-standing": {
+      "distanceM": 0.176907447405938,
+      "simS": 5.05,
+      "avgSpeed": 0.03503117770414614,
+      "wallS": 0.011314999997615814,
+      "rise": -0.00009141613554675132,
+      "state": {
+        "position": {
+          "x": 40.29,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 0,
+        "stamina": 1,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 110.92113190452865,
+        "surface": "gravel",
+        "footsteps": 44,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127"
+        ],
+        "battery": 98.01166666666848,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "sprint-realtime": {
+      "distanceM": 8.3998286053539,
+      "simS": 2,
+      "avgSpeed": 4.19991430267695,
+      "wallS": 2.9368250000178815,
+      "rise": 0.0000958461532718502,
+      "state": {
+        "position": {
+          "x": 48.08,
+          "y": 262.02,
+          "z": -330
+        },
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 4.200000017881393,
+        "stamina": 0.01666666666666921,
+        "sprinting": true,
+        "exhausted": false,
+        "heartBpm": 123.47562578640142,
+        "surface": "gravel",
+        "footsteps": 55,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127"
+        ],
+        "battery": 97.71166666666875,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "ladder-climb": {
+      "distanceM": 5.279142184065025,
+      "simS": 6,
+      "avgSpeed": 0.8798570306775041,
+      "wallS": 0.01346500000357628,
+      "rise": 2.6973498693007514,
+      "state": {
+        "position": {
+          "x": 4.016,
+          "y": 263.027,
+          "z": -239.779
+        },
+        "yaw": 0,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": false,
+        "speed": 2.3999981582164764,
+        "stamina": 0.44000000000000344,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 98.33076532035399,
+        "surface": "concrete",
+        "footsteps": 70,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127",
+          "winded@123"
+        ],
+        "battery": 97.10833333333596,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 0,
+        "cellsLeft": 2,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "pickup": {
+      "distanceM": 0,
+      "simS": 0.1,
+      "avgSpeed": 0,
+      "wallS": 0.000679999977350235,
+      "rise": 0,
+      "state": {
+        "position": {
+          "x": -9,
+          "y": 258.519,
+          "z": -231.15
+        },
+        "yaw": 0,
+        "pitch": -0.95,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 0,
+        "stamina": 0.47666666666667035,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 97.79982397404802,
+        "surface": "concrete",
+        "footsteps": 70,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127",
+          "winded@123"
+        ],
+        "battery": 64.98333333333335,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 1,
+        "cellsLeft": 1,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "drain-realtime-10s": {
+      "distanceM": 0,
+      "simS": 10,
+      "avgSpeed": 0,
+      "wallS": 9.991715000003577,
+      "rise": 0,
+      "state": {
+        "position": {
+          "x": -16,
+          "y": 253.8,
+          "z": -170
+        },
+        "yaw": 0,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 0,
+        "stamina": 1,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 80.44606795691239,
+        "surface": "concrete",
+        "footsteps": 70,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127",
+          "winded@123"
+        ],
+        "battery": 48.995000000000914,
+        "flashlightOn": true,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": null,
+        "pickups": 1,
+        "cellsLeft": 1,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    },
+    "room-recharge-5s": {
+      "distanceM": 0,
+      "simS": 5,
+      "avgSpeed": 0,
+      "wallS": 0.010185000002384186,
+      "rise": 0,
+      "state": {
+        "position": {
+          "x": 9.6,
+          "y": 262.02,
+          "z": -269.2
+        },
+        "yaw": 0,
+        "pitch": 0,
+        "mode": "walk",
+        "grounded": true,
+        "speed": 0,
+        "stamina": 1,
+        "sprinting": false,
+        "exhausted": false,
+        "heartBpm": 76.82804557668847,
+        "surface": "concrete",
+        "footsteps": 70,
+        "breaths": [
+          "winded@113",
+          "exhausted@114",
+          "recovered@127",
+          "winded@123"
+        ],
+        "battery": 25.033333333333047,
+        "flashlightOn": false,
+        "flickering": false,
+        "brightness": 1,
+        "focus": null,
+        "room": "guard-hut",
+        "pickups": 1,
+        "cellsLeft": 1,
+        "gamepad": {
+          "connected": false,
+          "id": "",
+          "dualRumble": false,
+          "triggerRumble": false
+        },
+        "hapticsSent": 0,
+        "chunks": [
+          "2,1",
+          "2,2",
+          "2,3",
+          "3,1",
+          "3,2",
+          "3,3",
+          "4,1",
+          "4,2",
+          "4,3"
+        ],
+        "colliders": 11
+      }
+    }
+  },
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "lovelace",
+    "description": ""
+  },
+  "ladder": {
+    "id": "test-ladder",
+    "x": 4,
+    "z": -236,
+    "baseY": 260.43408203125,
+    "topY": 263.43408203125,
+    "rotY": 0,
+    "widthM": 0.5,
+    "material": "metal",
+    "endFeetY": 263.027
+  },
+  "pickupFocus": "cell-a",
+  "shadowCost": {
+    "gpuFrameMsShadowsOff": 4.534833334386349,
+    "gpuFrameMsShadowsOn": 3.865541666249434,
+    "deltaMs": -0.6692916681369145
+  },
+  "frameStats": {
+    "frames": 600,
+    "meanMs": 7.349616666666668,
+    "p95Ms": 7
+  },
+  "render": {
+    "calls": 32453,
+    "frameCalls": 10,
+    "drawCalls": 34,
+    "triangles": 71988,
+    "points": 0,
+    "lines": 0,
+    "timestamp": 0
+  },
+  "gamepad": {
+    "api": true,
+    "pads": [],
+    "capabilities": {
+      "connected": false,
+      "id": "",
+      "dualRumble": false,
+      "triggerRumble": false
+    },
+    "hapticsSent": 0
+  },
+  "console": []
+}

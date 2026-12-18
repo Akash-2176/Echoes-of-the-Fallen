@@ -1,0 +1,318 @@
+[
+ {
+  "t": 5.7,
+  "event": "state",
+  "id": 2,
+  "state": "idle",
+  "prev": null,
+  "reason": "lab",
+  "x": 0,
+  "z": -395
+ },
+ {
+  "t": 5.717,
+  "event": "state",
+  "id": 2,
+  "state": "stalk",
+  "prev": "idle",
+  "reason": "sight",
+  "x": 0,
+  "z": -395
+ },
+ {
+  "t": 7,
+  "event": "state",
+  "id": 2,
+  "state": "flee",
+  "prev": "stalk",
+  "reason": "flashlight",
+  "x": 0,
+  "z": -390.94666666666603
+ },
+ {
+  "t": 16.7,
+  "event": "state",
+  "id": 2,
+  "state": "despawn",
+  "prev": "flee",
+  "reason": "lit",
+  "x": -31.011547316940987,
+  "z": -392.2754002777151
+ },
+ {
+  "t": 17.7,
+  "event": "state",
+  "id": 3,
+  "state": "idle",
+  "prev": null,
+  "reason": "lab",
+  "x": 0,
+  "z": -426
+ },
+ {
+  "t": 17.717,
+  "event": "state",
+  "id": 3,
+  "state": "flee",
+  "prev": "idle",
+  "reason": "lamp",
+  "x": 0,
+  "z": -426
+ },
+ {
+  "t": 25.733,
+  "event": "state",
+  "id": 3,
+  "state": "idle",
+  "prev": "flee",
+  "reason": "calm",
+  "x": -25.119961317995195,
+  "z": -431.460792478521
+ },
+ {
+  "t": 27.7,
+  "event": "state",
+  "id": 3,
+  "state": "despawn",
+  "prev": "idle",
+  "reason": "cleared",
+  "x": -25.119961317995195,
+  "z": -431.460792478521
+ },
+ {
+  "t": 27.7,
+  "event": "state",
+  "id": 4,
+  "state": "idle",
+  "prev": null,
+  "reason": "cross-fence",
+  "x": 60.400001525878906,
+  "z": -514
+ },
+ {
+  "t": 27.7,
+  "event": "state",
+  "id": 4,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "cross-fence",
+  "x": 60.400001525878906,
+  "z": -514
+ },
+ {
+  "t": 42.1,
+  "event": "state",
+  "id": 4,
+  "state": "despawn",
+  "prev": "wander",
+  "reason": "scripted",
+  "x": 60.40000002092653,
+  "z": -486.3840000000118
+ },
+ {
+  "t": 43.1,
+  "event": "state",
+  "id": 5,
+  "state": "idle",
+  "prev": null,
+  "reason": "lab",
+  "x": 0,
+  "z": -371
+ },
+ {
+  "t": 43.117,
+  "event": "state",
+  "id": 5,
+  "state": "stalk",
+  "prev": "idle",
+  "reason": "sight",
+  "x": 0,
+  "z": -371
+ },
+ {
+  "t": 45.633,
+  "event": "caught",
+  "id": 5,
+  "x": 0,
+  "y": 262,
+  "z": -379.0533333333346
+ },
+ {
+  "t": 45.633,
+  "event": "state",
+  "id": 5,
+  "state": "despawn",
+  "prev": "stalk",
+  "reason": "caught",
+  "x": 0,
+  "z": -379.0533333333346
+ },
+ {
+  "t": 198.433,
+  "event": "state",
+  "id": 6,
+  "state": "idle",
+  "prev": null,
+  "reason": "night",
+  "x": 26.19504737854004,
+  "z": -312.42034912109375
+ },
+ {
+  "t": 201.733,
+  "event": "state",
+  "id": 6,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": 26.19504737854004,
+  "z": -312.42034912109375
+ },
+ {
+  "t": 230.883,
+  "event": "state",
+  "id": 6,
+  "state": "idle",
+  "prev": "wander",
+  "reason": "arrived",
+  "x": 14.05624188653496,
+  "z": -352.57778560837505
+ },
+ {
+  "t": 234.033,
+  "event": "state",
+  "id": 7,
+  "state": "idle",
+  "prev": null,
+  "reason": "night",
+  "x": -14.278244018554688,
+  "z": -326.7127685546875
+ },
+ {
+  "t": 234.033,
+  "event": "state",
+  "id": 6,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": 14.05624188653496,
+  "z": -352.57778560837505
+ },
+ {
+  "t": 236.017,
+  "event": "state",
+  "id": 7,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": -14.278244018554688,
+  "z": -326.7127685546875
+ },
+ {
+  "t": 253.217,
+  "event": "state",
+  "id": 6,
+  "state": "idle",
+  "prev": "wander",
+  "reason": "arrived",
+  "x": -13.527800275907339,
+  "z": -351.6393731294525
+ },
+ {
+  "t": 255.517,
+  "event": "state",
+  "id": 6,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": -13.527800275907339,
+  "z": -351.6393731294525
+ },
+ {
+  "t": 265.167,
+  "event": "state",
+  "id": 6,
+  "state": "stalk",
+  "prev": "wander",
+  "reason": "sight",
+  "x": -5.290483947815911,
+  "z": -362.80086961114654
+ },
+ {
+  "t": 266.867,
+  "event": "state",
+  "id": 7,
+  "state": "idle",
+  "prev": "wander",
+  "reason": "arrived",
+  "x": -37.76809713356448,
+  "z": -289.03536417702685
+ },
+ {
+  "t": 270.35,
+  "event": "state",
+  "id": 7,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": -37.76809713356448,
+  "z": -289.03536417702685
+ },
+ {
+  "t": 270.433,
+  "event": "state",
+  "id": 8,
+  "state": "idle",
+  "prev": null,
+  "reason": "night",
+  "x": 62.417911529541016,
+  "z": -408.9710693359375
+ },
+ {
+  "t": 270.5,
+  "event": "caught",
+  "id": 6,
+  "x": -0.2727671013478466,
+  "y": 262,
+  "z": -379.1132461627058
+ },
+ {
+  "t": 270.5,
+  "event": "state",
+  "id": 6,
+  "state": "despawn",
+  "prev": "stalk",
+  "reason": "caught",
+  "x": -0.2727671013478466,
+  "z": -379.1132461627058
+ },
+ {
+  "t": 274.367,
+  "event": "state",
+  "id": 8,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": 62.417911529541016,
+  "z": -408.9710693359375
+ },
+ {
+  "t": 282.033,
+  "event": "state",
+  "id": 7,
+  "state": "idle",
+  "prev": "wander",
+  "reason": "arrived",
+  "x": -53.99783489220928,
+  "z": -284.6953627616247
+ },
+ {
+  "t": 285.8,
+  "event": "state",
+  "id": 7,
+  "state": "wander",
+  "prev": "idle",
+  "reason": "rested",
+  "x": -53.99783489220928,
+  "z": -284.6953627616247
+ }
+]

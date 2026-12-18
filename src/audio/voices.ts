@@ -2,14 +2,20 @@
    the Echo's chorus of Maren's voice (§8), Vorne on tape, and the hum. */
 import { fnv1a32, Pcg32 } from '../core/rng';
 import * as T from '../core/tuning';
+import * as RT from '../core/tuning';
 import type { VoiceJob } from './worklets/voice-mix';
 import { type Speech, type VoiceProfile, buildSpeech } from './prosody';
 import { P, PARAM_COUNT, dbToLin } from './voice-params';
 import { NASAL_POLE_BW, NASAL_POLE_HZ, PHONES, VISEMES } from './phonemes';
 
-export type Speaker = 'maren' | 'tess' | 'ruth' | 'carl' | 'vorne' | 'thomas' | 'echo' | 'vorneTape';
+export type Speaker = 'maren' | 'tess' | 'ruth' | 'carl' | 'vorne' | 'thomas' | 'echo' | 'vorneTape' | 'presenter';
 
-export const profileOf = (v: Exclude<Speaker, 'echo' | 'vorneTape'>): VoiceProfile => ({ ...T.VOICES[v] });
+export const profileOf = (v: Exclude<Speaker, 'echo' | 'vorneTape'>): VoiceProfile =>
+  v === 'presenter' ? { ...RT.VOICE_PRESENTER } : { ...T.VOICES[v] };
+
+/** Speakers of story lines (the ink `#who:` tag) that the voice engine can render. */
+export const isSpeaker = (who: string): who is Speaker =>
+  ['maren', 'tess', 'ruth', 'carl', 'vorne', 'thomas', 'echo', 'vorneTape', 'presenter'].includes(who);
 
 export interface LineRender {
   job: VoiceJob;
