@@ -135,3 +135,23 @@ Choices the design document does not settle, one line of reasoning each. Newest 
 111. **Cell glass is drawn as glints on its plane, not as a pane,** like the Ridge's windows. The figure behind it must stay visible through the ink. The collider still holds.
 112. **Carl's voice-switch markup is escaped in Ink** (`\{1\}`), so it reaches the voice intact. The subtitle strips it.
 113. **A load into the maze heart replays the father's arrival once the cast has been meshed.** On a resume, the first frame can find Maren in the heart before the worker has finished.
+114. **Keyboard alone, or a trackpad, plays the whole game.** The keyboard path:
+     - Space takes a photograph and Q raises the camera, alongside the mouse buttons.
+     - The arrow keys look around (`KEY_LOOK`).
+     - Prompts name the key: `[E]` on keyboard, `[A]` on gamepad.
+     A trackpad's tap and two-finger click map to the mouse buttons, so it needs nothing else.
+115. **Every document has a thing in the world.**
+     - Shift logs are clipboards. The patient files are open manila folders. Vorne's log is a reel-to-reel recorder.
+     - Each loose page is its own part, `doc:<anchor>`. It disappears when taken and stays gone after a load, from the `page_n` and `vorne_page3` flags.
+     - Page 4 now lies on a packing crate in the annex, not in mid-air by a shelf.
+116. **The surface lift reads as a lift.** It has:
+     - Architrave and header, a floor dial with its needle stopped at B2, and a ribbed sill.
+     - A door seam with kick plates.
+     - Round call buttons under an OUT OF ORDER sign, and a SURFACE LIFT plate.
+     The dial sits below the 3.2 m ceiling.
+117. **The rooms are dressed by a seeded pass, `dress()` (`INTERIOR_DRESSING`).**
+     - Each room has its own list of props: trolleys, bins, boxes, notices, IV stands, lockers, drums and more. They are placed along the walls with gaps between them.
+     - Props never go in a doorway (lift doors included) or within reach of an interactable, and never overlap existing furniture.
+     - Wall-mounted kinds have no collider.
+     - Floor clutter (papers, fallen ceiling tiles, cable) has no collider.
+     - Labs: 180 k triangles and 125 draw calls, inside the §10 budget of 600 k / 250. `interiors` VERSION is now 3.

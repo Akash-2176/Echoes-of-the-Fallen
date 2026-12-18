@@ -33,7 +33,7 @@ export type LabsUse =
   | 'page1' | 'page2' | 'page3' | 'page4' | 'page5' | 'vornePage3' | 'lift'
   | 'valve' | 'lever' | 'walk-away' | 'badge-give';
 
-export const CAMERA_TEACH = ['Hold the right mouse button to raise the camera.', 'Click to take a photograph.'];
+export const CAMERA_TEACH = ['Hold Q or the right mouse button to raise the camera.', 'Press Space or click to take a photograph.'];
 
 export class LabsBeats {
   readonly order: number[];

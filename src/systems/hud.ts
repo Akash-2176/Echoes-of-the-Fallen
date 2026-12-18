@@ -25,7 +25,7 @@ import type {} from './flashlight';
 import type {} from './player';
 import { stream } from '../core/rng';
 import { ACCENT_ABSORBED, ACCENT_CRUEL, ACCENT_KIND, PAPER_BONE, UI_INK } from '../core/tuning';
-import { HUD } from '../core/tuning';
+import { HUD, PROMPT_KEYS } from '../core/tuning';
 import { fillPaper } from '../render/ink/paper';
 import { drawInk, drawText, getFont, measureText, wrapText, type Stroke } from '../text/hershey-render';
 
@@ -217,6 +217,8 @@ export class Hud implements System {
   private subsOn = true;
   private accent: EchoAccent | null = null;
   private prompt: { id: string; verb: string; holdS: number } | null = null;
+  /** The device the player is using (the level keeps it current from the input system). */
+  device: 'keyboard' | 'gamepad' = 'keyboard';
   private hold: number | null = null;
   private battery = { level: 100, on: false, shownAt: -Infinity };
   private card: { spec: CardSpec; start: number; resolve: () => void; doneAt: number } | null = null;
@@ -395,12 +397,14 @@ export class Hud implements System {
     const font = getFont('simplex');
     const size = HUD.promptSizePx * this.scale;
     const cx = this.cssW / 2, cy = this.cssH / 2 + HUD.promptOffsetPx;
-    const w = measureText(font, this.prompt.verb, size);
+    /* The key is named with the verb, so the keyboard alone is enough (and the gamepad's button). */
+    const label = `[${PROMPT_KEYS[this.device]}]  ${this.prompt.verb}`;
+    const w = measureText(font, label, size);
     ctx.globalAlpha = this.bgOpacity;
     ctx.fillStyle = PAPER_BONE;
     ctx.fillRect(cx - w / 2 - 6, cy - size - 5, w + 12, size + 11);
     ctx.globalAlpha = 1;
-    drawText(ctx, 'simplex', this.prompt.verb, cx - w / 2, cy, size, { color: UI_INK, weight: HUD.textWeight, seed: `prompt-${this.prompt.verb}` });
+    drawText(ctx, 'simplex', label, cx - w / 2, cy, size, { color: UI_INK, weight: HUD.textWeight, seed: `prompt-${this.prompt.verb}` });
     if (this.prompt.holdS > 0 || this.hold !== null) {
       const r = HUD.holdRingRadiusPx * this.scale;
       const ry = cy + size + r * 0.6;

@@ -256,6 +256,7 @@ export class GateLevel {
     world.addSystem(flashlight);
     world.addSystem(batteries);
     if (d.haptics) world.addSystem(new HapticsSystem(pad, events));
+    world.addSystem({ name: 'hud-device', phase: 'render', update: () => { hud.device = d.input.controls.device; } } satisfies System);
     world.addSystem(hud);
 
     const story = new StoryBridge(level1, events);

@@ -287,8 +287,8 @@ export class FacilityLevel {
     for (const i of [0, 1, 2]) this.reg(`log${i}`, A(`log${i}`), 'read', L(`log${i}` as LabsUse));
     for (const i of [0, 1, 2]) this.reg(`handle${i}`, A(`handle${i}`), 'pull', L(`handle${i}` as LabsUse), 0, 0.12);
     this.reg('vorneLog', A('vorneLog'), 'play the tape', L('vorneLog'));
-    for (const n of [1, 2, 3, 4, 5]) this.reg(`page${n}`, A(`page${n - 1}`), 'take the page', () => { this.gate.interact.setEnabled(`page${n}`, false); this.labs.use(`page${n}` as LabsUse); });
-    this.reg('vornePage3', A('vorneJournal3'), 'take the page', () => { this.gate.interact.setEnabled('vornePage3', false); this.labs.use('vornePage3'); });
+    for (const n of [1, 2, 3, 4, 5]) this.reg(`page${n}`, A(`page${n - 1}`), 'take the page', () => { this.takeDoc(`page${n}`, `page${n - 1}`); this.labs.use(`page${n}` as LabsUse); });
+    this.reg('vornePage3', A('vorneJournal3'), 'take the page', () => { this.takeDoc('vornePage3', 'vorneJournal3'); this.labs.use('vornePage3'); });
     this.reg('valve', A('valve'), 'turn the valve', L('valve'), LB.choiceHoldS, 0.3, false);
     this.reg('lever', A('lever'), 'pull the lever', L('lever'), LB.choiceHoldS, 0.3, false);
     const wa = this.data.doors.find((x) => x.id === 'walk-away')!;
@@ -431,7 +431,15 @@ export class FacilityLevel {
     /* Loaded into the heart before the cast was meshed: the father arrives with it. */
     if (c.father && this.zone === 'wards' && this.room === 'heart' && !this.wards.fatherDone) this.onWards({ type: 'fatherStart' });
     if (f('has_pass')) this.openDoor('shortcut', true);
-    if (f('helen_read')) for (const n of [1, 2, 3, 4, 5]) this.gate.interact.setEnabled(`page${n}`, false);
+    for (const n of [1, 2, 3, 4, 5]) if (f('helen_read') || f(`page_${n}`)) this.takeDoc(`page${n}`, `page${n - 1}`);
+    if (f('vorne_page3')) this.takeDoc('vornePage3', 'vorneJournal3');
+  }
+
+  /** A page Maren has taken: no longer offered, and no longer lying where it was. */
+  private takeDoc(id: string, anchor: string): void {
+    this.gate.interact.setEnabled(id, false);
+    const o = this.partsByName.get(`doc:${anchor}`);
+    if (o) o.visible = false;
   }
 
   /* ---------- Beats to world ---------- */

@@ -8,7 +8,7 @@
 
 import { Group } from 'three';
 import {
-  FACILITY as F, FACILITY_CLOCK, FACILITY_DOORS, FACILITY_ROOMS, INTERIOR_KIT as K, LABS_BEATS as LB,
+  FACILITY as F, FACILITY_CLOCK, FACILITY_DOORS, FACILITY_ROOMS, INTERIOR_DRESSING as ID, INTERIOR_KIT as K, LABS_BEATS as LB,
   WARDS_BEATS as WB, WARDS_MAZE as MZ, WARD_PLATES, type RoomDef, type RoomRect,
 } from '../core/tuning';
 import { stream, type Pcg32 } from '../core/rng';
@@ -19,7 +19,7 @@ import {
   type Anchor, type CollisionBox, type GeoGroup, type KitSurface, type MaterialKey, type Part, type Vec3,
 } from './buildings';
 
-export const VERSION = 2;
+export const VERSION = 3;
 
 export type DoorLock = 'power' | 'choice2' | 'pass' | 'choice3' | 'exit';
 export type LightKind = RoomDef['light'];
@@ -401,6 +401,9 @@ export function generateFacility(): InteriorData {
 
   furnishLabs(c);
   furnishWards(c, heartRect);
+  documents(c);
+  liftFront(c);
+  dress(c, doors);
 
   /* Lights by room template. */
   for (const [name, def] of Object.entries(FACILITY_ROOMS)) {
@@ -452,12 +455,14 @@ function furnishLabs(c: Ctx): void {
   const { k, rng } = c;
   /* The lift lobby: the dead lift, its call panel, the intercom. */
   const [lw0, lh0] = K.liftDoorM;
-  k.boxC('metal', [4.8, lh0 / 2 + 0.1, 0.17], [lw0 + 0.5, lh0 + 0.4, 0.05]);
+  /* The doors stand proud of the wall face (z = T), so they read; liftFront adds the rest. */
   for (const s of [-1, 1] as const) {
-    part(c, `lift:${s < 0 ? 'L' : 'R'}`, [4.8 + s * lw0 / 4, 0, 0.12], 0, [1, 0, 0], (pk) => pk.boxC('chrome', [0, lh0 / 2, 0], [lw0 / 2 - 0.01, lh0, 0.04]));
+    part(c, `lift:${s < 0 ? 'L' : 'R'}`, [4.8 + s * lw0 / 4, 0, T + 0.025], 0, [1, 0, 0], (pk) => {
+      pk.boxC('chrome', [0, lh0 / 2, 0], [lw0 / 2 - 0.01, lh0, 0.04]);
+      pk.boxC('metal', [0, lh0 * 0.62, 0.021], [lw0 / 2 - 0.16, 0.012, 0.002]);
+    });
   }
-  k.col([4.8, lh0 / 2, 0.15], [lw0 / 2, lh0 / 2, 0.05], 'metal');
-  k.boxC('dark', [6.2, 1.25, 0.16], [0.14, 0.26, 0.03]);
+  k.col([4.8, lh0 / 2, T + 0.03], [lw0 / 2, lh0 / 2, 0.05], 'metal');
   k.anchor('liftCall', [6.2, 1.25, 0.3], Math.PI);
   k.anchor('liftSpawn', [LB.spawn[0], 0, LB.spawn[2]], LB.spawnYaw);
   k.boxC('dark', [8.2, 1.5, 0.17], [0.3, 0.4, 0.06]);
@@ -585,7 +590,11 @@ function furnishLabs(c: Ctx): void {
   /* The annex: shelves, the last notebook page. */
   shelf(c, -27.6, 26, Math.PI);
   cabinet(c, -28.3, 21, Math.PI / 2);
-  k.anchor('page4', [-27.4, 0.9, 25.8], Math.PI);
+  /* A packing crate pulled out from the shelf; the page lies on its lid. */
+  k.boxC('wood', [-27.4, 0.32, 25.0], [0.55, 0.64, 0.45]);
+  k.boxC('board', [-27.4, 0.645, 25.0], [0.57, 0.01, 0.47]);
+  k.col([-27.4, 0.32, 25.0], [0.28, 0.32, 0.23], 'wood');
+  k.anchor('page4', [-27.4, 0.65, 25.0], Math.PI);
   k.anchor('cell:annex', [-23, 0, 20]);
 
   /* Vorne's lab: his desk and log, his chair turned to face the glass. */
@@ -770,3 +779,357 @@ export function interiorToThree(d: InteriorData): Group {
 }
 
 export type { Anchor };
+
+/* ---------- Documents, the lift, and set dressing ---------- */
+
+/** The lift's centre line along the lobby's z0 wall (furnishLabs places the doors there). */
+const LIFT_CX = 4.8;
+
+const local = (a: Anchor): Vec3 => [a.pos[0] - O[0], a.pos[1] - O[1], a.pos[2] - O[2]];
+
+/** Handwriting: rows of short ink strokes on a sheet lying in its frame's xz plane. */
+function scrawl(k: Kit, w: number, d: number, y: number, rng: Pcg32, rows = 9): void {
+  const step = d / (rows + 1);
+  for (let r = 1; r <= rows; r++) {
+    let x = -w / 2 + 0.012;
+    const end = w / 2 - 0.012 - (r === rows ? w * 0.4 : rng.range(0, w * 0.15));
+    while (x < end) {
+      const len = Math.min(end - x, rng.range(0.008, 0.03));
+      k.beam('dark', [x, y, -d / 2 + r * step], [x + len, y, -d / 2 + r * step + rng.range(-0.0015, 0.0015)], 0.0018, 0.0006);
+      x += len + rng.range(0.004, 0.009);
+    }
+  }
+}
+
+/** A loose notebook page (taken when read): its own part, so it can go when Maren takes it. */
+function pageProp(c: Ctx, name: string, at: Vec3, rotY: number): void {
+  part(c, `doc:${name}`, at, rotY + c.rng.range(-0.5, 0.5), [0, 1, 0], (pk) => {
+    pk.boxC('paper', [0, 0.0015, 0], [0.15, 0.003, 0.21]);
+    pk.beam('trim', [-0.075, 0.0032, -0.105], [-0.075, 0.0032, 0.105], 0.004, 0.0004); // the torn edge
+    scrawl(pk, 0.15, 0.21, 0.0034, c.rng, 10);
+  });
+}
+
+/** Every document in the facility has a thing to see where it lies (§4: nothing invisible). */
+function documents(c: Ctx): void {
+  const { k, rng } = c;
+  const A = k.anchors;
+  /* The breaker logs: a clipboard of shift sheets. */
+  for (const i of [0, 1, 2]) {
+    const a = A[`log${i}`];
+    if (!a) continue;
+    const [x, y, z] = local(a);
+    k.at(tr(x, y, z), () => k.at(ry(a.rotY + rng.range(-0.2, 0.2)), () => {
+      k.boxC('board', [0, 0.004, 0], [0.24, 0.008, 0.33]);
+      k.boxC('paper', [0, 0.011, 0.01], [0.21, 0.004, 0.29]);
+      k.boxC('chrome', [0, 0.016, -0.15], [0.09, 0.012, 0.03]);
+      scrawl(k, 0.21, 0.27, 0.0132, rng, 12);
+    }));
+  }
+  /* Helen's pages and page 3 of Vorne's journal. */
+  for (const n of [0, 1, 2, 3, 4]) { const a = A[`page${n}`]; if (a) pageProp(c, `page${n}`, local(a), a.rotY); }
+  const j = A.vorneJournal3;
+  if (j) pageProp(c, 'vorneJournal3', local(j), j.rotY);
+  /* Vorne's tape recorder: two reels, the tape across them. */
+  const v = A.vorneLog;
+  if (v) {
+    const [x, y, z] = local(v);
+    k.at(tr(x, y, z), () => k.at(ry(v.rotY), () => {
+      k.boxC('dark', [0, 0.05, 0], [0.34, 0.1, 0.24]);
+      k.boxC('metal', [0, 0.101, 0], [0.32, 0.003, 0.22]);
+      for (const sx of [-0.08, 0.08]) {
+        k.cyl('trim', [sx, 0.103, -0.02], [sx, 0.112, -0.02], 0.065, 0.065, 16, true);
+        k.cyl('dark', [sx, 0.112, -0.02], [sx, 0.118, -0.02], 0.035, 0.035, 12, true);
+      }
+      k.beam('dark', [-0.08, 0.115, 0.04], [0.08, 0.115, 0.04], 0.004, 0.004);
+      for (let b = 0; b < 4; b++) k.boxC(b === 1 ? 'trim' : 'chrome', [-0.09 + b * 0.06, 0.103, 0.09], [0.04, 0.008, 0.025]);
+    }));
+  }
+  /* The patient files: manila folders, open, with a photograph clipped inside. */
+  for (const f of ['helen', 'carl', '19']) {
+    const a = A[`file-${f}`];
+    if (!a) continue;
+    const [x, y, z] = local(a);
+    k.at(tr(x, y + 0.006, z), () => k.at(ry(a.rotY + rng.range(-0.15, 0.15)), () => {
+      k.boxC('wood', [0, 0.002, 0], [0.46, 0.004, 0.33]);
+      k.boxC('paper', [0.1, 0.006, 0], [0.2, 0.004, 0.28]);
+      k.boxC('interior', [-0.12, 0.006, -0.05], [0.12, 0.004, 0.09]);
+      scrawl(k, 0.2, 0.26, 0.0082, rng, 11);
+    }));
+  }
+  /* The pass reader by the shortcut: a lit slot. */
+  const p = A.passReader;
+  if (p) {
+    const [x, y, z] = local(p);
+    k.boxC('metal', [x, y, z - 0.12], [0.14, 0.22, 0.03]);
+    k.boxC('dark', [x, y + 0.02, z - 0.1], [0.02, 0.12, 0.01]);
+    k.boxC('tube', [x, y + 0.09, z - 0.1], [0.03, 0.015, 0.008]);
+  }
+}
+
+/** The surface lift (§2): a lift you can read as one at a glance. Frame, floor dial, sill,
+    call buttons, and the sign taped over them. */
+function liftFront(c: Ctx): void {
+  const { k } = c;
+  const [lw, lh] = K.liftDoorM;
+  const cx = LIFT_CX, z = 0.2;
+  /* Architrave and header. */
+  for (const s of [-1, 1]) k.boxC('chrome', [cx + s * (lw / 2 + 0.11), lh / 2, z], [0.2, lh, 0.12]);
+  k.boxC('chrome', [cx, lh + 0.11, z], [lw + 0.42, 0.22, 0.12]);
+  /* The seam between the doors, and their kick plates. */
+  k.boxC('dark', [cx, lh / 2, T + 0.048], [0.012, lh, 0.004]);
+  for (const s of [-1, 1]) k.boxC('metal', [cx + s * lw / 4, 0.18, T + 0.048], [lw / 2 - 0.06, 0.3, 0.004]);
+  /* The sill on the floor. */
+  k.boxC('chrome', [cx, 0.004, 0.32], [lw + 0.2, 0.008, 0.22]);
+  for (let i = 0; i < 9; i++) k.boxC('dark', [cx - lw / 2 + 0.1 + i * (lw - 0.2) / 8, 0.009, 0.32], [0.01, 0.002, 0.2]);
+  /* The floor dial: a half disc over the header, its needle stopped at B2. */
+  k.at(tr(cx, lh + 0.24, z + 0.07), () => {
+    k.extrude('trim', Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return [Math.cos(a) * 0.26, Math.sin(a) * 0.26] as const; }), 0, 0.02);
+    for (let i = 0; i <= 4; i++) {
+      const a = Math.PI * (1 - i / 4);
+      k.beam('dark', [Math.cos(a) * 0.19, Math.sin(a) * 0.19, 0.022], [Math.cos(a) * 0.245, Math.sin(a) * 0.245, 0.022], 0.012, 0.004, [0, 0, 1]);
+    }
+    const a = Math.PI * 0.9;
+    k.beam('dark', [0, 0, 0.024], [Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.024], 0.014, 0.004, [0, 0, 1]);
+  });
+  letters(c, 'B2', cx - 0.42, lh + 0.3, z + 0.08, 0, 0.06);
+  letters(c, 'G', cx + 0.3, lh + 0.3, z + 0.08, 0, 0.06);
+  letters(c, 'SURFACE LIFT', 5.85, 1.95, T + 0.005, 0, 0.06);
+  /* The call panel: up and down, and a hand-written sign. */
+  k.boxC('chrome', [6.2, 1.25, 0.18], [0.16, 0.34, 0.03]);
+  k.cyl('trim', [6.2, 1.33, 0.195], [6.2, 1.33, 0.215], 0.035, 0.035, 12, true);
+  k.cyl('dark', [6.2, 1.17, 0.195], [6.2, 1.17, 0.215], 0.035, 0.035, 12, true);
+  k.boxC('paper', [6.2, 1.55, 0.172], [0.3, 0.16, 0.003]);
+  letters(c, 'OUT OF ORDER', 6.08, 1.56, 0.175, 0, 0.022);
+}
+
+type Kind = keyof typeof ID.footprints;
+
+
+/** One dressing prop in its local frame: back against the wall at z = -depth/2, front +z. */
+function dressProp(c: Ctx, kind: Kind, w: number, d: number): void {
+  const { k, rng } = c;
+  const back = -d / 2;
+  switch (kind) {
+    case 'trolley': {
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+        k.cyl('metal', [sx * (w / 2 - 0.04), 0.06, sz * (d / 2 - 0.04)], [sx * (w / 2 - 0.04), 0.9, sz * (d / 2 - 0.04)], 0.012, 0.012, 6, false);
+        k.cyl('dark', [sx * (w / 2 - 0.04) - 0.02, 0.035, sz * (d / 2 - 0.04)], [sx * (w / 2 - 0.04) + 0.02, 0.035, sz * (d / 2 - 0.04)], 0.035, 0.035, 8, true);
+      }
+      for (const y of [0.3, 0.88]) k.boxC('chrome', [0, y, 0], [w - 0.04, 0.02, d - 0.04]);
+      for (let i = 0; i < 3; i++) { const x = -w / 3 + i * w / 3; k.cyl('glass', [x, 0.89, rng.range(-0.1, 0.1)], [x, 0.89 + rng.range(0.08, 0.16), rng.range(-0.1, 0.1)], 0.03, 0.028, 8, true); }
+      k.boxC('metal', [0.15, 0.32, 0], [0.3, 0.02, 0.22]);
+      k.col([0, 0.46, 0], [w / 2, 0.46, d / 2], 'metal');
+      break;
+    }
+    case 'bin':
+      k.cyl('metal', [0, 0, 0], [0, 0.45, 0], 0.16, 0.18, 12, false);
+      for (let i = 0; i < 3; i++) k.sphere('paper', [rng.range(-0.06, 0.06), 0.42 + i * 0.03, rng.range(-0.06, 0.06)], 0.045, 6, 4);
+      k.col([0, 0.23, 0], [0.18, 0.23, 0.18], 'metal');
+      break;
+    case 'boxes': {
+      let y = 0;
+      const n = 1 + Math.floor(rng.range(0, 3));
+      for (let i = 0; i < n; i++) {
+        const bw = w * rng.range(0.7, 0.95), bh = rng.range(0.25, 0.4), bd = d * rng.range(0.75, 0.95);
+        k.at(tr(rng.range(-0.05, 0.05), y, rng.range(-0.04, 0.04)), () => k.at(ry(rng.range(-0.2, 0.2)), () => {
+          k.boxC('wood', [0, bh / 2, 0], [bw, bh, bd]);
+          k.boxC('paper', [0, bh + 0.001, 0], [bw + 0.002, 0.002, 0.06]);
+        }));
+        y += bh;
+      }
+      k.col([0, y / 2, 0], [w / 2, y / 2, d / 2], 'wood');
+      break;
+    }
+    case 'extinguisher':
+      k.boxC('dark', [0, 0.75, back + 0.01], [0.12, 0.05, 0.02]);
+      k.cyl('rust', [0, 0.25, back + 0.09], [0, 0.78, back + 0.09], 0.075, 0.075, 12, true);
+      k.cyl('dark', [0, 0.78, back + 0.09], [0, 0.86, back + 0.09], 0.025, 0.02, 8, true);
+      k.beam('dark', [0, 0.84, back + 0.09], [0.08, 0.6, back + 0.14], 0.012, 0.012);
+      k.boxC('paper', [0, 0.5, back + 0.166], [0.07, 0.1, 0.002]);
+      break;
+    case 'notice': {
+      k.boxC('wood', [0, 1.5, back + 0.015], [w, 0.7, 0.03]);
+      k.boxC('board', [0, 1.5, back + 0.031], [w - 0.06, 0.64, 0.002]);
+      const n = 3 + Math.floor(rng.range(0, 4));
+      for (let i = 0; i < n; i++) {
+        const px = rng.range(-w / 2 + 0.12, w / 2 - 0.12), py = rng.range(1.3, 1.7);
+        k.at(tr(px, py, back + 0.034), () => k.at(rz(rng.range(-0.2, 0.2)), () => k.at(rx(Math.PI / 2), () => {
+          k.boxC('paper', [0, 0, 0], [0.15, 0.002, 0.2]);
+          scrawl(k, 0.15, 0.2, -0.0012, rng, 7);
+        })));
+        k.sphere('bulbRed', [px, py + 0.09, back + 0.037], 0.006, 4, 3);
+      }
+      break;
+    }
+    case 'poster':
+      k.at(tr(0, 1.55, back + 0.004), () => k.at(rx(Math.PI / 2), () => {
+        k.boxC('paper', [0, 0, 0], [w, 0.003, 0.8]);
+        k.boxC('dark', [0, -0.002, -0.28], [w - 0.1, 0.001, 0.06]);
+        scrawl(k, w - 0.1, 0.5, -0.0022, rng, 8);
+      }));
+      break;
+    case 'stool':
+      k.cyl('seat', [0, 0.6, 0], [0, 0.65, 0], 0.17, 0.17, 12, true);
+      for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; k.beam('metal', [Math.cos(a) * 0.17, 0, Math.sin(a) * 0.17], [Math.cos(a) * 0.08, 0.6, Math.sin(a) * 0.08], 0.018, 0.018); }
+      k.col([0, 0.32, 0], [0.18, 0.32, 0.18], 'metal');
+      break;
+    case 'iv':
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; k.beam('metal', [0, 0.06, 0], [Math.cos(a) * 0.24, 0.04, Math.sin(a) * 0.24], 0.016, 0.016); }
+      k.cyl('chrome', [0, 0.06, 0], [0, K.ivStand.heightM, 0], K.ivStand.radiusM, K.ivStand.radiusM, 6, false);
+      k.beam('chrome', [-0.14, K.ivStand.heightM, 0], [0.14, K.ivStand.heightM, 0], 0.01, 0.01);
+      k.boxC('glass', [0.12, K.ivStand.heightM - 0.13, 0], [0.09, 0.2, 0.03]);
+      k.beam('trim', [0.12, K.ivStand.heightM - 0.23, 0], [0.04, 0.9, 0.12], 0.004, 0.004);
+      k.col([0, 0.9, 0], [0.06, 0.9, 0.06], 'metal');
+      break;
+    case 'sink':
+      k.boxC('tile', [0, 0.84, 0], [w, 0.12, d]);
+      k.boxC('dark', [0, 0.9, 0.02], [w - 0.14, 0.02, d - 0.16]);
+      k.cyl('chrome', [0, 0.84, back + 0.06], [0, 1.08, back + 0.06], 0.015, 0.015, 6, false);
+      k.beam('chrome', [0, 1.08, back + 0.06], [0, 1.05, back + 0.2], 0.014, 0.014);
+      k.cyl('metal', [0, 0, back + 0.1], [0, 0.78, back + 0.1], 0.03, 0.03, 6, false);
+      k.boxC('chrome', [0, 1.5, back + 0.01], [0.45, 0.55, 0.01]);
+      k.col([0, 0.45, 0], [w / 2, 0.45, d / 2], 'concrete');
+      break;
+    case 'coat':
+      k.cyl('wood', [0, 0, 0], [0, 1.75, 0], 0.02, 0.02, 6, false);
+      for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; k.beam('wood', [0, 0.02, 0], [Math.cos(a) * 0.22, 0.02, Math.sin(a) * 0.22], 0.025, 0.02); k.beam('wood', [0, 1.65, 0], [Math.cos(a) * 0.14, 1.72, Math.sin(a) * 0.14], 0.012, 0.012); }
+      k.boxC(rng.next() > 0.5 ? 'linen' : 'fabric', [0.1, 1.25, 0.05], [0.32, 0.8, 0.12]);
+      k.col([0, 0.88, 0], [0.12, 0.88, 0.12], 'wood');
+      break;
+    case 'chairs':
+      k.beam('metal', [-w / 2 + 0.1, 0.42, 0], [w / 2 - 0.1, 0.42, 0], 0.05, 0.03);
+      for (let i = 0; i < 3; i++) chairProp(c, -w / 3 + i * w / 3, 0, Math.PI);
+      k.col([0, 0.45, 0], [w / 2, 0.45, d / 2], 'wood');
+      break;
+    case 'crate':
+      k.boxC('wood', [0, 0.32, 0], [w, 0.64, d]);
+      for (const y of [0.12, 0.32, 0.52]) k.boxC('board', [0, y, d / 2 + 0.003], [w - 0.02, 0.05, 0.006]);
+      letters(c, 'B-2', -0.12, 0.38, d / 2 + 0.008, 0, 0.06);
+      k.col([0, 0.32, 0], [w / 2, 0.32, d / 2], 'wood');
+      break;
+    case 'screen':
+      for (let i = 0; i < 3; i++) {
+        const x0 = -w / 2 + i * w / 3;
+        k.at(tr(x0 + w / 6, 0, (i - 1) * 0.08), () => k.at(ry((i - 1) * 0.35), () => {
+          for (const sx of [-1, 1]) k.cyl('metal', [sx * (w / 6 - 0.02), 0, 0], [sx * (w / 6 - 0.02), 1.7, 0], 0.012, 0.012, 6, false);
+          k.boxC('linen', [0, 1.0, 0], [w / 3 - 0.06, 1.2, 0.01]);
+        }));
+      }
+      k.col([0, 0.85, 0], [w / 2, 0.85, d / 2], 'metal');
+      break;
+    case 'bedside':
+      k.boxC('metal', [0, 0.36, 0], [w, 0.72, d]);
+      k.boxC('dark', [0, 0.6, d / 2 + 0.003], [0.16, 0.02, 0.006]);
+      k.cyl('glass', [0.08, 0.72, 0], [0.08, 0.82, 0], 0.03, 0.028, 8, true);
+      k.col([0, 0.36, 0], [w / 2, 0.36, d / 2], 'metal');
+      break;
+    case 'plant':
+      k.cyl('rust', [0, 0, 0], [0, 0.38, 0], 0.15, 0.19, 12, true);
+      k.cyl('dark', [0, 0.36, 0], [0, 0.37, 0], 0.17, 0.17, 12, true);
+      for (let i = 0; i < 6; i++) { const a = rng.range(0, Math.PI * 2), h = rng.range(0.4, 0.9); k.beam('dark', [0, 0.37, 0], [Math.cos(a) * 0.2, 0.37 + h, Math.sin(a) * 0.2], 0.008, 0.008); }
+      k.col([0, 0.2, 0], [0.19, 0.2, 0.19], 'concrete');
+      break;
+    case 'cabinet': cabinet(c, 0, 0, Math.PI, 1.3); break;
+    case 'shelf': shelf(c, 0, 0, 0); break;
+    case 'locker':
+      k.boxC('metal', [0, 0.9, 0], [w, 1.8, d]);
+      k.boxC('dark', [0, 0.9, d / 2 + 0.002], [0.004, 1.7, 0.004]);
+      for (let i = 0; i < 5; i++) k.boxC('dark', [0, 1.55 - i * 0.03, d / 2 + 0.003], [w - 0.14, 0.012, 0.004]);
+      k.col([0, 0.9, 0], [w / 2, 0.9, d / 2], 'metal');
+      break;
+    case 'drum':
+      k.cyl('rust', [0, 0, 0], [0, 0.88, 0], 0.29, 0.29, 12, true);
+      for (const y of [0.3, 0.6]) k.cyl('dark', [0, y, 0], [0, y + 0.02, 0], 0.295, 0.295, 12, false);
+      k.col([0, 0.44, 0], [0.29, 0.44, 0.29], 'metal');
+      break;
+    case 'wheelchair':
+      k.boxC('seat', [0, 0.5, 0], [0.46, 0.05, 0.44]);
+      k.boxC('seat', [0, 0.78, -0.2], [0.46, 0.5, 0.04]);
+      for (const sx of [-1, 1]) {
+        k.at(tr(sx * 0.27, 0.3, -0.05), () => k.at(rz(Math.PI / 2), () => k.cyl('metal', [0, -0.012, 0], [0, 0.012, 0], 0.3, 0.3, 16, false)));
+        k.cyl('dark', [sx * 0.2, 0.06, 0.25], [sx * 0.2 + 0.001, 0.06, 0.25], 0.06, 0.06, 8, true);
+      }
+      k.col([0, 0.45, 0], [0.33, 0.45, 0.35], 'metal');
+      break;
+    case 'table':
+      desk(c, 0, 0, 0, 'wood');
+      k.boxC('board', [-0.3, K.desk.h + 0.02, 0], [0.24, 0.04, 0.32]);
+      k.boxC('paper', [0.2, K.desk.h + 0.002, 0.05], [0.21, 0.003, 0.29]);
+      k.cyl('trim', [0.45, K.desk.h, -0.15], [0.45, K.desk.h + 0.09, -0.15], 0.04, 0.04, 10, true);
+      break;
+    case 'bench':
+      k.boxC('tile', [0, 0.45, 0], [w, 0.9, d]);
+      for (let i = 0; i < 4; i++) { const x = -w / 2 + 0.25 + i * (w - 0.5) / 3; k.cyl('glass', [x, 0.9, rng.range(-0.15, 0.15)], [x, 0.9 + rng.range(0.1, 0.25), rng.range(-0.15, 0.15)], 0.035, 0.03, 8, true); }
+      k.boxC('metal', [w / 2 - 0.3, 0.95, 0], [0.3, 0.1, 0.3]); // a microscope's box
+      k.col([0, 0.45, 0], [w / 2, 0.45, d / 2], 'concrete');
+      break;
+  }
+}
+
+/** Floor clutter: papers, a fallen ceiling tile, cable (no colliders; under the feet). */
+function clutter(c: Ctx, rect: RoomRect, n: number): void {
+  const { k, rng } = c;
+  const [x0, z0, x1, z1] = rect;
+  for (let i = 0; i < n; i++) {
+    const x = rng.range(x0 + 0.4, x1 - 0.4), z = rng.range(z0 + 0.4, z1 - 0.4), r = rng.range(0, Math.PI * 2);
+    const roll = rng.next();
+    k.at(tr(x, 0.003, z), () => k.at(ry(r), () => {
+      if (roll < 0.55) for (let s = 0; s < 3; s++) k.at(tr(rng.range(-0.25, 0.25), s * 0.002, rng.range(-0.25, 0.25)), () => k.at(ry(rng.range(-1, 1)), () => k.boxC('paper', [0, 0, 0], [0.21, 0.002, 0.29])));
+      else if (roll < 0.8) k.at(rx(0.12), () => k.boxC('plaster', [0, 0.04, 0], [0.6, 0.02, 0.6]));
+      else { for (let s = 0; s < 8; s++) { const a0 = (s / 8) * Math.PI * 2, a1 = ((s + 1) / 8) * Math.PI * 2; k.beam('dark', [Math.cos(a0) * 0.2, 0.01, Math.sin(a0) * 0.2], [Math.cos(a1) * 0.2, 0.01, Math.sin(a1) * 0.2], 0.014, 0.014); } }
+    }));
+  }
+}
+
+/** Along every wall of each dressed room: props from its list, never in a doorway, never over
+    anything Maren must reach, never through furniture already there. */
+function dress(c: Ctx, doors: ReadonlyArray<{ a: string; b: string; at: readonly [number, number] }>): void {
+  const { k, rng } = c;
+  const anchors = Object.values(k.anchors).map(local);
+  const blockers = (): Array<[number, number, number, number]> => k.colliders
+    .filter((b) => b.center[1] + b.halfExtents[1] > 0.05 && b.center[1] - b.halfExtents[1] < 2.2)
+    .map((b) => {
+      const cx = b.center[0] - O[0], cz = b.center[2] - O[2];
+      const q = Math.abs(Math.sin(b.rotY)), cq = Math.abs(Math.cos(b.rotY));
+      const hx = b.halfExtents[0] * cq + b.halfExtents[2] * q, hz = b.halfExtents[0] * q + b.halfExtents[2] * cq;
+      return [cx - hx, cz - hz, cx + hx, cz + hz];
+    });
+  for (const [room, kinds] of Object.entries(ID.rooms)) {
+    const def = FACILITY_ROOMS[room];
+    if (!def) continue;
+    const [x0, z0, x1, z1] = def.rect;
+    const roomDoors = doors.filter((d) => d.a === room || d.b === room).map((d) => d.at);
+    if (room === 'lift') roomDoors.push([LIFT_CX, 0]); // the lift's doors are a doorway too
+    const walls: Array<{ along: 'x' | 'z'; line: number; from: number; to: number; rotY: number; inward: 1 | -1 }> = [
+      { along: 'x', line: z0, from: x0, to: x1, rotY: 0, inward: 1 },
+      { along: 'x', line: z1, from: x0, to: x1, rotY: Math.PI, inward: -1 },
+      { along: 'z', line: x0, from: z0, to: z1, rotY: Math.PI / 2, inward: 1 },
+      { along: 'z', line: x1, from: z0, to: z1, rotY: -Math.PI / 2, inward: -1 },
+    ];
+    for (const wl of walls) {
+      let s = wl.from + T + ID.wallMarginM;
+      while (s < wl.to - T - ID.wallMarginM) {
+        const kind = kinds[Math.floor(rng.range(0, kinds.length))] as Kind;
+        const [fw, fd] = ID.footprints[kind];
+        const mid = s + fw / 2;
+        if (mid + fw / 2 > wl.to - T - ID.wallMarginM) break;
+        const off = wl.line + wl.inward * (T + 0.04 + fd / 2);
+        const [px, pz] = wl.along === 'x' ? [mid, off] : [off, mid];
+        const [hx, hz] = wl.along === 'x' ? [fw / 2, fd / 2] : [fd / 2, fw / 2];
+        const wallOnly = (ID.wallOnly as readonly string[]).includes(kind);
+        const m = ID.colliderMarginM;
+        const clear =
+          rng.next() > ID.skip &&
+          roomDoors.every((d) => Math.hypot(d[0] - px, d[1] - pz) > ID.doorClearM + fw / 2) &&
+          anchors.every((a) => Math.hypot(a[0] - px, a[2] - pz) > ID.anchorClearM + Math.max(hx, hz)) &&
+          (wallOnly || blockers().every((b) => px + hx + m < b[0] || px - hx - m > b[2] || pz + hz + m < b[1] || pz - hz - m > b[3]));
+        if (clear) {
+          k.at(tr(px, 0, pz), () => k.at(ry(wl.rotY), () => dressProp(c, kind, fw, fd)));
+          s += fw + rng.range(ID.gapM[0], ID.gapM[1]);
+        } else s += 0.3;
+      }
+    }
+    clutter(c, def.rect, Math.round(((x1 - x0) * (z1 - z0)) / 10 * ID.clutterPer10M2));
+  }
+}

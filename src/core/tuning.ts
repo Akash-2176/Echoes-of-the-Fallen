@@ -695,9 +695,17 @@ export const KEY_BINDINGS = {
   journal: ['Tab'],
   back: ['Backspace'],
   menu: ['Escape'],
-  shutter: ['Mouse0'], // left mouse
-  raise: ['Mouse2'], // right mouse
+  shutter: ['Mouse0', 'Space'], // left mouse, or Space: everything plays from the keyboard alone (and a trackpad)
+  raise: ['Mouse2', 'KeyQ'], // right mouse, or Q (a held two-finger click is hard on a trackpad)
+  lookLeft: ['ArrowLeft'],
+  lookRight: ['ArrowRight'],
+  lookUp: ['ArrowUp'],
+  lookDown: ['ArrowDown'],
 } as const;
+/** Looking with the arrow keys: the gamepad's stick rates, so keys and stick feel alike. */
+export const KEY_LOOK = { yawRadPerS: 2.2, pitchRadPerS: 1.5 } as const;
+/** The key named in an interaction prompt, per device. */
+export const PROMPT_KEYS = { keyboard: 'E', gamepad: 'A' } as const;
 export const HAPTICS_RIG = {
   defaultIntensity: 0.7, // §9 feature 5 intensity slider, 0..1
   lubMs: 70,
@@ -1903,6 +1911,42 @@ export const INTERIOR_KIT = {
   clockRadiusM: 0.17,
   lettersCapM: 0.32,
   propLetterCapM: 0.035,
+} as const;
+
+/** Set dressing (§12 "prop scatter rules per room type"): what stands along each room's walls,
+    kept clear of doors, interactables and existing furniture. Footprints are [along wall, depth]
+    in metres; wall-mounted kinds have no collider. Seeded from FACILITY.seed. */
+export const INTERIOR_DRESSING = {
+  gapM: [0.25, 1.1] as const, // space between neighbouring props along a wall
+  skip: 0.2, // chance to leave a slot bare
+  wallMarginM: 0.5, // no prop this close to a corner
+  doorClearM: 1.5, // from a door's centre
+  anchorClearM: 1.0, // from anything interactable, a save point or a spawn
+  colliderMarginM: 0.12, // between a new prop and existing furniture
+  clutterPer10M2: 1.6, // loose papers, fallen ceiling tiles, cable on the floor
+  footprints: {
+    trolley: [0.8, 0.5], bin: [0.4, 0.4], boxes: [0.7, 0.55], extinguisher: [0.3, 0.2], notice: [1.0, 0.06], stool: [0.45, 0.45],
+    iv: [0.5, 0.5], sink: [0.65, 0.48], coat: [0.55, 0.55], chairs: [1.6, 0.5], crate: [0.8, 0.6], screen: [1.7, 0.35],
+    bedside: [0.45, 0.45], plant: [0.45, 0.45], cabinet: [0.55, 0.65], shelf: [1.3, 0.45], drum: [0.62, 0.62], wheelchair: [0.7, 0.85],
+    table: [1.4, 0.75], bench: [1.8, 0.7], locker: [0.5, 0.5], poster: [0.6, 0.04],
+  },
+  wallOnly: ['extinguisher', 'notice', 'poster'] as const,
+  rooms: {
+    lift: ['chairs', 'plant', 'bin', 'notice', 'extinguisher', 'coat', 'poster'],
+    breaker: ['crate', 'boxes', 'cabinet', 'extinguisher', 'drum', 'notice', 'locker'],
+    corridorA: ['extinguisher', 'notice', 'poster'],
+    labA: ['trolley', 'sink', 'stool', 'cabinet', 'boxes', 'notice', 'bin', 'poster'],
+    records: ['cabinet', 'shelf', 'boxes', 'bin', 'notice', 'table'],
+    labB: ['trolley', 'stool', 'sink', 'boxes', 'bin', 'notice', 'bench', 'poster'],
+    cold: ['drum', 'crate', 'boxes'],
+    corridorB: ['extinguisher', 'notice', 'poster'],
+    annex: ['boxes', 'crate', 'shelf', 'cabinet', 'locker'],
+    vorneLab: ['trolley', 'boxes', 'notice', 'stool', 'bin', 'coat', 'bench'],
+    wardHall: ['chairs', 'iv', 'screen', 'bin', 'plant', 'notice', 'extinguisher', 'trolley', 'wheelchair'],
+    files: ['cabinet', 'shelf', 'boxes', 'bin', 'notice', 'coat', 'locker'],
+    longWard: ['iv', 'screen', 'bedside', 'wheelchair', 'trolley'],
+    vorneOffice: ['shelf', 'cabinet', 'coat', 'plant', 'bin', 'boxes', 'poster'],
+  } as Record<string, readonly string[]>,
 } as const;
 
 /** Beats of Level 2 (§13) and their places, in facility coordinates. */

@@ -6,7 +6,7 @@
 
 import type { System, World } from '../core/ecs';
 import type { EventBus } from '../core/events';
-import { KEY_BINDINGS, PLAYER_RIG } from '../core/tuning';
+import { KEY_BINDINGS, KEY_LOOK, PLAYER_RIG } from '../core/tuning';
 import type { GamepadReader } from './gamepad';
 
 /** Actions that happen once per press. */
@@ -109,6 +109,8 @@ export class InputSystem implements System, ControlSource {
       this.codePressed(code);
     });
     on('mouseup', (e) => this.down.delete(`Mouse${e.button}`));
+    /* A trackpad's two-finger click is the right button (raise the camera), never a browser menu. */
+    on('contextmenu', (e) => e.preventDefault());
     on('mousemove', (e) => {
       if (document.pointerLockElement === this.target) {
         this.pendingX += e.movementX;
@@ -158,8 +160,8 @@ export class InputSystem implements System, ControlSource {
     const inv = this.invertY ? -1 : 1;
     c.moveX = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0);
     c.moveY = (this.held('forward') ? 1 : 0) - (this.held('backward') ? 1 : 0);
-    c.lookYaw = -this.lookX * sens;
-    c.lookPitch = -this.lookY * sens * inv;
+    c.lookYaw = -this.lookX * sens + ((this.held('lookLeft') ? 1 : 0) - (this.held('lookRight') ? 1 : 0)) * KEY_LOOK.yawRadPerS * this.sensitivity * dt;
+    c.lookPitch = -this.lookY * sens * inv + ((this.held('lookUp') ? 1 : 0) - (this.held('lookDown') ? 1 : 0)) * KEY_LOOK.pitchRadPerS * this.sensitivity * inv * dt;
     c.sprint = this.sprintToggle ? this.sprintLatched : this.held('sprint');
     c.interactHeld = this.held('interact');
     c.raise = this.held('raise');

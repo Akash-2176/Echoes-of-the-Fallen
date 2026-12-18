@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-18T17:58:38.532Z",
+  "when": "2026-12-18T18:41:07.442Z",
   "host": [
     {
       "name": "NVIDIA GeForce RTX 4050 Laptop GPU",
@@ -33,13 +33,13 @@
       "pass": true,
       "jobs": 7,
       "msEach": [
-        1255,
-        72,
-        38,
-        1931,
-        2164,
-        1573,
-        1786
+        1016,
+        68,
+        33,
+        1779,
+        2131,
+        1521,
+        1714
       ]
     },
     "the facility door leads into the Labs at the lift": {
@@ -67,7 +67,7 @@
     "the viewfinder reveals what the bare eye does not": {
       "pass": true,
       "meanLumaDiff": {
-        "04-trace-bare vs 05-trace-viewfinder": 77.27
+        "04-trace-bare vs 05-trace-viewfinder": 77.3
       },
       "threshold": 1.5
     },
@@ -110,7 +110,7 @@
     "after \"release\" Maren reaches the Wards with Resolve on": {
       "pass": true,
       "zone": "wards",
-      "resolve": 94.20463297093296
+      "resolve": 94.13308522983337
     },
     "Choice 2 \"walk\" sets its outcome": {
       "pass": true,
@@ -135,18 +135,18 @@
     "Choice 2: each option changes containment visibly": {
       "pass": true,
       "meanLumaDiff": {
-        "07-containment-release vs 07-containment-walk": 36.08,
-        "07-containment-release vs 07-containment-purge": 41.57,
-        "07-containment-walk vs 07-containment-purge": 30.1
+        "07-containment-release vs 07-containment-walk": 36.27,
+        "07-containment-release vs 07-containment-purge": 41.64,
+        "07-containment-walk vs 07-containment-purge": 30.26
       },
       "threshold": 1.5
     },
     "Choice 2: each option changes the Wards visibly (prints, watcher, ash)": {
       "pass": true,
       "meanLumaDiff": {
-        "08-wards-release vs 08-wards-walk": 10.97,
-        "08-wards-release vs 08-wards-purge": 10.55,
-        "08-wards-walk vs 08-wards-purge": 2.84
+        "08-wards-release vs 08-wards-walk": 11.22,
+        "08-wards-release vs 08-wards-purge": 10.03,
+        "08-wards-walk vs 08-wards-purge": 3
       },
       "threshold": 1.5
     },
@@ -165,15 +165,15 @@
     },
     "wards: triangles within 1.2 M": {
       "pass": true,
-      "triangles": 104008
+      "triangles": 230740
     },
     "wards: GPU memory under 900 MB": {
       "pass": true,
-      "mb": 262.5
+      "mb": 270.1
     },
     "wards: JS heap under 600 MB": {
       "pass": true,
-      "mb": 172.2
+      "mb": 179.1
     },
     "the maze heart: the father sits at the kitchen table": {
       "pass": true,
@@ -229,18 +229,18 @@
     "Choice 3: each option changes the heart visibly": {
       "pass": true,
       "meanLumaDiff": {
-        "10-heart-listen vs 10-heart-banish": 4.58,
-        "10-heart-listen vs 10-heart-absorb": 3.61,
-        "10-heart-banish vs 10-heart-absorb": 2.88
+        "10-heart-listen vs 10-heart-banish": 4.59,
+        "10-heart-listen vs 10-heart-absorb": 3.71,
+        "10-heart-banish vs 10-heart-absorb": 2.9
       },
       "threshold": 1.5
     },
     "Choice 3: each option leaves Vorne's office or Maren's hands different": {
       "pass": true,
       "meanLumaDiff": {
-        "11-office-listen vs 11-office-banish": 2.55,
-        "11-office-listen vs 11-office-absorb": 3.1,
-        "11-office-banish vs 11-office-absorb": 2.36
+        "11-office-listen vs 11-office-banish": 2.62,
+        "11-office-listen vs 11-office-absorb": 3.17,
+        "11-office-banish vs 11-office-absorb": 2.31
       },
       "threshold": 1.5
     },
@@ -260,41 +260,41 @@
     }
   },
   "diffs": {
-    "04-trace-bare | 05-trace-viewfinder": 77.27,
-    "07-containment-release | 07-containment-walk": 36.08,
-    "07-containment-release | 07-containment-purge": 41.57,
-    "07-containment-walk | 07-containment-purge": 30.1,
-    "08-wards-release | 08-wards-walk": 10.97,
-    "08-wards-release | 08-wards-purge": 10.55,
-    "08-wards-walk | 08-wards-purge": 2.84,
-    "10-heart-listen | 10-heart-banish": 4.58,
-    "10-heart-listen | 10-heart-absorb": 3.61,
-    "10-heart-banish | 10-heart-absorb": 2.88,
-    "11-office-listen | 11-office-banish": 2.55,
-    "11-office-listen | 11-office-absorb": 3.1,
-    "11-office-banish | 11-office-absorb": 2.36
+    "04-trace-bare | 05-trace-viewfinder": 77.3,
+    "07-containment-release | 07-containment-walk": 36.27,
+    "07-containment-release | 07-containment-purge": 41.64,
+    "07-containment-walk | 07-containment-purge": 30.26,
+    "08-wards-release | 08-wards-walk": 11.22,
+    "08-wards-release | 08-wards-purge": 10.03,
+    "08-wards-walk | 08-wards-purge": 3,
+    "10-heart-listen | 10-heart-banish": 4.59,
+    "10-heart-listen | 10-heart-absorb": 3.71,
+    "10-heart-banish | 10-heart-absorb": 2.9,
+    "11-office-listen | 11-office-banish": 2.62,
+    "11-office-listen | 11-office-absorb": 3.17,
+    "11-office-banish | 11-office-absorb": 2.31
   },
   "measures": {
     "wards": {
       "frames": {
-        "frames": 8559,
-        "meanMs": 6.944508322079977,
+        "frames": 8562,
+        "meanMs": 6.944458320140838,
         "p95Ms": 6.980000019073486
       },
       "info": {
-        "calls": 94160,
+        "calls": 94193,
         "frameCalls": 11,
         "drawCalls": 50,
-        "triangles": 104008,
+        "triangles": 230740,
         "points": 0,
         "lines": 0,
         "timestamp": 0,
         "memory": {
-          "attributes": 725,
-          "attributesSize": 10770728,
-          "geometries": 291,
-          "indexAttributes": 290,
-          "indexAttributesSize": 3844104,
+          "attributes": 731,
+          "attributesSize": 17115320,
+          "geometries": 294,
+          "indexAttributes": 293,
+          "indexAttributesSize": 5434392,
           "indirectStorageAttributes": 0,
           "indirectStorageAttributesSize": 0,
           "programs": 58,
@@ -306,12 +306,12 @@
           "storageAttributesSize": 0,
           "textures": 31,
           "texturesSize": 260034359,
-          "uniformBuffers": 310,
-          "uniformBuffersSize": 52880,
-          "total": 275255952
+          "uniformBuffers": 313,
+          "uniformBuffersSize": 53408,
+          "total": 283191360
         }
       },
-      "heapMB": 172.20324420928955
+      "heapMB": 179.10561275482178
     }
   },
   "adapter": {
