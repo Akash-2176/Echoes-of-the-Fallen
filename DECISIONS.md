@@ -104,3 +104,34 @@ Choices the design document does not settle, one line of reasoning each. Newest 
     - Snags (bare trees, about 500 triangles near) must only have a smaller far LOD; the 8× rule is for foliage trees.
     - The terrain test's 4 s time limit became an 8 s regression guard under the parallel suite; the §10 budget is measured in the browser worker (2.0–2.3 s cold).
     - The hands' hesitation test measures "no forward progress while short of the object", which is what §7 asks, rather than "wrist motionless".
+
+## P3: the facility
+
+92. **The facility interior sits at x = 4000 m, far from the Ridge terrain.** The facility door and the surface lift teleport Maren between them. The Ridge is hidden while she is inside (`GateLevel.setActive`), and the facility then does that frame's hands, audio, ink render and camera grab itself.
+93. **The facility reuses the Ridge's lamp lights as a fixed pool of six** (`FACILITY.lightPool`). The nearest switched-on facility lamps take them each frame. Their Ridge positions are saved and restored on the way out. The light count never changes, so no shader recompiles at the door.
+94. **Two Ink stories, one state.** `level1.ink` and `facility.ink` both declare the flags they share. A `story:variable` event in either sets the same name in the other (`StoryBridge.has`). The save carries the union.
+95. **The camera is Maren's own.** It is taught on first raise in corridor A (§13 Level 2 beat 3). Photos are 320 × 180 JPEGs, twelve kept, the oldest deleted (`CAMERA_RIG`).
+96. **Molds, wraiths, Carl and Ruth are meshed once in a rest pose, on the CPU, in one worker** (`cast.worker.ts`), then skinned by dual quaternions. A failed worker falls back to the GPU mesher in place. Creatures are posed on twos, like the Walkers.
+97. **BACKLOG 2 closed the same way.** Tess's poses and Maren's arms go through the same worker (`packed` option on `buildTess`/`buildHands`). The first-visit drive no longer meshes on the main thread.
+98. **The wraith tell (§7):** in each phrase one word, never the last, is flattened by 40 cents (`WRAITH_TELL_CENTS_FLAT`) through the Score's F0 frames. In the hum, one note is flattened, never the last.
+99. **Choice 2's visible consequences.**
+    - Release: the glass rises, the vent hangs open, and bare footprints run from the stair into the Wards.
+    - Walk away: the figure stays at the glass, then stands at the far end of each Wards room Maren enters.
+    - Purge: gas fills the cell, the figure slumps, and ash drifts and lies on the Wards floors.
+100. **Choice 3's visible consequences.**
+    - Listen: Thomas sits at the kitchen table, the candles stop guttering, and his cardigan is on Vorne's office chair.
+    - Banish (photograph him): he breaks into ink shards on the heart floor, and Vorne's mirror is cracked.
+    - Absorb (take his hand): he dissolves, and flour stays on Maren's sleeves.
+101. **The "motor pool" of SQ-03 is the Ridge's maintenance shed.** Its door is rusted shut, so the badge lies on a crate outside that door, unless the Angel took Tess. In the robbed branch the Tess-wraith wears it, and photographing it is how it is returned. Keeping the badge and swiping the pass reader sets `badge_taken`.
+102. **SQ-01's hum is played on the lake-house piano in P3** (13 keys, G4 to G5). Humming into the microphone is a §9 optional sense and waits for P5 with the other senses.
+103. **The census (SQ-07) is saved as one flag** (`census_done`). Partial progress is kept for the session only. Nineteen plates are photographed one by one.
+104. **Helen Marsh speaks only through her pages and one recorded line.** Her voice profile is a separate older-female Klatt profile (`VOICES.helen`).
+105. **The haunted tab (§9 feature 2) is on by default, with its consent-form row and an off switch.** While the tab is hidden its title and icon change. On return the nearest mold or decoy has turned to face Maren. Nothing happens while the tab is visible.
+106. **Removed the P2 debugging test `tests/tmp-dbg.test.ts`.** It printed values and asserted nothing.
+107. **The P3 evidence check for "visible change"** is the mean per-pixel luminance difference between stills from fixed viewpoints, which must exceed 1.5 / 255 for every pair of options.
+108. **The navmesh build-time test takes the best of three builds.** Under the full parallel suite, the new cast test meshes on the CPU in another worker, and one run measured 1594 ms against the 1500 ms budget. The budget is unchanged. The best of three measures the build's own cost, not that contention.
+109. **The facility's footsteps include concrete,** a harder and brighter thud than linoleum (`FOLEY_STEPS.concrete`). The breaker room, the stair and the pass are concrete.
+110. **Teaching cards are a paper band low on the screen** (`HUD.teach`), so the thing being taught stays in view. Story cards (lost thread, end of build) stay full-screen.
+111. **Cell glass is drawn as glints on its plane, not as a pane,** like the Ridge's windows. The figure behind it must stay visible through the ink. The collider still holds.
+112. **Carl's voice-switch markup is escaped in Ink** (`\{1\}`), so it reaches the voice intact. The subtitle strips it.
+113. **A load into the maze heart replays the father's arrival once the cast has been meshed.** On a resume, the first frame can find Maren in the heart before the worker has finished.

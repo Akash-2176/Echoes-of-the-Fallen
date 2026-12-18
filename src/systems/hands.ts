@@ -558,12 +558,12 @@ function basisQuat(fingers: Vector3, palm: Vector3): Quaternion {
 }
 
 /** Builds Maren's arms (GPU meshing, cached in OPFS) and the rig. */
-export async function buildHands(renderer: WebGPURenderer | null, opts: { cache?: GeneratorCache; mesher?: Mesher } = {}): Promise<HandsRig> {
+export async function buildHands(renderer: WebGPURenderer | null, opts: { cache?: GeneratorCache; mesher?: Mesher; packed?: (side: Side) => Promise<ArrayBuffer> } = {}): Promise<HandsRig> {
   const cache = opts.cache ?? new GeneratorCache(await opfsStore());
   const mesher = opts.mesher ?? (renderer ? gpuBodyMesher(renderer) : cpuBodyMesher);
   const arms = {} as Record<Side, SkinnedData>;
   for (const side of ['right', 'left'] as const) {
-    const { data } = await cache.getOrBuild(`hands-${side}`, VERSION, { side, hands: HANDS, skin: SKIN, shapes: SHAPES.bind }, async () => packSkinned((await armData(side, mesher)).data));
+    const { data } = await cache.getOrBuild(`hands-${side}`, VERSION, { side, hands: HANDS, skin: SKIN, shapes: SHAPES.bind }, async () => (opts.packed ? opts.packed(side) : packSkinned((await armData(side, mesher)).data)));
     arms[side] = unpackSkinned(data);
   }
   return new HandsRig(arms.right, arms.left);

@@ -1,0 +1,29 @@
+{
+  "when": "2026-12-18T18:11:37.328Z",
+  "checks": {
+    "SQ-01: the cassette is found and the hum is played on the piano": {
+      "pass": true,
+      "cassette": "cassette",
+      "keys": [
+        "piano-A4",
+        "piano-C5",
+        "piano-D5",
+        "piano-C5",
+        "piano-A4",
+        "piano-G4"
+      ]
+    },
+    "SQ-03: Tess's badge is taken from the shed": {
+      "pass": true,
+      "focused": "badge"
+    },
+    "SQ-04: Ruth talks about Carl and leaves the map on the counter": {
+      "pass": true,
+      "focused": "ruth"
+    },
+    "no runtime errors on the Ridge side quests": {
+      "pass": true,
+      "console": []
+    }
+  }
+}

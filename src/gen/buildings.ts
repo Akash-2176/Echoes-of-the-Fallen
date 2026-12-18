@@ -1616,7 +1616,8 @@ export function kitMaterial(key: MaterialKey): MeshStandardNodeMaterial {
   const hit = materials.get(key);
   if (hit) return hit;
   const m = new MeshStandardNodeMaterial({ color: KIT_COLOURS[key], roughness: key === 'chrome' || key === 'glass' ? 0.35 : 0.9, metalness: key === 'chrome' ? 0.6 : key === 'metal' || key === 'rust' ? 0.25 : 0 });
-  if (key === 'lamp' || key === 'lampWrong') { m.emissive.set(KIT_COLOURS[key]); m.emissiveIntensity = 2.5; }
+  if (key === 'lamp' || key === 'lampWrong' || key === 'flame' || key === 'bulbRed' || key === 'tube') { m.emissive.set(KIT_COLOURS[key]); m.emissiveIntensity = 2.5; }
+  if (key === 'water') { m.roughness = 0.08; m.metalness = 0.1; }
   if (key === 'chainlink') {
     /* Chain-link diamonds drawn by the fragment stage and cut out (alpha test), in world space
        along the run. When a diamond gets smaller than a few pixels the pattern steps to a coarser

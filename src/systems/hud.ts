@@ -45,7 +45,7 @@ declare module '../core/events' {
 
 export const HUD_STRINGS = {
   speakers: {
-    maren: 'MAREN', tess: 'TESS', vorne: 'VORNE', presenter: 'HOLLOW COUNTY RADIO', carl: 'CARL', ruth: 'RUTH',
+    maren: 'MAREN', tess: 'TESS', vorne: 'VORNE', presenter: 'HOLLOW COUNTY RADIO', carl: 'CARL', ruth: 'RUTH', helen: 'HELEN MARSH', cell: 'THE FIGURE',
     thomas: 'THOMAS', echo: 'THE ECHO', archivist: 'THE ARCHIVIST', vorneTape: 'VORNE',
   } as Record<string, string>,
   via: { radio: 'on the radio', tape: 'on tape', intercom: 'on the intercom', page: 'written', person: '' } as Record<string, string>,
@@ -71,7 +71,9 @@ export function speakerName(who: string): string {
 
 /** A story line as a subtitle: who speaks, what they say, the source mark and the spoken text
     for screen readers. Echo lines take the current accent's shape. */
-export function formatSubtitle(line: StoryLine, accent: EchoAccent | null = null): Subtitle {
+export function formatSubtitle(raw: StoryLine, accent: EchoAccent | null = null): Subtitle {
+  /* Carl's voice-switch markup ({0}..{3}, §14) is for the voice, not the page. */
+  const line = { ...raw, text: raw.text.replace(/\{\d\}/g, '') };
   const speaker = speakerName(line.who);
   const echo = line.who === 'echo' || line.who === 'archivist';
   const mark: SourceMark = echo ? (accent ?? 'echo') : line.via === 'person' ? null : line.via;
@@ -190,7 +192,7 @@ const markColour = (m: SourceMark): string => (m === 'kind' ? ACCENT_KIND : m ==
 /* ---------- The HUD ---------- */
 
 export interface CardSpec {
-  kind: 'lost-thread' | 'end-of-build';
+  kind: 'lost-thread' | 'end-of-build' | 'teach' | 'title';
   lines?: string[];
   /** Seconds the card stays after it is written (default HUD.card.holdS); Infinity holds it. */
   holdS?: number;
@@ -349,10 +351,11 @@ export class Hud implements System {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    if (this.card) { this.drawCard(); return; }
+    if (this.card && this.card.spec.kind !== 'teach') { this.drawCard(); return; }
     this.drawBattery();
     this.drawPrompt();
     this.drawOffer();
+    if (this.card) this.drawCard();
     const sub = this.subtitles.current;
     if (sub && this.subsOn) this.drawSubtitle(sub);
   }
@@ -462,7 +465,13 @@ export class Hud implements System {
   private drawCard(): void {
     const c = this.card!;
     const ctx = this.ctx;
-    fillPaper(ctx, this.cssW, this.cssH);
+    const teach = c.spec.kind === 'teach';
+    if (teach) {
+      ctx.globalAlpha = HUD.teach.opacity;
+      ctx.fillStyle = PAPER_BONE;
+      ctx.fillRect(0, this.cssH * HUD.teach.bandTop, this.cssW, this.cssH * HUD.teach.bandHeight);
+      ctx.globalAlpha = 1;
+    } else fillPaper(ctx, this.cssW, this.cssH);
     if (c.spec.kind === 'lost-thread') this.drawTear(c.start);
     const lines = c.spec.lines ?? [];
     if (lines.length === 0) return;
@@ -470,7 +479,8 @@ export class Hud implements System {
     const font = getFont('script');
     const lineH = size * 2;
     let budget = (this.nowS - c.start) * HUD.card.writeCps;
-    const y0 = this.cssH / 2 - ((lines.length - 1) * lineH) / 2;
+    const mid = teach ? this.cssH * (HUD.teach.bandTop + HUD.teach.bandHeight / 2) : this.cssH / 2;
+    const y0 = mid - ((lines.length - 1) * lineH) / 2;
     lines.forEach((line, i) => {
       if (budget <= 0) return;
       const w = measureText(font, line, size);

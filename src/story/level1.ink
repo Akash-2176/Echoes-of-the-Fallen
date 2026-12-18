@@ -28,6 +28,12 @@ VAR signal_complete = false
 VAR pip_offered = false
 VAR door_reached = false
 
+// Ridge side quests reached in P3 (§2): shared with the facility story by name.
+VAR hum_found = false
+VAR cassette_found = false
+VAR carl_known = false
+VAR badge_found = false
+
 -> gate
 
 === gate ===
@@ -149,6 +155,35 @@ That's all of them. #id:sg-1 #who:maren #via:person
 ~ door_reached = true
 ~ checkpoint = "facility_door"
 The facility is dark... and something is wrong with the air. #id:dr-2 #who:maren #via:person
+-> DONE
+
+= lake_cassette
+// SQ-01: Thomas Cole's cassette in the lake house. The song he hummed is missing its last note.
+~ cassette_found = true
+Dad's tape. #id:lc-1 #who:maren #via:person
+He never finished it. #id:lc-2 #who:maren #via:person
+-> DONE
+
+= lake_piano
+// SQ-01: the six notes played on his piano, or hummed (the microphone, if allowed).
+~ hum_found = true
+There. That's the last note. #id:lp-1 #who:maren #via:person
+-> DONE
+
+= ruth
+// SQ-04: Ruth Hale, 81, at the closed diner. She talks to Maren as if she is still 26 (§14).
+Maren Cole. Twenty-six and still too thin. Sit down. #id:ru-1 #who:ruth #via:person
+They shut the hill in eighty-seven. Everybody knows that. #id:ru-2 #who:ruth #via:person
+The county man never came home. Carl Reedish. #id:ru-3 #who:ruth #via:person
+Fixed our freezer once. Missing, they wrote. Not dead. Missing. #id:ru-4 #who:ruth #via:person
+Here. The old gas station, on the map. He kept his truck there. #id:ru-5 #who:ruth #via:person
+~ carl_known = true
+-> DONE
+
+= badge
+// SQ-03: Tess's badge in the motor pool shed.
+~ badge_found = true
+Harlan. Night shift. #id:bg-1 #who:maren #via:person
 -> DONE
 
 === function towers_repaired() ===

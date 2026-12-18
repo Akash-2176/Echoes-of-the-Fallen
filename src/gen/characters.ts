@@ -1110,7 +1110,7 @@ export class Tess {
 
 /** Builds Tess: three posed bodies meshed on the GPU (cached in OPFS) and her face. Her contour
     hulls are added here, so the caller should not add them again. */
-export async function buildTess(renderer: WebGPURenderer, opts: { cache?: GeneratorCache; mesher?: Mesher; withHead?: boolean } = {}): Promise<Tess> {
+export async function buildTess(renderer: WebGPURenderer, opts: { cache?: GeneratorCache; mesher?: Mesher; withHead?: boolean; packed?: (pose: TessPose) => Promise<ArrayBuffer> } = {}): Promise<Tess> {
   const t0 = performance.now();
   const cache = opts.cache ?? new GeneratorCache(await opfsStore());
   const mesher = opts.mesher ?? gpuBodyMesher(renderer);
@@ -1118,6 +1118,7 @@ export async function buildTess(renderer: WebGPURenderer, opts: { cache?: Genera
   const datas = {} as Record<TessPose, SkinnedData>;
   for (const pose of TESS_POSES) {
     const { data, cached } = await cache.getOrBuild(`characters-tess-${pose}`, VERSION, { pose, tess: TESS, skin: SKIN, def: TESS_POSE_DEFS[pose] }, async () => {
+      if (opts.packed) return opts.packed(pose);
       const r = await tessBodyData(pose, mesher);
       gpuMs += r.gpuMs;
       return packSkinned(r.data);

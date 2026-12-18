@@ -108,6 +108,9 @@ export class StoryBridge {
     return this.story.currentChoices.map((c) => c.text.trim());
   }
 
+  /** True if the script declares this variable. */
+  has(name: string): boolean { return name in this.declared; }
+
   get<T extends InkValue>(name: string): T {
     if (!(name in this.declared)) throw new Error(`story variable ${name} is not declared`);
     return this.story.variablesState.$(name) as T;

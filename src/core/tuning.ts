@@ -327,6 +327,7 @@ export const HUM_BPM = 72; // §8
 export const VOICES = {
   maren: { pitchHz: 175, tractScale: 1.0, breathiness: 0.3, rate: 0.95, humanize: 0.8, fry: 0.6, rasp: 0.1, range: 0.22, tremorHz: 0, tremorDepth: 0 },
   tess: { pitchHz: 190, tractScale: 1.02, breathiness: 0.15, rate: 0.85, humanize: 1.0, fry: 0.5, rasp: 0.55, range: 0.18, tremorHz: 0, tremorDepth: 0 },
+  helen: { pitchHz: 215, tractScale: 0.95, breathiness: 0.4, rate: 0.9, humanize: 0.9, fry: 0.2, rasp: 0.05, range: 0.3, tremorHz: 0, tremorDepth: 0 }, // [DECISIONS.md] Subject 7, read from her pages (SQ-05)
   ruth: { pitchHz: 200, tractScale: 0.97, breathiness: 0.45, rate: 1.1, humanize: 1.0, fry: 0.3, rasp: 0.1, range: 0.25, tremorHz: 5, tremorDepth: 0.03 },
   carl: { pitchHz: 115, tractScale: 0.88, breathiness: 0.2, rate: 1.0, humanize: 1.0, fry: 0.5, rasp: 0.15, range: 0.2, tremorHz: 0, tremorDepth: 0 },
   carlOthers: [
@@ -397,6 +398,7 @@ export const CONSENT_DEFAULTS = {
   controllerLight: false, // off
   blink: false, // camera blink off
   microphone: false, // off
+  hauntedTab: true, // §9 feature 2: on, with its own line on the form (its off switch)
 } as const;
 
 /* ---------- Faces (§7 "12 procedural mouth shapes ... plus brow, lid and eye controls";
@@ -931,6 +933,19 @@ export const KIT_COLOURS = {
   seat: '#6B5446',
   interior: '#4A4643',
   fabric: '#5E6B52', // Tess's pack
+  /* The facility (§6 Labs and Wards kit). */
+  tile: '#B4B0A3',
+  lino: '#857E70',
+  iron: '#3B3D3F',
+  linen: '#CBC4B2',
+  wax: '#E4DCC6',
+  flame: '#F2C57C', // §6 Wards candle light
+  bulbRed: '#C23B2E', // §6 Labs red bulb
+  tube: '#D9B25E', // §6 Labs second light
+  water: '#4F5D5F',
+  paper: '#E0D9C7',
+  board2: '#2E3631', // chalkboard
+  lipstick: '#8E2B2B',
 } as const;
 export const BUILDING_SPECS = {
   guardHut: { bays: [2, 2] as const, storeyM: GRID_M, plinthM: 0.3, roofPitchRad: 0.32, overhangM: 0.35, doorOpenRad: 1.7, decay: { panes: 0.35, boards: 0.06, sagM: 0.04 } },
@@ -1313,6 +1328,7 @@ export const FOLEY_STEPS = {
   metal: { hz: [900, 2600], combMs: [2.1, 5.6], feedback: [0.8, 0.9], durMs: [7, 13], ringMs: [140, 260], db: -6 },
   wood: { hz: [330, 650], thumpHz: [80, 120], boardHz: [170, 330], boardQ: 7, durMs: [60, 110], db: -2 },
   linoleum: { hz: [450, 900], thumpHz: [95, 145], durMs: [40, 80], db: -3 }, // hz: lowpass
+  concrete: { hz: [1100, 2200], thumpHz: [120, 170], durMs: [30, 60], db: -2 }, // hz: lowpass; harder and brighter than linoleum (facility floors)
   puddle: { hz: [700, 1700], q: [1.5, 4], durMs: [170, 320], drops: [2, 5], dropHz: [1100, 2900], db: -4 },
   thumpDrop: 0.55, // a thud's pitch falls to this fraction
 } as const;
@@ -1765,6 +1781,8 @@ export const HUD = {
   holdRingRadiusPx: 15,
   batteryNeedle: { x: 46, y: 46, r: 30, sweepDeg: 100, showS: 2.2, fadeS: 0.6 }, // §16 bottom left
   card: { textSizePx: 22, writeCps: 34, scribbleLines: 70, holdS: 2.4 },
+  /* A teaching card is a paper band low on the screen, so the world it teaches stays in view. */
+  teach: { bandTop: 0.72, bandHeight: 0.16, opacity: 0.88 },
   offerSizePx: 14,
 } as const;
 
@@ -1789,4 +1807,233 @@ export const GATE_END_CARD = [
   'LEVEL 1  THE GATE',
   'The facility is dark, and something is wrong with the air.',
   'This build ends at the door. The facility itself (Level 2) is built in phase P3.',
+] as const;
+
+/* ---------- P3: the Facility, Levels 2 and 3 (§2, §4, §6, §7, §11, §13) ----------
+   Room rectangles are [x0, z0, x1, z1] in metres in the facility's own frame (x east, z south,
+   floor at y 0), on the 2.4 m grid (§12). The facility interior sits FACILITY.originM away from
+   the Ridge: the lift and the stair door move Maren between them (§2 "the Ridge stays reachable
+   through the surface lift"). [DECISIONS.md] for every number below unless a section is cited. */
+export const FACILITY = {
+  originM: [4000, 0, 0] as const,
+  ceilingM: 3.2,
+  wallM: 0.15,
+  doorWidthM: 1.2,
+  doorHeightM: 2.2,
+  lightPool: 6, // pooled point lights (a fixed count: changing the light count recompiles shaders)
+  lightPoolRangeM: 9,
+  seed: 'facility',
+} as const;
+
+export type RoomRect = readonly [number, number, number, number];
+export interface RoomDef { rect: RoomRect; zone: 'labs' | 'wards'; floor: 'linoleum' | 'concrete' | 'tile'; light: 'dead' | 'red' | 'tube' | 'candle' | 'green' | 'lamp' | 'none'; lit: boolean }
+export const FACILITY_ROOMS: Record<string, RoomDef> = {
+  /* Level 2: the Labs (§13). */
+  lift: { rect: [0, 0, 9.6, 9.6], zone: 'labs', floor: 'linoleum', light: 'dead', lit: false },
+  breaker: { rect: [9.6, 2.4, 16.8, 9.6], zone: 'labs', floor: 'concrete', light: 'red', lit: true },
+  corridorA: { rect: [-19.2, 3.6, 0, 6], zone: 'labs', floor: 'linoleum', light: 'tube', lit: false },
+  labA: { rect: [-19.2, -4.8, -9.6, 3.6], zone: 'labs', floor: 'tile', light: 'tube', lit: false },
+  records: { rect: [-9.6, -4.8, 0, 3.6], zone: 'labs', floor: 'linoleum', light: 'tube', lit: false },
+  labB: { rect: [-19.2, 6, -9.6, 14.4], zone: 'labs', floor: 'tile', light: 'tube', lit: false },
+  cold: { rect: [-9.6, 6, 0, 14.4], zone: 'labs', floor: 'concrete', light: 'none', lit: false },
+  corridorB: { rect: [-21.6, 3.6, -19.2, 28.8], zone: 'labs', floor: 'linoleum', light: 'none', lit: false },
+  emptyCell: { rect: [-28.8, 9.6, -21.6, 16.8], zone: 'labs', floor: 'tile', light: 'green', lit: false },
+  annex: { rect: [-28.8, 19.2, -21.6, 26.4], zone: 'labs', floor: 'tile', light: 'none', lit: false },
+  vorneLab: { rect: [-21.6, 28.8, -9.6, 38.4], zone: 'labs', floor: 'linoleum', light: 'lamp', lit: true },
+  containment: { rect: [-9.6, 26.4, 7.2, 40.8], zone: 'labs', floor: 'tile', light: 'green', lit: false },
+  /* Level 3: the Wards (§13). */
+  stair: { rect: [-3.6, 40.8, -1.2, 50.4], zone: 'wards', floor: 'concrete', light: 'none', lit: false },
+  wardHall: { rect: [-9.6, 50.4, 7.2, 57.6], zone: 'wards', floor: 'linoleum', light: 'green', lit: true },
+  files: { rect: [7.2, 50.4, 14.4, 57.6], zone: 'wards', floor: 'linoleum', light: 'lamp', lit: true },
+  longWard: { rect: [-9.6, 57.6, -2.4, 96], zone: 'wards', floor: 'linoleum', light: 'candle', lit: true },
+  pass: { rect: [8.4, 57.6, 10.8, 62.4], zone: 'wards', floor: 'concrete', light: 'none', lit: false },
+  vorneOffice: { rect: [16.8, 62.4, 26.4, 72], zone: 'wards', floor: 'linoleum', light: 'lamp', lit: true },
+};
+/** Doors: [room a, room b, x, z] on the shared wall; `lock` names what opens it. */
+export const FACILITY_DOORS: ReadonlyArray<{ id: string; a: string; b: string; at: readonly [number, number]; lock?: 'power' | 'choice2' | 'pass' | 'choice3' | 'exit' }> = [
+  { id: 'lift-breaker', a: 'lift', b: 'breaker', at: [9.6, 6] },
+  { id: 'lift-corridor', a: 'lift', b: 'corridorA', at: [0, 4.8] },
+  { id: 'corridor-labA', a: 'corridorA', b: 'labA', at: [-14.4, 3.6] },
+  { id: 'corridor-records', a: 'corridorA', b: 'records', at: [-4.8, 3.6] },
+  { id: 'corridor-labB', a: 'corridorA', b: 'labB', at: [-14.4, 6] },
+  { id: 'corridor-cold', a: 'corridorA', b: 'cold', at: [-4.8, 6] },
+  { id: 'corridors', a: 'corridorA', b: 'corridorB', at: [-19.2, 4.8], lock: 'power' },
+  { id: 'corridor-cell', a: 'corridorB', b: 'emptyCell', at: [-21.6, 13.2] },
+  { id: 'corridor-annex', a: 'corridorB', b: 'annex', at: [-21.6, 22.8] },
+  { id: 'corridor-vorneLab', a: 'corridorB', b: 'vorneLab', at: [-20.4, 28.8] },
+  { id: 'vorneLab-containment', a: 'vorneLab', b: 'containment', at: [-9.6, 33.6] },
+  { id: 'walk-away', a: 'containment', b: 'stair', at: [-2.4, 40.8], lock: 'choice2' },
+  { id: 'stair-hall', a: 'stair', b: 'wardHall', at: [-2.4, 50.4] },
+  { id: 'hall-files', a: 'wardHall', b: 'files', at: [7.2, 54] },
+  { id: 'hall-ward', a: 'wardHall', b: 'longWard', at: [-6, 57.6] },
+  { id: 'shortcut', a: 'files', b: 'pass', at: [9.6, 57.6], lock: 'pass' },
+  { id: 'office', a: 'maze', b: 'vorneOffice', at: [16.8, 69.6], lock: 'choice3' },
+  { id: 'core-lift', a: 'vorneOffice', b: 'outside', at: [26.4, 66], lock: 'exit' },
+];
+/** The Wards maze (§2 "authored maze, one connected map"): a ring of corridors on a 4 x 4 grid
+    of cells round a 2 x 2 heart, its passages a seeded spanning tree (§12 room templates). */
+export const WARDS_MAZE = {
+  originM: [-2.4, 62.4] as const, // north-west corner of cell (0, 0)
+  cells: 4,
+  cellM: 4.8,
+  entry: { cell: [0, 3] as const, from: 'longWard', side: 'w' as const }, // from the long ward's east wall
+  pass: { cell: [2, 0] as const, side: 'n' as const }, // the shortcut passage comes in from the north
+  office: { cell: [3, 1] as const, side: 'e' as const },
+  extraLinks: 2, // loops added to the tree, so the maze is not a single corridor
+  curtainEvery: 3, // curtain rails across every third passage (§6 "curtain rails")
+} as const;
+
+/** Interior prop sizes (§6 kit: modules, pipe runs, consoles, centrifuges, breaker panels,
+    iron beds, IV stands, candles, bed plates, curtain rails, scratch marks). */
+export const INTERIOR_KIT = {
+  bed: { lengthM: 1.95, widthM: 0.9, heightM: 0.55, headM: 1.05, railM: 0.035 },
+  ivStand: { heightM: 1.8, radiusM: 0.012 },
+  candle: { heightM: 0.16, radiusM: 0.022, flameM: 0.05 },
+  plate: { widthM: 0.3, heightM: 0.1 },
+  desk: { w: 1.4, d: 0.7, h: 0.75 },
+  console: { w: 1.6, d: 0.6, h: 1.0 },
+  centrifuge: { r: 0.35, h: 0.9 },
+  breakerPanel: { w: 1.6, h: 1.2, d: 0.18 },
+  pipeRadiusM: 0.07,
+  liftDoorM: [1.8, 2.4] as const,
+  glassM: 0.04,
+  glassGlintEveryM: 1.8, // a cell's glass is drawn as glints on its plane, like the Ridge's windows (it must stay see-through)
+  glassGlintWidthM: 0.02,
+  waterDepthM: 0.04,
+  clockRadiusM: 0.17,
+  lettersCapM: 0.32,
+  propLetterCapM: 0.035,
+} as const;
+
+/** Beats of Level 2 (§13) and their places, in facility coordinates. */
+export const LABS_BEATS = {
+  spawn: [4.8, 0, 2.6] as const, // stepping out of the dead lift
+  spawnYaw: Math.PI, // facing +z, into the lobby
+  breakerHandles: 3,
+  breakerSpringS: 0.8, // a wrong order springs every handle back
+  logTimes: { minMin: 0, maxMin: 59, hours: [1, 2, 3] as const }, // 1987 times: hh:mm, distinct
+  trace: { room: 'corridorA', lines: ['LOOK WITH THE', 'OTHER EYES'] as const, at: [-12.6, 2.05, 3.77] as const, capM: 0.26 }, // §13 beat 3, on the corridor's north wall
+  molds: [ // §13 beat 4: the first is harmless, the second hurts
+    { kind: 'chair', at: [-20.4, 9.6] as const, rotY: Math.PI / 2, harmless: true },
+    { kind: 'gurney', at: [-20.4, 20.4] as const, rotY: 0, harmless: false },
+    { kind: 'bench', at: [-12, 36.6] as const, rotY: Math.PI, harmless: false },
+  ],
+  decoys: [ // ordinary furniture that looks the same (the corridor of Flesh Molds)
+    { kind: 'chair', at: [-20.4, 14.4] as const, rotY: -Math.PI / 2 },
+    { kind: 'bench', at: [-20.4, 25.2] as const, rotY: Math.PI / 2 },
+  ],
+  cellGlassX: 2.4, // the glass wall of the containment cell
+  cellFigure: [5, 0, 33.6] as const,
+  valve: [-8.4, 1.1, 28.2] as const,
+  lever: [-8.4, 1.1, 39] as const,
+  walkAwayHoldS: 0, // walking through the door is the choice
+  choiceHoldS: 1.6,
+  echoSpeakSwingRad: 0.35, // the red bulb swings when the Echo speaks (§6)
+  bulbSwingHz: 0.55,
+  pages: 5, // SQ-05
+  liftHoldS: 1.2,
+} as const;
+
+/** Beats of Level 3 (§13). */
+export const WARDS_BEATS = {
+  whisperEveryS: [9, 16] as const, // 'Maren... come back...' from the walls (§13 beat 1)
+  whisperSources: 4,
+  beds: 19, plates: 19, candles: 19, // §13 beat 4
+  candleGutterM: 2.2, // a candle gutters as Maren passes within this distance
+  candleGutterS: 1.4,
+  censusPlateRangeM: 4.5,
+  fatherHoldS: 1.8,
+  sitHoldS: 1.2,
+  carlHelpHoldS: 2,
+  tessFollowM: 2.2, // §3 D-03 helped: she walks beside you
+  carlFollowM: 1.8,
+  companionSpeedMps: 2.6,
+  wraithKeepAwayFromTessM: 6, // §3 D-03 "the wraiths keep their distance"
+  tessWraithSpeedMps: 1.6, // robbed: hunts the Wards, slower than a walk
+  tessWraithCatchM: 1.1,
+  tessWraithSayEveryS: 11,
+  ashFlakes: 900, // purged (§3 D-02): ash drifts on
+  footprints: 26, // released: the wet prints it left
+  watcherWindows: 3, // walked away: it stands behind the glass, watching
+  endCardLines: ['End of this build.', 'Level 4, the Core, comes next.'] as const,
+} as const;
+
+/** Flesh Molds (§4, §7, §11): three furniture variants sharing one breathing deformer. */
+export const MOLD = {
+  gridCells: SDF_GRID_CREATURE,
+  triangles: { chair: 3000, bench: 5000, gurney: 8000 } as const, // §7 "3 to 8 k"
+  breathAmpM: 0.018, // the pulse, as a push along the normal, strongest in the seat
+  veinScale: 9,
+  lungeM: 1.4, lungeS: 0.35, recoverS: 0.9,
+  skin: '#8E7A6C', vinyl: '#4E4A44', metal: '#6E7275',
+  catchRadiusM: 1.0,
+  harmlessStopM: 0.9, // the first one lunges and stops short (it teaches, §13 beat 4)
+} as const;
+
+/** Echo Wraiths and the cell creature (§4, §7, §11): one base body, a borrowed head. */
+export const WRAITH = {
+  triangles: 6000, // §7
+  heightM: 1.95, // a little too tall
+  cloth: '#2B2A2E', threadSpot: 1,
+  speedMps: 1.4,
+  keepM: 2.4,
+  fadeS: 1.2,
+  shatterPieces: 64, // Banish: the face breaks into ink shards that stay
+  washSide: 1, // Thomas Cole: half crisp ink (x < 0) and half soft wash (x > 0) (§7)
+} as const;
+
+/** The supporting cast built in P3 (§7): Carl, Ruth Hale, Thomas Cole (as the wraith wears him). */
+export const CAST = {
+  carl: { scale: 1.06, colours: { coverall: '#5C6458', skin: '#B59683', tape: '#D8D2C2', boot: '#2A2622' }, triangles: 15000 },
+  ruth: { scale: 0.93, colours: { cardigan: '#7A5E52', nightdress: '#CFC6B4', skin: '#C9A893', glasses: '#1E1A18' }, triangles: 15000 },
+  thomas: { scale: 1.0, colours: { cardigan: '#6E6A55', shirt: '#BDB6A2', flour: '#ECE7DA', skin: '#C4A58E' }, triangles: 15000 },
+  gridCells: 64,
+  smoothK: [0.05, 0.03, 0.012] as const,
+} as const;
+
+/** The camera (§4, §11): raise, expose, keep 12. */
+export const CAMERA_RIG = {
+  photoPx: [320, 180] as const,
+  jpegQuality: 0.82,
+  subjectRangeM: 9,
+  subjectConeDeg: 18,
+  flashS: 0.12,
+  shutterKey: 'photo',
+} as const;
+
+/** Resolve (§4, §11) presentation. */
+export const RESOLVE_RIG = {
+  trembleBelow: 45, // hands tremble below this (§7)
+  harmonizedDriftDeg: 9, // controls drift while Harmonized
+  harmonizedDriftHz: 0.35,
+  innerVoiceEveryS: 3.2,
+  teachCardS: 4,
+} as const;
+
+/** The haunted tab (§9 feature 2). */
+export const HAUNTED_TAB = {
+  title: 'They remember you',
+  faviconPx: 64,
+  movedProps: 1, // come back and one thing in the room has moved
+  minHiddenS: 1.5,
+} as const;
+
+/** Side quests on the Ridge built in P3 (§2): SQ-01 the lake house, SQ-03 the badge, SQ-04 Ruth. */
+export const RIDGE_SIDE = {
+  piano: { keys: 13, keyM: 0.023, widthM: 1.45, heightM: 1.25, depthM: 0.6, lowNote: 'G4' },
+  cassette: { sizeM: [0.1, 0.016, 0.064] as const },
+  noteHz: { G4: 392, A4: 440, C5: 523.25, D5: 587.33 } as Record<string, number>,
+  micHumCentsTol: 60,
+  micHumMinRms: 0.02,
+  ruthTalkM: 2.2,
+  badge: { sizeM: [0.056, 0.078, 0.006] as const },
+} as const;
+
+/** The long ward's 19 bed plates (§2 SQ-06): numbers to the eye, names in the viewfinder.
+    Plate 7 is Helen Marsh (Subject 7, §2 SQ-05), 12 is Carl Reedish, and the last reads MAREN.
+    [DECISIONS.md] the other names. */
+export const WARD_PLATES = [
+  'ANNA PRUITT', 'JOSEPH LANE', 'RUTH ODELL', 'SAMUEL KIRBY', 'IRENE VOSS', 'DANIEL MERCER',
+  'HELEN MARSH', 'OWEN TATE', 'MARGARET HYDE', 'LOUIS PENN', 'CLARA BOYD', 'CARL REEDISH',
+  'EDITH NOLAN', 'FRANK DORSEY', 'MAE WHITLOCK', 'WALTER GRIMES', 'ROSE ACKER', 'PAUL HENNIG', 'MAREN',
 ] as const;

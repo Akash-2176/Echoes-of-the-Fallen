@@ -170,3 +170,117 @@ export function buildWardRoom(scene: Scene, figure: Object3D, page: LivePage | n
 
   return { root, figure, bulb, echoAt: figure.position.clone().add(new Vector3(0, 1.2, 0)), notebook };
 }
+
+/* ---------- Level 3 beats (P3) ----------
+   Resolve begins to drain and the halls whisper; the patient files; Tess beside Maren if she
+   was helped (or her wraith hunting, if she was robbed); the long ward's 19 beds, plates and
+   candles (SQ-06); the heart of the maze, where the wraith wears Thomas Cole's face and Choice 3
+   is made; Vorne's office and Carl. Pure logic over the story bridge. */
+
+import { WARDS_BEATS as WB } from '../core/tuning';
+import { stream } from '../core/rng';
+import type { StoryBridge, StoryLine } from '../story/bridge';
+import { PATIENT_FILES } from '../story/documents-p3';
+import type { DocumentSpec } from '../text/documents';
+
+export type FatherOutcome = 'listen' | 'banish' | 'absorb';
+export type WardsAction =
+  | { type: 'lines'; lines: StoryLine[] }
+  | { type: 'save'; checkpoint: string }
+  | { type: 'doc'; spec: DocumentSpec }
+  | { type: 'teach'; lines: string[] }
+  | { type: 'resolveOn' }
+  | { type: 'tessJoin' }
+  | { type: 'tessWraith' }
+  | { type: 'whisper'; source: number }
+  | { type: 'openShortcut' }
+  | { type: 'fatherStart' }
+  | { type: 'fatherOutcome'; outcome: FatherOutcome }
+  | { type: 'carlUp' }
+  | { type: 'badgeWraith' }
+  | { type: 'end' };
+export type WardsUse = 'file-helen' | 'file-carl' | 'file-19' | 'shortcut' | 'heartChair' | 'fatherHand' | 'carl' | 'core-lift';
+
+export const RESOLVE_TEACH = ['Your Resolve falls when the Echo is near.', 'Lit rooms, and company, bring it back.'];
+
+export class WardsBeats {
+  readonly plates = new Set<number>();
+  private readonly seen = new Set<string>();
+  private whisperIn: number;
+  private readonly rng = stream('wards:whispers');
+  private fatherOpen = false;
+
+  constructor(private readonly story: StoryBridge, private readonly act: (a: WardsAction) => void) {
+    this.whisperIn = WB.whisperEveryS[0];
+  }
+
+  private say(path: string, args: Array<number | string | boolean> = []): StoryLine[] {
+    const step = this.story.run(path, args);
+    if (step.lines.length) this.act({ type: 'lines', lines: step.lines });
+    return step.lines;
+  }
+  private flag(name: string): boolean { return this.story.get<boolean>(name); }
+  get fatherDone(): boolean { return this.flag('wraith_listened') || this.flag('wraith_banished') || this.flag('wraith_absorbed'); }
+
+  arrive(): void {
+    if (this.flag('wards_entered')) return;
+    this.say('wards.arrive');
+    this.act({ type: 'resolveOn' });
+    this.act({ type: 'teach', lines: RESOLVE_TEACH });
+    this.act({ type: 'save', checkpoint: 'wards_hall' });
+    if (this.flag('tess_helped')) this.act({ type: 'tessJoin' });
+    if (this.flag('tess_taken')) this.act({ type: 'tessWraith' });
+  }
+
+  enterRoom(room: string): void {
+    if (this.seen.has(room)) return;
+    this.seen.add(room);
+    if (room === 'longWard') { this.say('wards.ward'); this.act({ type: 'save', checkpoint: 'long_ward' }); }
+    if (room === 'heart' && !this.fatherDone) { this.fatherOpen = true; this.act({ type: 'fatherStart' }); this.say('wards.father'); this.act({ type: 'save', checkpoint: 'maze_heart' }); }
+    if (room === 'vorneOffice') { this.say('wards.office'); this.act({ type: 'save', checkpoint: 'vorne_office' }); }
+  }
+
+  /** Whispers from the walls while Maren is in the Wards (§13 Level 3 beat 1). */
+  tick(dt: number, inWards: boolean): void {
+    if (!inWards || this.flag('wards_done')) return;
+    if ((this.whisperIn -= dt) > 0) return;
+    this.whisperIn = this.rng.range(WB.whisperEveryS[0], WB.whisperEveryS[1]);
+    this.act({ type: 'whisper', source: this.rng.int(0, WB.whisperSources - 1) });
+    this.say('wards.whisper');
+  }
+
+  use(id: WardsUse): void {
+    if (id.startsWith('file-')) {
+      const i = ['file-helen', 'file-carl', 'file-19'].indexOf(id);
+      this.act({ type: 'doc', spec: PATIENT_FILES[i]! });
+      this.say('wards.file', [i + 1]);
+      return;
+    }
+    switch (id) {
+      case 'shortcut': if (this.flag('has_pass')) { this.story.run('wards.shortcut'); this.act({ type: 'openShortcut' }); } break;
+      case 'heartChair': this.father('listen'); break;
+      case 'fatherHand': this.father('absorb'); break;
+      case 'carl': if (this.fatherDone && !this.flag('carl_freed')) { this.say('wards.carl_up'); this.act({ type: 'carlUp' }); this.act({ type: 'save', checkpoint: 'vorne_office' }); } break;
+      case 'core-lift': if (this.flag('carl_freed') && !this.flag('wards_done')) { this.say('wards.exit'); this.act({ type: 'save', checkpoint: 'core_lift' }); this.act({ type: 'end' }); } break;
+    }
+  }
+
+  photo(subjects: readonly string[]): void {
+    for (const s of subjects) {
+      const m = /^plate(\d+)$/.exec(s);
+      if (m) this.plates.add(Number(m[1]));
+    }
+    if (this.plates.size >= WB.plates && !this.flag('census_done')) this.say('wards.census');
+    if (subjects.includes('father')) this.father('banish');
+    if (subjects.includes('tessBadge') && !this.flag('badge_returned')) { this.say('wards.badge_wraith'); this.act({ type: 'badgeWraith' }); }
+  }
+
+  /** Resolves Choice 3 at the object Maren acted on. */
+  private father(outcome: FatherOutcome): void {
+    if (!this.fatherOpen || this.fatherDone) return;
+    const step = this.story.choose(outcome);
+    if (step.lines.length) this.act({ type: 'lines', lines: step.lines });
+    this.act({ type: 'fatherOutcome', outcome });
+    this.act({ type: 'save', checkpoint: 'maze_heart' });
+  }
+}

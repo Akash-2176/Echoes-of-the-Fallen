@@ -626,7 +626,7 @@ describe('gamepad and haptics', () => {
     expect(trig[1]!.p.rightTrigger).toBeGreaterThan(0);
     expect(trig[2]!.p.rightTrigger).toBeGreaterThan(0);
     /* Consent says no: silence. */
-    events.emit('consent:signed', { settings: { headphones: true, immersion: true, haptics: false, controllerLight: false, blink: false, microphone: false } });
+    events.emit('consent:signed', { settings: { headphones: true, immersion: true, haptics: false, controllerLight: false, blink: false, microphone: false, hauntedTab: true } });
     calls.length = 0;
     tick(3);
     events.emit('flashlight:toggle', { on: false, battery: 90, empty: false });

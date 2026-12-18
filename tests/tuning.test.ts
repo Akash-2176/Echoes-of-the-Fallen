@@ -19,9 +19,9 @@ describe('tuning (sections 11 and 15)', () => {
     });
   });
 
-  it('uses the consent defaults from section 9', () => {
+  it('uses the consent defaults from section 9 (the haunted tab needs no consent, so it starts on)', () => {
     expect(T.CONSENT_DEFAULTS).toEqual({
-      headphones: true, immersion: true, haptics: true, controllerLight: false, blink: false, microphone: false,
+      headphones: true, immersion: true, haptics: true, controllerLight: false, blink: false, microphone: false, hauntedTab: true,
     });
   });
 

@@ -42,6 +42,8 @@ interface BootState {
   renderInfo?: () => unknown;
   /** Level 1, for the automated evidence run (tools/p2-evidence.mjs). */
   gate?: import('./levels/gate').GateLevel;
+  /** Levels 2 and 3, once built (tools/p3-evidence.mjs). */
+  facility?: import('./levels/facility').FacilityLevel;
   /** Licence acknowledgements that must travel with bundled data (Hershey use restriction). */
   credits: { hershey: string };
   errors: string[];
@@ -177,6 +179,18 @@ function main(): void {
       await formDone;
       world.events.on('level:error', (e) => boot.errors.push(`level: ${e.message}`));
       boot.gate = gate;
+      /* The facility builds behind Level 1 (its cast in a worker); the door leads into it. */
+      const inside = save.level === 'labs' || save.level === 'wards';
+      if (inside) gate.resumeInside();
+      const facP = gate.ready.then(async () => {
+        const { FacilityLevel } = await import('./levels/facility');
+        const f = await FacilityLevel.create(gate, { hauntedTab: settings.hauntedTab });
+        boot.facility = f;
+        return f;
+      });
+      gate.onDoor = () => { void facP.then((f) => f.enter()); };
+      if (inside) void facP.then((f) => f.resume());
+      facP.catch((err: unknown) => boot.errors.push(`facility: ${err instanceof Error ? err.stack ?? err.message : String(err)}`));
 
       /* If the browser refused pointer lock in the Sign gesture, the next click on the game asks again. */
       ink.resize();

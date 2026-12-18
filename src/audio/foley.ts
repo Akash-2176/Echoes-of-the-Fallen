@@ -18,8 +18,8 @@ import type { Gust } from './music';
 
 export const VERSION = 1;
 
-export type Surface = 'gravel' | 'grass' | 'metal' | 'wood' | 'linoleum' | 'puddle';
-export const SURFACES: readonly Surface[] = ['gravel', 'grass', 'metal', 'wood', 'linoleum', 'puddle'];
+export type Surface = 'gravel' | 'grass' | 'metal' | 'wood' | 'linoleum' | 'concrete' | 'puddle';
+export const SURFACES: readonly Surface[] = ['gravel', 'grass', 'metal', 'wood', 'linoleum', 'concrete', 'puddle'];
 export type FoleyShot = `step-${Surface}` | 'flashlight-click' | 'battery-pickup' | 'tower-repair' | 'keycard-beep' | 'radio-static-click';
 export const FOLEY_SHOT_NAMES: readonly FoleyShot[] = [
   ...SURFACES.map((s) => `step-${s}` as const), 'flashlight-click', 'battery-pickup', 'tower-repair', 'keycard-beep', 'radio-static-click',
@@ -339,7 +339,8 @@ export class Foley {
         break;
       }
       case 'wood':
-      case 'linoleum': {
+      case 'linoleum':
+      case 'concrete': {
         src.connect(add(new BiquadFilterNode(ctx, { type: 'lowpass', frequency: p.hz, Q: FS.thudLowpassQ }))).connect(env).connect(out);
         if (p.surface === 'wood') src.connect(add(new BiquadFilterNode(ctx, { type: 'bandpass', frequency: p.boardHz, Q: F.wood.boardQ }))).connect(env);
         for (const g of p.grains) peak(g, 0, p.durS * FS.thudDecay);

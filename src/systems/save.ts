@@ -183,6 +183,12 @@ export class SaveStore {
     await done(tx);
   }
 
+  async deletePhoto(id: string): Promise<void> {
+    const tx = this.db.transaction(STORE_PHOTOS, 'readwrite');
+    tx.objectStore(STORE_PHOTOS).delete(id);
+    await done(tx);
+  }
+
   async getPhoto(id: string): Promise<Blob | ArrayBuffer | null> {
     const tx = this.db.transaction(STORE_PHOTOS, 'readonly');
     const v = (await req(tx.objectStore(STORE_PHOTOS).get(id))) as Blob | ArrayBuffer | undefined;

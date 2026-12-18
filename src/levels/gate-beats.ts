@@ -48,6 +48,9 @@ export class GateBeats {
     return step.lines;
   }
 
+  /** Level 1 is over (a save from inside the facility): nothing more happens on the Ridge. */
+  finish(): void { this.beat = 'done'; this.walkerSent = true; }
+
   /** The car has stopped short of the gate. */
   arrive(): void {
     if (this.beat !== 'drive') return;

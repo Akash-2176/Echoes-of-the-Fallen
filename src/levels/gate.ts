@@ -4,17 +4,18 @@
    generators, systems and story each live in their own module; this file places them on the
    Ridge, routes the story's beats to the world, and draws each frame through the ink pipeline. */
 
-import { BoxGeometry, Group, Mesh, PointLight, Vector3, type PerspectiveCamera } from 'three';
+import { BoxGeometry, Group, Mesh, PointLight, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import type { WebGPURenderer } from 'three/webgpu';
 import type { World, System } from '../core/ecs';
 import type { EventBus } from '../core/events';
 import {
-  DRIVE, DUSK_TO_NIGHT_S, GATE_BEATS as B, GATE_END_CARD, GATE_LEVEL as G, JOURNAL_PROP as J, RADIO, RIDGE_LAYOUT as L, WALKER_AI,
+  DRIVE, DUSK_TO_NIGHT_S, FACILITY, GATE_BEATS as B, GATE_END_CARD, GATE_LEVEL as G, JOURNAL_PROP as J, RADIO, RIDGE_LAYOUT as L, WALKER_AI,
 } from '../core/tuning';
 import { CHUNKS_PER_SIDE, heightAt, type RidgeTerrain } from '../gen/terrain';
 import { generateRidgeBuildings, ridgeBuildingsToThree, type BuildingData, type Vec3 } from '../gen/buildings';
 import { buildRidgeProps, propToThree } from '../gen/props';
+import { castWorkerSource } from '../gen/cast-client';
 import { buildTess, type Tess } from '../gen/characters';
 import { buildWalkerPartsCached, WalkerBodies } from '../gen/walker';
 import { GeneratorCache, opfsStore } from '../gen/opfs-cache';
@@ -109,13 +110,24 @@ export class GateLevel {
   /** Whether §13's first fence crossing found a place in front of Maren (null: not yet sent). */
   private firstCrossing: boolean | null = null;
 
+  /** Called after each frame is drawn (the camera reads its photo then). */
+  afterRender: (() => void) | null = null;
+  /** Set by the facility: the facility door leads inside instead of ending the build. */
+  onDoor: (() => void) | null = null;
+  /** False while Maren is inside the facility: the Ridge is hidden and not drawn. */
+  active = true;
+  /** Everything the Ridge adds to the scene (hidden while inside), and its pooled lamps. */
+  readonly ridgeObjects: Object3D[] = [];
+  /** Battery pickups and recharging rooms (the facility adds its own). */
+  batteries!: BatterySystem;
+
   private constructor(
-    private readonly d: GateDeps,
-    private readonly parts: {
+    readonly d: GateDeps,
+    readonly parts: {
       lod: TerrainLod; scatter: VegetationScatter; sky: RidgeSky; rain: InkRain; lake: LakeWater;
       physics: PhysicsWorld; buildings: Map<string, BuildingData>; car: Group; keycard: Group; pack: Group; portable: Group;
       tess: Tess | null; hands: HandsRig | null; walkers: WalkerSystem | null; audio: RidgeAudio | null;
-      carRadio: Radio | null; pipRadio: Radio | null; drive: DrivePath; lamps: LightSource[];
+      carRadio: Radio | null; pipRadio: Radio | null; drive: DrivePath; lamps: LightSource[]; lampLights: PointLight[];
     },
     story: StoryBridge, player: PlayerSystem, flashlight: FlashlightSystem, interact: InteractSystem, hud: Hud,
     setupMs: Record<string, number>,
@@ -142,6 +154,7 @@ export class GateLevel {
     const { scene, terrain, world, input } = d;
     const events = world.events;
     const cache = new GeneratorCache(await opfsStore());
+    const before = new Set(scene.children);
 
     const lod = await time('terrainLod', () => new TerrainLod(terrain));
     scene.add(lod.mesh);
@@ -154,12 +167,22 @@ export class GateLevel {
     const ridge = await time('buildings', () => generateRidgeBuildings(terrain));
     scene.add(ridgeBuildingsToThree(ridge));
     const lamps: LightSource[] = [];
+    const lampLights: PointLight[] = [];
     for (const b of ridge.buildings) for (const l of b.lights) {
       if (!l.on) continue;
       const pl = new PointLight(l.colour, l.intensity, l.rangeM, 2);
       pl.position.set(l.pos[0], l.pos[1], l.pos[2]);
       scene.add(pl);
+      lampLights.push(pl);
       lamps.push({ x: l.pos[0], y: l.pos[1], z: l.pos[2], radius: l.rangeM });
+    }
+    /* The facility reuses these lights inside (a fixed light count never recompiles a shader):
+       top the pool up now, dark and out of the way, before the first frame is drawn. */
+    while (lampLights.length < FACILITY.lightPool) {
+      const pl = new PointLight('#ffffff', 0, FACILITY.lightPoolRangeM, 2);
+      pl.position.set(0, -1000, 0);
+      scene.add(pl);
+      lampLights.push(pl);
     }
     const props = buildRidgeProps();
     const car = propToThree(props.car);
@@ -239,13 +262,15 @@ export class GateLevel {
     story.fromSave(d.save);
     const level = new GateLevel(d, {
       lod, scatter, sky, rain, lake, physics, buildings: new Map(Object.entries(ridge.byName)), car, keycard, pack, portable,
-      tess: null, hands: null, walkers: null, audio, carRadio, pipRadio, drive, lamps,
+      tess: null, hands: null, walkers: null, audio, carRadio, pipRadio, drive, lamps, lampLights,
     }, story, player, flashlight, interact, hud, ms);
+    level.batteries = batteries;
     level.wire(events);
     world.addSystem(level.system());
+    level.collectRidge(before);
     /* §10 "the opening drive streams the Ridge in as the car climbs": what the drive does not
        need is built behind it. */
-    level.ready = level.buildLate(ridge.colliders, cache, time).then(() => { level.lateDone = true; }, (err: unknown) => {
+    level.ready = level.buildLate(ridge.colliders, cache, time).then(() => { level.collectRidge(before); level.lateDone = true; }, (err: unknown) => {
       events.emit('level:error', { message: err instanceof Error ? err.message : String(err) });
     });
     return level;
@@ -336,7 +361,9 @@ export class GateLevel {
     if (this.pendingWalker) this.onBeat({ type: 'firstWalker' });
 
     /* People: Tess, then Maren's hands. */
-    const tess = await time('tess', () => buildTess(d.renderer, { cache }));
+    /* Meshed on the CPU in the cast worker, so the drive never waits on them (BACKLOG 2). */
+    const castSrc = castWorkerSource(d.renderer);
+    const tess = await time('tess', () => buildTess(d.renderer, { cache, packed: (pose) => castSrc({ type: 'tess', pose }) }));
     tess.root.position.set(B.tessAt[0], heightAt(terrain, B.tessAt[0], B.tessAt[1]), B.tessAt[1]);
     tess.root.rotation.y = Math.atan2(L.gate[0] - B.tessAt[0], L.gate[1] - B.tessAt[1]) + Math.PI;
     tess.root.visible = false;
@@ -345,9 +372,30 @@ export class GateLevel {
     scene.add(tess.root);
     p.tess = tess;
     if (this.pendingTess) this.onBeat({ type: 'placeTess' });
-    const hands = await time('hands', () => buildHands(d.renderer, { cache }));
+    const hands = await time('hands', () => buildHands(d.renderer, { cache, packed: (side) => castSrc({ type: 'arm', side }) }));
     scene.add(hands.root);
     p.hands = hands;
+  }
+
+  /** Records what the Ridge put in the scene (called again as late pieces arrive). */
+  private collectRidge(before: Set<Object3D>): void {
+    for (const o of this.d.scene.children) {
+      if (before.has(o) || this.ridgeObjects.includes(o) || (o as PointLight).isLight) continue;
+      if (o === this.parts.hands?.root) continue;
+      this.ridgeObjects.push(o);
+    }
+  }
+
+  /** Shows or hides the Ridge (the facility lift and door move Maren between them). */
+  setActive(on: boolean): void {
+    this.active = on;
+    for (const o of this.ridgeObjects) o.visible = on;
+    if (on && this.parts.tess && !this.parts.tess.root.parent) this.d.scene.add(this.parts.tess.root);
+    if (this.parts.walkers) {
+      this.parts.walkers.autoSpawn = on && this.beats.beat !== 'drive';
+      if (!on) this.parts.walkers.clear(this.d.world);
+    }
+    this.parts.audio?.foley.setRainMode(on ? 'outdoor' : 'indoor');
   }
 
 
@@ -451,6 +499,7 @@ export class GateLevel {
       }
       case 'doorLocked': p.audio?.foley.play('keycard-beep'); break;
       case 'end':
+        if (this.onDoor) { this.onDoor(); break; }
         this.ended = true;
         this.pip?.close();
         void this.hud.showCard({ kind: 'end-of-build', lines: [...GATE_END_CARD], holdS: Infinity });
@@ -487,6 +536,8 @@ export class GateLevel {
     const feet = this.player.feet;
     this.player.setCheckpoint(checkpoint, { x: feet.x, z: feet.z, y: feet.y }, this.player.yaw);
     const save = this.story.toSave(this.d.save);
+    /* Back on the Ridge from inside, the facility stays the level a reload returns to. */
+    if (this.d.save.level === 'labs' || this.d.save.level === 'wards') save.level = this.d.save.level;
     Object.assign(this.d.save, save);
     await this.d.store?.writeSave('auto', save).catch(() => undefined);
   }
@@ -498,6 +549,7 @@ export class GateLevel {
   }
 
   private frame(dt: number): void {
+    if (!this.active) return;
     const p = this.parts;
     const cam = this.d.camera;
     this.timeS += dt;
@@ -533,6 +585,7 @@ export class GateLevel {
       p.audio.update();
     }
     this.d.ink.render({ timeS: this.timeS, dt, resolve: 1 });
+    this.afterRender?.();
   }
 
   private driveFrame(dt: number): void {
@@ -578,6 +631,15 @@ export class GateLevel {
       drive: { s: this.parts.drive.poseAt(this.driveT).s, done: !this.driving, dialKHz: this.dialKHz },
       flags: this.story.flags(), walkers: this.parts.walkers?.stats().walkers ?? 0, walkerSpawns: this.walkerSpawns, firstCrossing: this.firstCrossing, ended: this.ended, setupMs: this.setupMs,
     };
+  }
+
+  /** A save from inside the facility: Level 1 is over and Maren is not in the car. */
+  resumeInside(): void {
+    this.driveT = this.parts.drive.durationS;
+    this.driving = false;
+    this.beats.finish();
+    this.parts.carRadio?.setPower(false);
+    this.player.unlockControls();
   }
 
   /** Skips the drive (evidence runs and a returning player with a save past arrival). */

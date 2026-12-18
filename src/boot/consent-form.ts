@@ -27,6 +27,8 @@ const ROWS: readonly RowSpec[] = [
     detail: 'Reads only whether your eyes are closed. Frames never leave this device.' },
   { key: 'microphone', title: 'Microphone',
     detail: 'Reads only loudness and pitch. No audio is stored or sent.' },
+  { key: 'hauntedTab', title: 'Haunted tab',
+    detail: 'When you switch tabs, this tab changes its title and icon. It never touches history. Nothing is read.' },
 ];
 
 const TITLE = 'ASHMOOR RESEARCH FACILITY';
