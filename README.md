@@ -11,7 +11,7 @@ A first-person horror game that runs in your browser. Some things here are lies,
 
 Winter 1987. You are Dr. Maren Cole. Your old teacher sent one message from a closed laboratory: "They remember us." You drive up into the snow to find him. Five areas, one story, five endings. An area you have reached can be started again from the menu.
 
-**You need** a computer with a mouse and keyboard, a graphics card and an up-to-date Chrome or Edge. It does not work on phones. Headphones are best. The first start loads some tens of megabytes. The game saves in your browser.
+**You need** a computer with a mouse and keyboard, a graphics card and an up-to-date Chrome or Edge. It does not work on phones. Headphones are best. The first start loads about 14 MB and can take half a minute. The game saves in your browser.
 
 **Please note:** darkness, pursuit and sudden sounds.
 
