@@ -17,16 +17,32 @@ const YARD_NET: Net = { x0: -46, z0: -90, w: 93, h: 88, cell: 1, r: 0.45 };
 /** Where monsters can go: a map of points, searched with A*. */
 export class Paths {
   private open: Uint8Array;
+  /** which points hang together: 0 closed, else the number of its island. Made again after a door has changed the map. */
+  private island: Int32Array | null = null;
+  /* the notes of a search, kept for the next one; `turn` says from which search a note is */
+  private readonly g: Float64Array;
+  private readonly f: Float64Array;
+  private readonly from: Int32Array;
+  private readonly seen: Uint32Array;
+  private readonly done: Uint32Array;
+  private turn = 0;
   constructor(
     private land: Ground,
     private solids: Solids,
     private net: Net = YARD_NET,
   ) {
-    this.open = new Uint8Array(net.w * net.h);
+    const n = net.w * net.h;
+    this.open = new Uint8Array(n);
+    this.g = new Float64Array(n);
+    this.f = new Float64Array(n);
+    this.from = new Int32Array(n);
+    this.seen = new Uint32Array(n);
+    this.done = new Uint32Array(n);
     this.rebuild();
   }
   /** Maps everything again, or only what lies within `far` metres of a place (a door that has opened). */
   rebuild(px = 0, pz = 0, far = Infinity): void {
+    this.island = null;
     const { x0, z0, w: W, h: H, cell, r } = this.net,
       a = Math.max(0, Math.floor((px - far - x0) / cell)),
       b = Math.min(W, Math.ceil((px + far - x0) / cell)),
@@ -77,20 +93,44 @@ export class Paths {
         }
     return best;
   }
+  private islands(): Int32Array {
+    if (this.island) return this.island;
+    const { w: W, h: H } = this.net,
+      out = new Int32Array(W * H),
+      todo: number[] = [];
+    let id = 0;
+    for (let s = 0; s < out.length; s++) {
+      if (!this.open[s] || out[s]) continue;
+      out[s] = ++id;
+      todo.push(s);
+      while (todo.length) {
+        const n = todo.pop()!,
+          i = n % W;
+        for (const m of [i > 0 ? n - 1 : -1, i < W - 1 ? n + 1 : -1, n - W, n + W])
+          if (m >= 0 && m < out.length && this.open[m] && !out[m]) {
+            out[m] = id;
+            todo.push(m);
+          }
+      }
+    }
+    return (this.island = out);
+  }
   /** Points to walk through, or null when there is no way. */
   find(ax: number, az: number, bx: number, bz: number): [number, number][] | null {
     const { x0, z0, w: W, h: H, cell } = this.net,
       s = this.nearest(ax, az),
       e = this.nearest(bx, bz);
     if (s < 0 || e < 0) return null;
-    const g = new Float64Array(W * H).fill(1e9),
-      from = new Int32Array(W * H).fill(-1),
-      f = new Float64Array(W * H),
-      done = new Uint8Array(W * H),
+    const land = this.islands();
+    if (land[s] !== land[e]) return null;
+    const { g, f, from, seen, done } = this,
+      turn = ++this.turn,
       heap: number[] = [s];
     const ei = e % W,
       ej = (e / W) | 0;
     g[s] = 0;
+    from[s] = -1;
+    seen[s] = turn;
     const pop = (): number => {
       const top = heap[0]!,
         last = heap.pop()!;
@@ -120,8 +160,8 @@ export class Paths {
     while (heap.length) {
       const n = pop();
       if (n === e) break;
-      if (done[n]) continue;
-      done[n] = 1;
+      if (done[n] === turn) continue;
+      done[n] = turn;
       const i = n % W,
         j = (n / W) | 0;
       for (let dj = -1; dj <= 1; dj++)
@@ -131,16 +171,17 @@ export class Paths {
             b = j + dj;
           if (a < 0 || b < 0 || a >= W || b >= H) continue;
           const m = b * W + a;
-          if (!this.open[m] || done[m] || (di && dj && (!this.open[j * W + a] || !this.open[b * W + i]))) continue;
+          if (!this.open[m] || done[m] === turn || (di && dj && (!this.open[j * W + a] || !this.open[b * W + i]))) continue;
           const c = g[n]! + (di && dj ? 1.414 : 1);
-          if (c >= g[m]!) continue;
+          if (seen[m] === turn && c >= g[m]!) continue;
+          seen[m] = turn;
           g[m] = c;
           from[m] = n;
           f[m] = c + Math.hypot(a - ei, b - ej);
           push(m);
         }
     }
-    if (s !== e && from[e]! < 0) return null;
+    if (seen[e] !== turn) return null;
     const out: [number, number][] = [];
     for (let n = e; n >= 0; n = from[n]!) out.push([(n % W) * cell + x0, ((n / W) | 0) * cell + z0]);
     out.reverse();

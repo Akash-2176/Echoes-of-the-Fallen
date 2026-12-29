@@ -23,6 +23,7 @@ export class Still {
   /** it has begun to follow her */ awake = false;
   path: [number, number][] = [];
   repath = 0;
+  /** the last search found a way */ found = true;
   wait = 0;
   moved = 0;
   scrape = 0.4;
@@ -147,9 +148,10 @@ export class Crowd {
         this.take(s, e);
         return;
       }
-      if (s.repath < 0 || !s.path.length) {
-        s.repath = 0.5;
+      if (s.repath < 0 || (s.found && !s.path.length)) {
         const w = this.paths.find(s.x, s.z, p.x, p.z);
+        /* no way now: do not ask again at once */ s.found = !!w && w.length > 1;
+        s.repath = s.found ? 0.5 : 0.9;
         s.path = w ? w.slice(1) : [];
         if (d < 2.2) s.path = [[p.x, p.z]];
       }

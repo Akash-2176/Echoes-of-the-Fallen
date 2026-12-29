@@ -919,7 +919,7 @@ export class Ward extends Under {
   }
   protected locked(id: string): void {
     if (id.startsWith('echo') && this.teach('shootEcho'))
-      this.ui.hint(this.input.usingPad ? 'RT' : 'Left mouse', 'A photo burns the face off it', 7);
+      this.ui.hint(this.input.name('shoot'), 'A photo burns the face off it', 7);
   }
   protected grasp(dt: number): THREE.Vector3 {
     const w = this.had;

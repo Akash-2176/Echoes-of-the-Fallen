@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
 import { CAR, FIGURES, LAMPS, LAMP_RADIUS, PLACE, TRUE_FIGURE } from '../config';
 import { rng, damp, smooth } from '../rng';
 import { Drifts } from './drifts';
@@ -9,13 +10,12 @@ import { Prints } from './prints';
 import { Snow } from './snow';
 import { Solids, type Solid } from './solids';
 import type { Emitter, Haven, Stage, Surface } from './stage';
-import { AIR, LIB, ROOMS } from './surface';
+import { AIR, lib, ROOMS } from './surface';
 import { Weather } from './weather';
 
 const STORM = new THREE.Color(0.03, 0.041, 0.06),
   WARM = new THREE.Color(1, 0.56, 0.24),
-  COLD = new THREE.Color(0.62, 0.8, 1),
-  LIGHTS = 7;
+  COLD = new THREE.Color(0.62, 0.8, 1);
 
 export class Level implements Stage {
   readonly scene = new THREE.Scene();
@@ -72,6 +72,7 @@ export class Level implements Stage {
   /** The nearest lamp or fire throws real, moving shadows. */
   readonly key = new THREE.SpotLight(0xffffff, 0, 16, 1.18, 0.85, 1.7);
   private keyOf: Emitter | null = null;
+  private lookT = 0;
   private keyK = 0;
   private carHeat = 0;
   private heatOf: { x: number; z: number; r: number; k: () => number }[] = [];
@@ -80,15 +81,15 @@ export class Level implements Stage {
     this.scene.background = null;
     this.scene.add(this.roots);
     this.scene.add(this.hemi);
-    this.key.castShadow = true;
-    this.key.shadow.mapSize.set(1024, 1024);
+    this.key.castShadow = this.key.visible = TIER.key > 0;
+    this.key.shadow.mapSize.setScalar(TIER.key || 1);
     this.key.shadow.camera.near = 0.25;
     this.key.shadow.bias = -0.003;
     this.key.shadow.normalBias = 0.03;
     this.scene.add(this.key, this.key.target);
     const m = this.moon;
-    m.castShadow = true;
-    m.shadow.mapSize.set(2048, 2048);
+    m.castShadow = TIER.moon > 0;
+    m.shadow.mapSize.setScalar(TIER.moon || 1);
     const c = m.shadow.camera;
     c.left = c.bottom = -34;
     c.right = c.top = 34;
@@ -97,14 +98,17 @@ export class Level implements Stage {
     m.shadow.bias = -0.0006;
     m.shadow.normalBias = 0.05;
     this.scene.add(m, m.target);
-    for (let i = 0; i < LIGHTS; i++) {
+    for (let i = 0; i < TIER.lamps; i++) {
       const l = new THREE.PointLight(0xffffff, 0, 14, 1.7);
       this.pool.push(l);
       this.scene.add(l);
     }
     this.sky = this.makeSky();
     this.scene.add(this.sky);
-    this.snow = new Snow(PADS.map((p) => [p[0], p[1], p[2], p[3]] as const));
+    this.snow = new Snow(
+      PADS.map((p) => [p[0], p[1], p[2], p[3]] as const),
+      TIER.flakes,
+    );
     this.scene.add(this.snow.mesh, this.prints.mesh, this.effects.mesh);
     this.ground();
     this.station();
@@ -214,7 +218,7 @@ void main(){ vec3 n=normalize(d); float y=max(n.y,0.); vec3 c=mix(vec3(.0085,.01
         .replace(
           '#include <common>',
           `#include <common>
-varying vec3 vW,vGn,vG; uniform sampler2D uTrod; uniform vec4 uArea; uniform float uFresh;${LIB}
+varying vec3 vW,vGn,vG; uniform sampler2D uTrod; uniform vec4 uArea; uniform float uFresh;${lib()}
 float gn(vec2 p){return dn(vec3(p,3.));}
 float trod(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw; return texture2D(uTrod,u).r; }`,
         )
@@ -228,7 +232,7 @@ float trod(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw; return texture2D(uTrod,u).r; }
  /* snow */
  sTri(vW/1.7,gnr,dx/1.7,dy/1.7,1.,N,px,py,c,b,rel); vec3 col=vec3(.72,.80,.91)*mix(vec3(1.),c.rgb*2.5,.5)*(.95+.1*n1); vec3 off=rel*.7; float rough=.93;
  col=mix(col,vec3(.40,.47,.56)*(.8+.4*n3),vG.x*(1.-smoothstep(.12,.34,uFresh))*.8);
- float near=smoothstep(26.,3.,eye); if(near>0.){ vec2 e=vec2(.03,0.), q=vW.xz; float a=gn(q*3.1)*.09+gn(q*11.)*.028, bx=gn((q+e)*3.1)*.09+gn((q+e)*11.)*.028, bz=gn((q+e.yx)*3.1)*.09+gn((q+e.yx)*11.)*.028; off-=(viewMatrix*vec4(vec3(bx-a,0.,bz-a)/.03,0.)).xyz*near*.5*(1.-ml); }
+ float near=smoothstep(26.,3.,eye); if(${TIER.lean ? 'false' : 'near>0.'}){ vec2 e=vec2(.03,0.), q=vW.xz; float a=gn(q*3.1)*.09+gn(q*11.)*.028, bx=gn((q+e)*3.1)*.09+gn((q+e)*11.)*.028, bz=gn((q+e.yx)*3.1)*.09+gn((q+e.yx)*11.)*.028; off-=(viewMatrix*vec4(vec3(bx-a,0.,bz-a)/.03,0.)).xyz*near*.5*(1.-ml); }
  /* wind ripples across open snow */ { float r1=sin(vW.x*2.1+vW.z*.7+n1*5.)*.5+.5; col*=.97+.05*r1; }
  /* where people have walked: pressed down, with a soft edge */
  if(vW.x>uArea.x&&vW.z>uArea.y&&vW.x<uArea.x+uArea.z&&vW.z<uArea.y+uArea.w&&eye<45.){ float wob=(n3-.5)*.22; vec2 q=vW.xz+wob; float t=trod(q); if(t>.004){ float tx=trod(q+vec2(.22,0.))-trod(q-vec2(.22,0.)), tz=trod(q+vec2(0.,.22))-trod(q-vec2(0.,.22)); float dp=min(uFresh*2.6,.55); off+=(viewMatrix*vec4(tx,0.,tz,0.)).xyz*dp*2.2; col*=1.-t*dp*(.34+.3*n3); } }
@@ -534,7 +538,8 @@ float trod(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw; return texture2D(uTrod,u).r; }
     for (const [k, l] of Object.entries(kinds) as [keyof typeof kinds, typeof kinds.pine_a][])
       if (l.length)
         M.scatter(k, R, l, {
-          chunk: k === 'pine_far' ? 170 : 34,
+          chunk: k === 'pine_far' ? 170 : TIER.moon ? 34 : 50,
+          always: k === 'pine_far',
           shadow: k !== 'pine_far',
           ...(k === 'pine_far' ? {} : { solids: this.solids }),
         });
@@ -695,7 +700,20 @@ float trod(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw; return texture2D(uTrod,u).r; }
     const hv = AIR.uHeat.value;
     this.heatOf.forEach((h, i) => hv[i]!.set(h.x, h.z, h.r, h.k() * (1 - 0.25 * st)));
     hv[11]!.set(this.carAt.x, this.carAt.y, 2.6, this.carHeat * 0.75);
+    /* only the warm places near her, the nearest first in the list */
+    let warm = 0;
+    for (let i = 0; i < hv.length; i++) {
+      const h = hv[i]!;
+      if (h.w <= 0.004 || Math.hypot(h.x - eye.x, h.y - eye.z) > 90 + h.z) continue;
+      if (i !== warm) hv[warm]!.copy(h);
+      warm++;
+    }
+    AIR.uHeats.value = warm;
     this.snow.update(dt, eye, W.dir, W.wind, st, screenH, fov, inCar);
+    if ((this.lookT -= dt) < 0) {
+      this.lookT = 0.25;
+      this.models.distance(eye);
+    }
     const near: [number, Emitter][] = [];
     for (const e of this.emitters) {
       e.level = damp(e.level, e.target, e.target > e.level ? 7 : 9, dt);
@@ -741,12 +759,12 @@ float trod(vec2 p){ vec2 u=(p-uArea.xy)/uArea.zw; return texture2D(uTrod,u).r; }
         return;
       }
       const e = n[1],
-        cut = near[LIGHTS] ? smooth(near[LIGHTS][0], near[LIGHTS][0] - 6, n[0]) : 1;
+        cut = near[TIER.lamps] ? smooth(near[TIER.lamps][0], near[TIER.lamps][0] - 6, n[0]) : 1;
       const f = 1 - e.flicker * (0.5 + 0.25 * Math.sin(time * 11.3 + e.pos.x) + 0.25 * Math.sin(time * 23.7 + e.pos.z * 3));
       l.position.copy(e.pos);
       l.color.copy(e.color);
       l.distance = e.range;
-      l.intensity = e.power * e.level * f * cut * (e === ke ? 1 - 0.78 * this.keyK : 1);
+      l.intensity = e.power * e.level * f * cut * (e === ke && TIER.key ? 1 - 0.78 * this.keyK : 1);
     });
     this.shedGlow.color.setScalar(0.08 + 3.4 * this.shedLamp.level);
     this.liftGlow.color.setScalar(0.05 + 2.9 * this.liftLamps[0]!.level);

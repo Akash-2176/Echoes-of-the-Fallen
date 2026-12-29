@@ -85,7 +85,7 @@ export class Gate extends Play {
     this.walker = new Walker(this.skin(L.models.place('walker', L.scene, [0, -50, 0])), L, this.paths, sound);
     this.walker.onCatch = () => this.caught();
     this.walker.onChase = () => {
-      if (this.teach('chase')) ui.hint('Shift', 'Run to the warm light');
+      if (this.teach('chase')) ui.hint(this.input.name('run'), 'Run to the warm light');
     };
     const spots = [L.lift.at('at_tess_a'), L.lift.at('at_tess_b')];
     const body = (i: 0 | 1): TessBody => {
@@ -330,11 +330,7 @@ export class Gate extends Play {
       if (!this.state.wall) this.say('wall');
     });
     this.after(1.2, () =>
-      this.ui.hint(
-        this.input.usingPad ? 'LT' : 'Right mouse',
-        this.ui.settings.toggle ? 'Raise the camera' : 'Hold to raise the camera',
-        14,
-      ),
+      this.ui.hint(this.input.name('raise'), this.ui.settings.toggle ? 'Raise the camera' : 'Hold to raise the camera', 14),
     );
     this.save();
   }
@@ -395,7 +391,7 @@ export class Gate extends Play {
     this.dress();
     this.wave = 60;
     this.say('power', () => {
-      if (!this.state.met) this.ui.hint(this.input.usingPad ? 'Y' : 'H', 'Follow the lamps to her', 7);
+      if (!this.state.met) this.ui.hint(this.input.name('guide'), 'Follow the lamps to her', 7);
     });
   }
   private ring(dt: number): void {
@@ -477,7 +473,7 @@ export class Gate extends Play {
           this.walker.hear(this.player.pos.x, this.player.pos.z, [-31, -13]);
           this.after(4.5, () => {
             this.say('prints');
-            this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look for it through the camera', 8);
+            this.ui.hint(this.input.name('raise'), 'Look for it through the camera', 8);
           });
         },
       },
@@ -528,7 +524,7 @@ export class Gate extends Play {
   }
   protected locked(id: string): void {
     if (id === 'walker' && this.teach('shootWalker'))
-      this.ui.hint(this.input.usingPad ? 'RT' : 'Left mouse', 'A photo freezes it for a few seconds', 7);
+      this.ui.hint(this.input.name('shoot'), 'A photo freezes it for a few seconds', 7);
   }
   protected grasp(dt: number): THREE.Vector3 {
     const w = this.walker;
@@ -564,8 +560,7 @@ export class Gate extends Play {
     this.save();
     TESS.meet.forEach((t, i) => this.ui.say(this.tessLine((i % 2) as 0 | 1, t)));
     this.after(16, () => {
-      if (!this.state.chosen)
-        this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Only the camera shows which one is real', 9);
+      if (!this.state.chosen) this.ui.hint(this.input.name('raise'), 'Only the camera shows which one is real', 9);
     });
   }
   private tessLine(i: 0 | 1, text: string): Line {
@@ -723,7 +718,7 @@ export class Gate extends Play {
     this.engineHigh = this.sound.loop('car_engine_high', { pos: p, gain: 0 });
     this.tyres = this.sound.loop('tyres_snow', { pos: p, gain: 0 });
     this.after(2.5, () => this.say('drive'));
-    this.after(1, () => this.ui.hint('W+A+S+D', 'Drive', 8));
+    this.after(1, () => this.ui.hint(this.input.name('move'), 'Drive', 8));
     this.goal();
   }
   private stopCar(): void {
@@ -756,7 +751,7 @@ export class Gate extends Play {
       this.ui.fade(0, 0.7);
       this.goal();
       this.after(1, () => this.say('arrive'));
-      this.after(4, () => this.ui.hint('F', 'Flashlight', 5));
+      this.after(4, () => this.ui.hint(this.input.name('light'), 'Flashlight', 5));
     });
   }
   private carSolid = false;
@@ -940,7 +935,7 @@ export class Gate extends Play {
     const can = c.z < CAR.exitZ && v < 1.2;
     this.ui.prompt(this.key(), can ? 'Get out' : '');
     if (can && I.take('use')) this.leaveCar();
-    if (c.z < 60 && this.teach('brake')) this.ui.hint('S', 'Brake', 5);
+    if (c.z < 60 && this.teach('brake')) this.ui.hint(this.input.name('back'), 'Brake', 5);
     this.state.seconds += dt;
     if (c.z < 30 && v < 0.5) this.ui.clearHint();
     this.player.pos.set(c.x, 0, c.z);
@@ -1049,7 +1044,7 @@ export class Gate extends Play {
     if (S.wall && !S.bridge && !this.player.trapped && near(PLACE.bridge[0], -19.5, 6))
       this.once('gap', () => {
         this.say('gap');
-        this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look through the camera', 7);
+        this.ui.hint(this.input.name('raise'), 'Look through the camera', 7);
       });
     if (S.box && !S.man && near(18, -47, 9)) this.once('figures', () => this.say('figures'));
     if (S.power && !S.met && S.two && this.lampSeq < 0 && near(PLACE.lift[0], PLACE.lift[1] + 4, 9.5)) this.meet();

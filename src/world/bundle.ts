@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MATERIAL, type Placed } from './models';
+import { lazy, MATERIAL, type Placed } from './models';
 interface Item {
   geo: THREE.BufferGeometry;
   at: THREE.Matrix4;
@@ -44,6 +44,16 @@ export class Bundle {
       };
       walk(p.root, '');
       for (const m of out) m.layers.disableAll();
+      /* nothing of it is left to draw or to move: the renderer need not look at it again */
+      let left = false;
+      p.root.traverse((o) => {
+        if (moving.has(o.name) || (o instanceof THREE.Light && o.visible)) left = true;
+        else if (o instanceof THREE.Mesh && o.layers.mask !== 0 && !o.name.startsWith('col_')) left = true;
+      });
+      if (!left && out.length) {
+        p.root.visible = false;
+        lazy(p.root);
+      }
     }
     for (const { m, cast, items } of packs.values()) {
       const geos = new Set(items.map((i) => i.geo));

@@ -6,6 +6,7 @@
  * after it. Any window of exactly LOOP_LENGTH seconds is therefore seamless, whatever delay the
  * browser's MP3 decoder adds or trims.
  */
+import { TIER } from '../render/tier';
 export type Bus = 'sfx' | 'ambience' | 'music' | 'letters';
 export type Room =
   'outdoor' | 'car' | 'hut' | 'shed' | 'lift' | 'corridor' | 'lab' | 'office' | 'vault' | 'ward' | 'chapel' | 'hall' | 'white';
@@ -350,6 +351,9 @@ interface LoopState extends VoiceState {
 export class Sound {
   private readonly base: string;
   private readonly ctx: BaseAudioContext | null;
+  /** the highest tone this sound card can make */ private get top(): number {
+    return (this.ctx?.sampleRate ?? 44100) * 0.49;
+  }
   private readonly buffers = new Map<string, AudioBuffer>();
   private readonly buses = new Map<Bus, BusNodes>();
   private readonly roomSends = new Map<Room, GainNode>();
@@ -395,7 +399,10 @@ export class Sound {
   /** Tests replace this to render without a sound card. */
   protected createContext(): BaseAudioContext | null {
     if (typeof AudioContext === 'undefined') return null;
-    return new AudioContext({ latencyHint: 'interactive' });
+    /* weak devices keep fewer samples of every sound in memory */
+    return new AudioContext(
+      TIER.rate < 44100 ? { latencyHint: 'balanced', sampleRate: TIER.rate } : { latencyHint: 'interactive' },
+    );
   }
 
   /** Everything the first area needs. */
@@ -798,7 +805,7 @@ export class Sound {
     wideIn.connect(wide).connect(this.buses.get('sfx')!.dry);
 
     // The browser fetches its head model on first use: ask now, not at the first footstep.
-    c.createPanner().panningModel = 'HRTF';
+    c.createPanner().panningModel = TIER.hrtf ? 'HRTF' : 'equalpower';
   }
 
   /** Puts the reverb of a room into the graph, once. */
@@ -1121,7 +1128,7 @@ export class Sound {
     if (!ch) return;
     const t = this.target(v);
     if (Math.abs(t.amp - ch.lastAmp) > 1e-5) this.ramp(ch.amp.gain, (ch.lastAmp = t.amp), sec);
-    if (Math.abs(t.cut / ch.lastCut - 1) > 0.02) this.ramp(ch.air.frequency, (ch.lastCut = t.cut), sec);
+    if (Math.abs(t.cut / ch.lastCut - 1) > 0.02) this.ramp(ch.air.frequency, Math.min((ch.lastCut = t.cut), this.top), sec);
     if (ch.ears && v.pos) {
       const x = this.side(v.pos);
       if (Math.abs(x - ch.lastSide) > 0.01) {
@@ -1165,7 +1172,7 @@ export class Sound {
     let side = 0;
     if (v.pos) {
       panner = c.createPanner();
-      panner.panningModel = 'HRTF';
+      panner.panningModel = TIER.hrtf ? 'HRTF' : 'equalpower';
       panner.distanceModel = 'inverse';
       panner.refDistance = v.def.ref ?? 2;
       panner.rolloffFactor = v.def.roll ?? 1;

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { TIER } from '../render/tier';
 import type { Solid, Solids } from './solids';
 import { loadSurfaces, surfaced } from './surface';
 import { weld } from './weld';
@@ -401,6 +402,13 @@ const V = new THREE.Vector3(),
   Q = new THREE.Quaternion(),
   S = new THREE.Vector3(),
   E = new THREE.Euler();
+const PLAIN = THREE.Object3D.prototype.updateMatrixWorld;
+/** Things that are hidden with their room, or drawn as part of a bundle, need no new position for every picture. Who asks for one place gets it all the same. */
+export function lazy(o: THREE.Object3D): void {
+  o.updateMatrixWorld = function (force?: boolean): void {
+    if (this.visible) PLAIN.call(this, force);
+  };
+}
 export class Placed {
   readonly nodes = new Map<string, THREE.Object3D>();
   readonly solids: Solid[] = [];
@@ -437,13 +445,46 @@ export interface PlaceOpts {
   scale?: number;
   shadow?: boolean;
 }
+/** What stands in the woods a hundred times: from far away its light copy is drawn. */
+const FOREST = ['pine_a', 'pine_b', 'pine_c', 'dead_tree', 'fence_panel', 'rock_a', 'rock_b', 'rock_c'] as const;
+interface Grove {
+  mesh: THREE.InstancedMesh;
+  near: THREE.BufferGeometry;
+  far: THREE.BufferGeometry | null;
+}
+const where = (n: string, lite = TIER.lite && !(TIER.near && (FOREST as readonly string[]).includes(n))): string =>
+  `${lite ? 'lite' : 'models'}/${n}.glb`;
 export class Models {
   private gltf = new Map<ModelName, GLTF>();
+  /** the light copies of the forest, when the rest is drawn in full */ private light = new Map<string, THREE.BufferGeometry[]>();
+  private groves: Grove[] = [];
   has(n: string): boolean {
     return this.gltf.has(n as ModelName);
   }
   async load(progress: (f: number) => void): Promise<void> {
-    await Promise.all([loadSurfaces(() => undefined), this.fetch(MODELS, progress)]);
+    await Promise.all([loadSurfaces(() => undefined), this.fetch(MODELS, progress), TIER.near ? this.thin() : undefined]);
+  }
+  private async thin(): Promise<void> {
+    const loader = new GLTFLoader();
+    await Promise.all(
+      FOREST.map(async (n) => {
+        const l: THREE.BufferGeometry[] = [];
+        (await loader.loadAsync(where(n, true))).scene.traverse((o) => {
+          if (o instanceof THREE.Mesh && !o.name.startsWith('col_')) l.push(o.geometry as THREE.BufferGeometry);
+        });
+        this.light.set(n, l);
+      }),
+    );
+  }
+  /** Far groups of trees take their light copies, and those lost in the mist are left out. */
+  distance(eye: THREE.Vector3): void {
+    for (const { mesh, near, far } of this.groves) {
+      const s = mesh.boundingSphere!,
+        d = s.center.distanceTo(eye) - s.radius,
+        g = far && d > TIER.near ? far : near;
+      mesh.visible = d < TIER.far;
+      if (mesh.geometry !== g) mesh.geometry = g;
+    }
   }
   /** The models of a later area. */
   async more(names: readonly ModelName[], progress: (f: number) => void = () => undefined): Promise<void> {
@@ -456,7 +497,7 @@ export class Models {
   async ahead(names: readonly ModelName[]): Promise<void> {
     for (const n of names)
       if (!this.gltf.has(n))
-        await fetch(`models/${n}.glb`, { priority: 'low' } as RequestInit)
+        await fetch(where(n), { priority: 'low' } as RequestInit)
           .then((r) => r.arrayBuffer())
           .catch(() => undefined);
   }
@@ -465,7 +506,7 @@ export class Models {
     let done = 0;
     await Promise.all(
       names.map(async (n) => {
-        this.gltf.set(n, await loader.loadAsync(`models/${n}.glb`));
+        this.gltf.set(n, await loader.loadAsync(where(n)));
         progress(++done / names.length);
       }),
     );
@@ -500,7 +541,14 @@ export class Models {
       else if (c instanceof THREE.Mesh) {
         c.castShadow = c.receiveShadow =
           (o.shadow ?? true) && c.material !== MATERIAL['k_glass'] && c.material !== MATERIAL['k_glow'];
-        if (c instanceof THREE.SkinnedMesh) c.frustumCulled = false;
+        if (c instanceof THREE.SkinnedMesh) {
+          /* A person moves inside a ball twice the size of the resting shape; without that ball three.js would measure every point again and again. */
+          const b = c.geometry as THREE.BufferGeometry;
+          if (!b.boundingSphere) b.computeBoundingSphere();
+          c.boundingSphere = b.boundingSphere!.clone();
+          c.boundingSphere.radius *= 2.2;
+          c.frustumCulled = name !== 'hands';
+        }
       }
     });
     for (const c of cols) {
@@ -534,7 +582,7 @@ export class Models {
     name: ModelName,
     parent: THREE.Object3D,
     spots: readonly { x: number; y: number; z: number; rot: number; scale: number }[],
-    o: { chunk?: number; shadow?: boolean; solids?: Solids } = {},
+    o: { chunk?: number; shadow?: boolean; solids?: Solids; always?: boolean } = {},
   ): void {
     const g = this.gltf.get(name)!,
       chunk = o.chunk ?? 40,
@@ -564,15 +612,19 @@ export class Models {
           o.solids!.add(mid.x, mid.z, size.x, size.z, E.setFromQuaternion(Q, 'YXZ').y, mid.y - size.y, mid.y + size.y, name);
         });
     }
+    let part = 0;
     g.scene.traverse((c) => {
       if (!(c instanceof THREE.Mesh) || c.name.startsWith('col_')) return;
+      const far = this.light.get(name)?.[part++] ?? null;
       for (const l of groups.values()) {
         const im = new THREE.InstancedMesh(c.geometry as THREE.BufferGeometry, c.material as THREE.Material, l.length);
         l.forEach((m, i) => im.setMatrixAt(i, M.multiplyMatrices(m, c.matrixWorld)));
         im.castShadow = o.shadow ?? true;
         im.receiveShadow = o.shadow ?? true;
         im.computeBoundingSphere();
+        im.matrixAutoUpdate = false;
         parent.add(im);
+        if (!o.always) this.groves.push({ mesh: im, near: im.geometry, far });
       }
     });
   }

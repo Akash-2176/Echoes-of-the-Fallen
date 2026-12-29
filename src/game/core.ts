@@ -492,7 +492,7 @@ export class Heart extends Under {
   }
   protected locked(id: string): void {
     if (id.startsWith('still') && this.teach('shootStill'))
-      this.ui.hint(this.input.usingPad ? 'RT' : 'Left mouse', 'A photo holds it for good', 7);
+      this.ui.hint(this.input.name('shoot'), 'A photo holds it for good', 7);
   }
   protected grasp(dt: number): THREE.Vector3 {
     const s = this.had;

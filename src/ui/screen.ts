@@ -1,5 +1,6 @@
 import type { Sound, Voice } from '../audio/sound';
 import type { Album, Print } from '../game/album';
+import { unwear, type Quality } from '../render/tier';
 export interface Settings {
   master: number;
   music: number;
@@ -9,7 +10,8 @@ export interface Settings {
   invert: boolean;
   toggle: boolean;
   calm: boolean;
-  quality: 'high' | 'medium' | 'low';
+  /** auto: the test at the start decides */ quality: 'auto' | Quality;
+  /** the player has chosen the quality */ picked: boolean;
   grain: boolean;
 }
 export const DEFAULTS: Settings = {
@@ -21,7 +23,8 @@ export const DEFAULTS: Settings = {
   invert: false,
   toggle: false,
   calm: false,
-  quality: 'high',
+  quality: 'auto',
+  picked: false,
   grain: true,
 };
 export interface Line {
@@ -38,6 +41,17 @@ const $ = <T extends HTMLElement>(id: string): T => {
   if (!e) throw new Error(`missing #${id}`);
   return e as T;
 };
+export function readSettings(): Settings {
+  let saved: Partial<Settings> = {};
+  try {
+    saved = JSON.parse(localStorage.getItem('echoes.settings') ?? '{}') as Partial<Settings>;
+  } catch {
+    /* unreadable settings: use the defaults */
+  }
+  const s = { ...DEFAULTS, ...saved };
+  /* older versions wrote "high" for everybody */ if (!s.picked) s.quality = 'auto';
+  return s;
+}
 /** Everything written on the screen. */
 export class Screen {
   private queue: Line[] = [];
@@ -49,16 +63,15 @@ export class Screen {
   private hintT = 0;
   private promptText = '';
   private goalT = 0;
-  settings: Settings;
   onSettings: (s: Settings) => void = () => {};
-  constructor(private sound: Sound) {
-    let saved: Partial<Settings> = {};
-    try {
-      saved = JSON.parse(localStorage.getItem('echoes.settings') ?? '{}') as Partial<Settings>;
-    } catch {
-      /* unreadable settings: use the defaults */
-    }
-    this.settings = { ...DEFAULTS, ...saved };
+  constructor(
+    private sound: Sound,
+    readonly settings: Settings,
+    /** the level that was built */ private built: Quality,
+  ) {}
+  /** Something can be used now. */
+  get asking(): boolean {
+    return this.promptText !== '' && !this.promptText.startsWith('Film|');
   }
   say(...l: Line[]): void {
     this.queue.push(...l);
@@ -342,7 +355,11 @@ export class Screen {
     const box = $('fields'),
       s = this.settings,
       save = (): void => {
-        localStorage.setItem('echoes.settings', JSON.stringify(s));
+        try {
+          localStorage.setItem('echoes.settings', JSON.stringify(s));
+        } catch {
+          /* private window: they last until the page is closed */
+        }
         this.onSettings(s);
       };
     box.innerHTML = '';
@@ -383,9 +400,11 @@ export class Screen {
     range('Look speed', 'sens', 0.3, 2.5);
     const q = document.createElement('select');
     for (const [v, t] of [
+      ['auto', 'Automatic'],
       ['high', 'High'],
       ['medium', 'Medium'],
-      ['low', 'Low (weak computers)'],
+      ['low', 'Low'],
+      ['least', 'Very low'],
     ] as const) {
       const o = document.createElement('option');
       o.value = v;
@@ -395,9 +414,25 @@ export class Screen {
     q.value = s.quality;
     q.onchange = () => {
       s.quality = q.value as Settings['quality'];
+      s.picked = s.quality !== 'auto';
+      if (!s.picked) unwear();
       save();
+      tell();
     };
     row('Picture', q);
+    const note = document.createElement('p'),
+      LEVEL: Record<Quality, string> = { high: 'high', medium: 'medium', low: 'low', least: 'very low' },
+      tell = (): void => {
+        note.textContent =
+          s.quality === 'auto'
+            ? `This device now plays with the ${LEVEL[this.built]} picture.`
+            : s.quality === this.built
+              ? ''
+              : 'You see a part of the change now, and all of it when you open the game again.';
+      };
+    note.className = 'note';
+    box.append(note);
+    tell();
     check('Press once to raise the camera (no holding)', 'toggle');
     check('Turn look up/down around', 'invert');
     check('Less camera movement', 'calm');

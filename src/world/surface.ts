@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
 import { PADS } from './land';
 
 /** Photo textures for everything. Models carry no texture picture of their own: each corner says which of the surfaces
@@ -58,18 +59,38 @@ const TILE: Record<Name, readonly [number, number, number, number]> = {
   ceiling: [3.6, 0.9, 0.9, 0.3],
   flesh: [0.26, 0.9, 1.2, 0.6],
 };
-const TEXEL = 512,
-  N = SURFACES.length;
+const N = SURFACES.length,
+  /** pixels of one tile in the files */ FILE = 512;
 const blank = (): THREE.DataArrayTexture => {
   const t = new THREE.DataArrayTexture(new Uint8Array(4 * N).fill(128), 1, 1, N);
   t.needsUpdate = true;
   return t;
 };
+/** A cloud of random numbers, 32 on each side. The shaders read their noise from it: one look instead of eight long sums. */
+const CLOUD = 32;
+function cloud(): THREE.Data3DTexture {
+  const d = new Uint8Array(CLOUD ** 3);
+  for (let z = 0, i = 0; z < CLOUD; z++)
+    for (let y = 0; y < CLOUD; y++)
+      for (let x = 0; x < CLOUD; x++) {
+        const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+        d[i++] = Math.round((s - Math.floor(s)) * 255);
+      }
+  const t = new THREE.Data3DTexture(d, CLOUD, CLOUD, CLOUD);
+  t.format = THREE.RedFormat;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
 const HEATS = 12;
 /** Weather and textures, shared by every material of the game. */
 export const AIR = {
   uSc: { value: blank() },
   uSn: { value: blank() },
+  uCloud3: { value: cloud() },
+  /** how many of the warm places count */ uHeats: { value: 0 },
   /** 0 bare, 1 everything that faces up is white */
   uSnow: { value: 0.4 },
   /** warm places: x, z, how far the melting reaches, strength */
@@ -99,18 +120,24 @@ if (!LIT.includes('uRoom')) throw new Error('three.js has changed how it adds up
 const f3 = (v: number): string => v.toFixed(4);
 export const NOISE = `
 float dh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
-float dn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh(i),dh(i+vec3(1,0,0)),f.x),mix(dh(i+vec3(0,1,0)),dh(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh(i+vec3(0,0,1)),dh(i+vec3(1,0,1)),f.x),mix(dh(i+vec3(0,1,1)),dh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-export const LIB = `
-precision highp sampler2DArray;
-uniform sampler2DArray uSc,uSn; uniform float uSnow,uBare,uBurn; uniform vec4 uHeat[${HEATS}]; uniform vec4 uDry[${PADS.length}];${NOISE}
+float dn(vec3 p){vec3 i=floor(p),f=p-i;return texture(uCloud3,(i+f*f*(3.-2.*f)+.5)/${CLOUD}.).r;}`;
+export const lib = (): string => `
+precision highp sampler2DArray; precision highp sampler3D;
+uniform sampler2DArray uSc,uSn; uniform sampler3D uCloud3; uniform int uHeats; uniform float uSnow,uBare,uBurn; uniform vec4 uHeat[${HEATS}]; uniform vec4 uDry[${PADS.length}];${NOISE}
 /* One side of the three: colour, relief and roughness, added up by weight. */
 void sSide(float w,vec2 uv,vec2 gx,vec2 gy,float l,vec3 N,vec3 px,vec3 py,inout vec4 c,inout vec4 m,inout vec3 rel){
  if(w<.012)return; vec4 a=textureGrad(uSc,vec3(uv,l),gx,gy), b=textureGrad(uSn,vec3(uv,l),gx,gy); c+=w*vec4(a.rgb*a.rgb,a.a); m+=w*b;
  vec3 q1=cross(py,N), q0=cross(N,px), T=q1*gx.x+q0*gy.x, B=q1*gx.y+q0*gy.y; float d=max(dot(T,T),dot(B,B)); vec2 t=b.xy*2.-1.; if(d>0.)rel+=w*(T*t.x+B*t.y)*inversesqrt(d); }
 void sTri(vec3 p,vec3 n,vec3 dx,vec3 dy,float l,vec3 N,vec3 px,vec3 py,out vec4 c,out vec4 m,out vec3 rel){
- vec3 w=abs(n)+1e-4; w=pow(w,vec3(6.)); w/=w.x+w.y+w.z; w=max(w-.08,0.); w/=w.x+w.y+w.z; c=vec4(0.); m=vec4(0.); rel=vec3(0.);
- sSide(w.x,p.zy,dx.zy,dy.zy,l,N,px,py,c,m,rel); sSide(w.y,p.xz,dx.xz,dy.xz,l,N,px,py,c,m,rel); sSide(w.z,p.xy,dx.xy,dy.xy,l,N,px,py,c,m,rel); }
-float sMelt(vec3 w){ float m=0.; for(int i=0;i<${HEATS};i++){ vec4 h=uHeat[i]; if(h.w>0.)m=max(m,h.w*(1.-smoothstep(h.z*.45,h.z,distance(w.xz,h.xy)+(dn(w*2.3)-.5)*h.z*.3))); } return m; }
+${
+  TIER.lean
+    ? ` /* only the side it faces most, with a ragged border between two sides */
+ vec3 w=abs(n)+(dn(p*23.)-.5)*vec3(.22,-.22,.11); c=vec4(0.); m=vec4(0.); rel=vec3(0.);
+ if(w.x>w.y&&w.x>w.z)sSide(1.,p.zy,dx.zy,dy.zy,l,N,px,py,c,m,rel); else if(w.y>w.z)sSide(1.,p.xz,dx.xz,dy.xz,l,N,px,py,c,m,rel); else sSide(1.,p.xy,dx.xy,dy.xy,l,N,px,py,c,m,rel); }`
+    : ` vec3 w=abs(n)+1e-4; w=pow(w,vec3(6.)); w/=w.x+w.y+w.z; w=max(w-.08,0.); w/=w.x+w.y+w.z; c=vec4(0.); m=vec4(0.); rel=vec3(0.);
+ sSide(w.x,p.zy,dx.zy,dy.zy,l,N,px,py,c,m,rel); sSide(w.y,p.xz,dx.xz,dy.xz,l,N,px,py,c,m,rel); sSide(w.z,p.xy,dx.xy,dy.xy,l,N,px,py,c,m,rel); }`
+}
+float sMelt(vec3 w){ if(uHeats==0)return 0.; float m=0., g=(dn(w*2.3)-.5)*.3; for(int i=0;i<uHeats;i++){ vec4 h=uHeat[i]; m=max(m,h.w*(1.-smoothstep(h.z*.45,h.z,distance(w.xz,h.xy)+g*h.z))); } return m; }
 float sRoof(vec3 w){ float k=1.; for(int i=0;i<${PADS.length};i++){ vec4 r=uDry[i]; if(abs(w.x-r.x)<r.z&&abs(w.z-r.y)<r.w&&w.y<2.5)k=0.; } return k; }
 `;
 /* Eyes and film both give way in strong light: whatever is lit by a lamp close by keeps its drawing instead of going white. */
@@ -139,7 +166,7 @@ export function surfaced(m: THREE.MeshStandardMaterial, key: string, o: SurfaceO
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vDp,vDn; varying vec2 vSu; float sCover=0.;${ROOMS.on ? `uniform vec4 uRoom[${POINTS}];` : ''}${LIB}
+varying vec3 vDp,vDn; varying vec2 vSu; float sCover=0.;${ROOMS.on ? `uniform vec4 uRoom[${POINTS}];` : ''}${lib()}
 const float S_F[${N}]=float[${N}](${row(0, (v) => 1 / v)}); const float S_C[${N}]=float[${N}](${row(1)}); const float S_R[${N}]=float[${N}](${row(2)}); const float S_G[${N}]=float[${N}](${row(3)});`,
       )
       .replace(
@@ -149,13 +176,13 @@ const float S_F[${N}]=float[${N}](${row(0, (v) => 1 / v)}); const float S_C[${N}
  if(sl>0){ float fq=S_F[sl]; vec3 p=vDp*fq, n0=vDn, ex=dx*fq, ey=dy*fq; vec4 c,b; vec3 rel;
   if(grain>.4){p=p.zyx;n0=n0.zyx;ex=ex.zyx;ey=ey.zyx;} else if(grain>.15){p=p.yxz;n0=n0.yxz;ex=ex.yxz;ey=ey.yxz;}
   sTri(p,n0,ex,ey,float(sl),normal,px,py,c,b,rel);
-  float big=dn(vDp*1.7+3.), wear=smoothstep(.34,.72,big*.75+.35*dn(vDp*7.)); vec3 det=mix(vec3(1.),c.rgb*2.5,S_C[sl]);
+  float big=dn(vDp*1.7+3.), wear=smoothstep(.34,.72,big*.75+.35*${TIER.lean ? 'big' : 'dn(vDp*7.)'}); vec3 det=mix(vec3(1.),c.rgb*2.5,S_C[sl]);
   bool man=(sl>=5&&sl<=10)||(sl>=20&&sl<=22); float metal=b.a;
   if(sl==8){ /* paint: chips and scratches down to rusty metal, but in patches */ float k=c.a*(.25+.75*wear); vec3 own=c.rgb; det=mix(min(c.rgb*2.5,vec3(1.35)),vec3(1.),c.a); diffuseColor.rgb=mix(diffuseColor.rgb*det,own*(.35+.65*ao),k); metalnessFactor=mix(metalnessFactor,.35,k); }
   else if(sl==9||sl==10){ diffuseColor.rgb=mix(diffuseColor.rgb*mix(det,vec3(1.),c.a*.8),c.rgb*(.35+.65*ao),c.a*(.4+.6*wear)); metalnessFactor=mix(metalnessFactor,.1,c.a); }
   else diffuseColor.rgb*=det;
   if(man){ /* dirt gathers in corners and low down; rust and water run down */
-   float dirt=smoothstep(.45,1.05,(1.-ao)*.85+dn(vDp*3.1+9.)*.55); float run=smoothstep(.62,.86,dn(vec3(vDp.x*9.,vDp.y*.9,vDp.z*9.)))*smoothstep(.35,.6,dn(vDp*1.3+20.))*(1.-smoothstep(.5,.9,abs(vDn.y)));
+   float dirt=smoothstep(.45,1.05,(1.-ao)*.85+dn(vDp*3.1+9.)*.55); float run=${TIER.lean ? '0.' : 'smoothstep(.62,.86,dn(vec3(vDp.x*9.,vDp.y*.9,vDp.z*9.)))*smoothstep(.35,.6,dn(vDp*1.3+20.))*(1.-smoothstep(.5,.9,abs(vDn.y)))'};
    diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.36,.30),dirt*.75); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*(sl==5||sl==6?vec3(.5,.48,.46):vec3(.62,.36,.22)),run*.7); roughnessFactor=mix(roughnessFactor,.92,max(dirt,run)*.7); }
   roughnessFactor=clamp(mix(roughnessFactor,b.b,S_G[sl]),.05,1.); normal=normalize(normal+rel*S_R[sl]);
  }
@@ -167,7 +194,7 @@ const float S_F[${N}]=float[${N}](${row(0, (v) => 1 / v)}); const float S_C[${N}
  if(uSnow>.01&&up>.1&&eye>uBare&&sl!=1&&sl!=17){ float ml=sMelt(wp), rf=sRoof(wp); float n=dn(wp*vec3(5.,5.,5.))*.6+dn(wp*19.)*.4;
   sCover=smoothstep(.0,.28,up*ao*1.25+(n-.5)*.55-1.02+uSnow*1.02)*rf*(1.-ml)*smoothstep(uBare,uBare+.5,eye);
   diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,.62,ml*rf*smoothstep(.1,.6,up)),vec3(.70,.78,.88)*(.86+.2*n),sCover); roughnessFactor=mix(mix(roughnessFactor,.28,ml*rf*smoothstep(.3,.8,up)*.7),.94,sCover); metalnessFactor*=1.-sCover;
-  vec3 e=wp*9.; float a=dn(e); vec3 g=vec3(dn(e+vec3(.3,0,0))-a,0.,dn(e+vec3(0,0,.3))-a); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*sCover*1.1*smoothstep(14.,3.,eye)); }`
+  ${TIER.lean ? '' : 'if(eye<14.&&sCover>.01){ vec3 e=wp*9.; float a=dn(e); vec3 g=vec3(dn(e+vec3(.3,0,0))-a,0.,dn(e+vec3(0,0,.3))-a); normal=normalize(normal-(viewMatrix*vec4(g,0.)).xyz*sCover*1.1*smoothstep(14.,3.,eye)); }'} }`
  }
  ${o.extra ?? ''} }`,
       )
@@ -184,21 +211,31 @@ const float S_F[${N}]=float[${N}](${row(0, (v) => 1 / v)}); const float S_C[${N}
         `vec2 rW=(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz).xz;\n${LIT}`,
       );
   };
-  m.customProgramCacheKey = () => `surface:${key}${ROOMS.on ? ':rooms' : ''}`;
+  m.customProgramCacheKey = () => `surface:${key}${ROOMS.on ? ':rooms' : ''}`; // the level is the same for the whole visit
   return m;
 }
 
 async function strip(name: string): Promise<Uint8ClampedArray> {
   const r = await fetch(`textures/${name}.webp`);
   if (!r.ok) throw new Error(`textures/${name}.webp: ${r.status}`);
-  const b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
+  const T = TIER.texel,
+    blob = await r.blob(),
+    /* not every browser knows these wishes; without them the picture is nearly the same */
+    b = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() =>
+      createImageBitmap(blob),
+    ),
     c = document.createElement('canvas');
-  c.width = TEXEL;
-  c.height = TEXEL * N;
+  c.width = T;
+  c.height = T * N;
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(b, 0, 0);
+  g.imageSmoothingQuality = 'high';
+  /* tile by tile, so that a smaller one takes nothing from its neighbours */
+  if (T === FILE) g.drawImage(b, 0, 0);
+  else for (let i = 0; i < N; i++) g.drawImage(b, 0, i * FILE, FILE, FILE, 0, i * T, T, T);
   b.close();
-  return g.getImageData(0, 0, TEXEL, TEXEL * N).data;
+  const d = g.getImageData(0, 0, T, T * N).data;
+  c.width = c.height = 0;
+  return d;
 }
 /** Two stacks of twenty pictures: colour + chipped places, and relief + roughness + metal. */
 export async function loadSurfaces(progress: () => void): Promise<void> {
@@ -223,13 +260,18 @@ export async function loadSurfaces(progress: () => void): Promise<void> {
     [AIR.uSc, a],
     [AIR.uSn, b],
   ] as const) {
-    const t = new THREE.DataArrayTexture(d, TEXEL, TEXEL, N);
+    const t = new THREE.DataArrayTexture(d, TIER.texel, TIER.texel, N);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.generateMipmaps = true;
-    t.anisotropy = 4;
+    t.anisotropy = TIER.lean ? 1 : 4;
     t.needsUpdate = true;
+    /* the graphics card has it now, the copy in memory can go */
+    t.onUpdate = () => {
+      t.image = { ...t.image, data: null as unknown as Uint8Array<ArrayBuffer> };
+      t.onUpdate = null;
+    };
     u.value.dispose();
     u.value = t;
   }

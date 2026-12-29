@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
 import plan from '../../art/echo/plan.json';
 import { Floor, HP, WARM, type Haven2, type Lamp, type Row, type WallRow } from './floor';
 import { dissolvable, LAYER, MATERIAL, setLayer, type Cut, type Models, type ModelName, type Placed } from './models';
@@ -135,8 +136,9 @@ export class Echo extends Floor {
     {
       const S = this.sun,
         c = S.shadow.camera;
-      S.castShadow = true;
-      S.shadow.mapSize.set(2048, 2048);
+      S.castShadow = TIER.moon > 0;
+      S.userData['own'] = true;
+      S.shadow.mapSize.setScalar(TIER.moon || 1);
       c.left = c.bottom = -34;
       c.right = c.top = 34;
       c.near = 10;

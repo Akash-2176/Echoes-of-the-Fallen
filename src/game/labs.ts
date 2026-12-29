@@ -91,7 +91,7 @@ export class Deep extends Play {
     };
     this.swarm.onWake = (m) => {
       if (m.gentle) return;
-      if (this.teach('mold')) ui.hint('Shift', 'Run, or take its photo', 6);
+      if (this.teach('mold')) ui.hint(this.input.name('run'), 'Run, or take its photo', 6);
     };
     this.swarm.onBehind = () =>
       this.once('behind', () => {
@@ -344,8 +344,7 @@ export class Deep extends Play {
         this.tapeRun?.stop(0.2);
         this.tapeRun = null;
         this.sound.play('tape_click', { pos: at });
-        if (!this.lab.hook)
-          this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look at his key board through the camera', 8);
+        if (!this.lab.hook) this.ui.hint(this.input.name('raise'), 'Look at his key board through the camera', 8);
       });
     });
   }
@@ -540,7 +539,7 @@ export class Deep extends Play {
   }
   protected locked(id: string): void {
     if (id.startsWith('mold') && this.teach('shootMold'))
-      this.ui.hint(this.input.usingPad ? 'RT' : 'Left mouse', 'A photo burns it for a few seconds', 7);
+      this.ui.hint(this.input.name('shoot'), 'A photo burns it for a few seconds', 7);
   }
   protected shot(hit: Subject | null): void {
     this.ui.clearHint();
@@ -974,7 +973,7 @@ export class Deep extends Play {
       if (d < 4.2 && this.state.taught.includes('once:chair') && !this.ui.busy && sees(c.x, 0.6, c.z))
         this.once('breathes', () => {
           this.say('breathes');
-          this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look at it through the camera', 9);
+          this.ui.hint(this.input.name('raise'), 'Look at it through the camera', 9);
         });
     }
     /* It frightened her and ran before she took a photo: she knows now as well. */ if (S.chair === 1 && !c.gentle) {
@@ -988,7 +987,7 @@ export class Deep extends Play {
         this.say('panel');
         if (!S.names)
           this.after(4, () => {
-            if (!S.names) this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look through the camera', 8);
+            if (!S.names) this.ui.hint(this.input.name('raise'), 'Look through the camera', 8);
           });
       });
       if (S.names && this.guideT > 4.9) this.ui.hint('Logs', this.notes(), 9);
@@ -996,7 +995,7 @@ export class Deep extends Play {
     if (S.open && !S.seen && !S.choice && near(-2.4, -36, 4.2)) {
       this.once('empty', () => {
         this.say('empty');
-        this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', 'Look through the camera', 8);
+        this.ui.hint(this.input.name('raise'), 'Look through the camera', 8);
       });
       if (near(-2.4, -36, 2.6)) this.cellT += dt;
       if (this.cellT > 9 || (this.finder.open && sees(this.echoAt.x, 1.4, this.echoAt.z, 0.5) === false && this.cellT > 1.5))

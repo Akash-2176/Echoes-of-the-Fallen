@@ -2,7 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#05080f" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>Echoes of the Fallen</title>
     <meta name="description" content="A first-person horror game in your browser. Some things here are lies, and only your camera can tell." />
     <meta property="og:title" content="Echoes of the Fallen" />
@@ -31,6 +37,7 @@
         <p><span id="said"></span><span id="unsaid" aria-hidden="true"></span></p>
       </div>
     </div>
+    <div id="touch"></div>
     <div id="fade"></div>
     <div id="card"></div>
     <section id="loading" class="panel on">
@@ -55,7 +62,7 @@
         <button id="resume">Go on</button><button id="retry">Back to the last warm light</button
         ><button id="pause-album">Photos</button><button id="pause-settings">Settings</button><button id="quit">Main menu</button>
       </nav>
-      <dl>
+      <dl class="keys">
         <dt>W A S D</dt>
         <dd>move or drive</dd>
         <dt>Shift</dt>
@@ -79,6 +86,20 @@
         <dt>X</dt>
         <dd>hurry the text</dd>
       </dl>
+      <dl class="fingers">
+        <dt>Left thumb</dt>
+        <dd>move or drive; push far to run (it is loud)</dd>
+        <dt>Right thumb</dt>
+        <dd>look around</dd>
+        <dt>Tap</dt>
+        <dd>use what you look at; hold the hand button for heavy things</dd>
+        <dt>Camera</dt>
+        <dd>raise it, then press the round button for a photo</dd>
+        <dt>Feet</dt>
+        <dd>walk quietly</dd>
+        <dt>Text</dt>
+        <dd>tap it to hurry</dd>
+      </dl>
     </section>
     <section id="album" class="panel">
       <h2>Your photos</h2>
@@ -92,6 +113,8 @@
       <div id="fields"></div>
       <nav><button id="back">Back</button></nav>
     </section>
+    <div id="turn"><p>Turn your device sideways to play.</p></div>
+    <noscript>This game needs JavaScript.</noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

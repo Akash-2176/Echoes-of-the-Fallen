@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
+import { Bundle } from './bundle';
 import plan from '../../art/labs/plan.json';
 import { damp, smooth } from '../rng';
 import { Effects } from './effects';
@@ -39,7 +41,6 @@ export interface Door {
 const WARM = new THREE.Color(1, 0.56, 0.24),
   RED = new THREE.Color(1, 0.075, 0.03),
   WHITE = new THREE.Color(0.8, 0.95, 1),
-  LIGHTS = 7,
   HP = Math.PI / 2;
 type Row = readonly [ModelName, number, number, number, number?];
 /** Everything that stands around and cannot be used: model, x, z, turn, height. */
@@ -308,6 +309,8 @@ export class Labs implements Stage {
   liftOut!: Placed;
   liftGates!: [Solid, Solid];
   /** 0 emergency lamps only, 1 all tubes on; the whole place dims with it */ readonly mains = { level: 0 };
+  /** what never moves; drawn together */ private still: Placed[] = [];
+  private bundled = false;
   private pool: THREE.PointLight[] = [];
   private hemi = new THREE.HemisphereLight(0x6f7f92, 0x2a2622, 0.2);
   readonly strong = new THREE.SpotLight(0xffffff, 0, 12, 1.2, 0.8, 1.6);
@@ -321,13 +324,13 @@ export class Labs implements Stage {
     this.scene.background = new THREE.Color(0x000000);
     this.scene.add(this.hemi, this.effects.mesh);
     const K = this.strong;
-    K.castShadow = true;
-    K.shadow.mapSize.set(1024, 1024);
+    K.castShadow = K.visible = TIER.key > 0;
+    K.shadow.mapSize.setScalar(TIER.key || 1);
     K.shadow.camera.near = 0.12;
     K.shadow.bias = -0.003;
     K.shadow.normalBias = 0.02;
     this.scene.add(K, K.target);
-    for (let i = 0; i < LIGHTS; i++) {
+    for (let i = 0; i < TIER.lamps; i++) {
       const l = new THREE.PointLight(0xffffff, 0, 9, 1.6);
       this.pool.push(l);
       this.scene.add(l);
@@ -379,7 +382,7 @@ export class Labs implements Stage {
     const M = this.models,
       S = this.solids,
       T = plan.wall / 2;
-    M.place('labs_shell', this.scene, [0, 0, 0]);
+    this.still.push(M.place('labs_shell', this.scene, [0, 0, 0]));
     const all = [...this.rooms.values()],
       inside = (x: number, z: number): boolean => all.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
     const put = (axis: string, at: number, a: number, b: number, y0: number, y1: number): void => {
@@ -466,9 +469,9 @@ export class Labs implements Stage {
       S = this.solids;
     for (const [n, x, z, rot, y] of FURNITURE) {
       if (n === 'terminal') S.add(x, z, 0.2, 0.2, rot, y!, y! + 0.38, n);
-      M.place(n, R, [x, y ?? 0, z], { rot, ...(y ? {} : { solids: S }) });
+      this.still.push(M.place(n, R, [x, y ?? 0, z], { rot, ...(y ? {} : { solids: S }) }));
     }
-    for (const [n, x, y, z, rot] of ON_WALL) M.place(n, R, [x, y, z], { rot });
+    for (const [n, x, y, z, rot] of ON_WALL) this.still.push(M.place(n, R, [x, y, z], { rot }));
     for (const [n, x, z, rot] of PLATES) {
       const p = M.place('door_plates', R, [x, 1.62, z], { rot });
       for (const k of ['prep', 'sleep', 'night', 'power', 'office', 'store']) {
@@ -476,6 +479,7 @@ export class Labs implements Stage {
         if (k === n) o.position.y = 0;
         else o.removeFromParent();
       }
+      this.still.push(p);
     }
     this.drawings = DRAWINGS.map(([n, x, y, z, rot]) => M.place(n, R, [x, y, z], { rot, layer: LAYER.finder }));
     this.logs = [
@@ -637,11 +641,19 @@ export class Labs implements Stage {
     p.dispose();
   }
   enter(): void {
+    if (!this.bundled) {
+      this.bundled = true;
+      new Bundle(
+        this.scene,
+        this.still.map((p) => ({ p, rooms: () => ['all'] })),
+        new Set(),
+      ).show(new Set(['all']));
+    }
     if (this.env) reflecting(this.scene, this.env);
     ROOMS.on = true;
     AIR.uSnow.value = 0;
     AIR.uBare.value = 1;
-    for (const h of AIR.uHeat.value) h.w = 0;
+    AIR.uHeats.value = 0;
   }
   // ---------------------------------------------------------------- every frame
   update(dt: number, time: number, eye: THREE.Vector3, screenH: number, fov: number): void {
@@ -708,11 +720,11 @@ export class Labs implements Stage {
         return;
       }
       const e = n[1],
-        cut = near[LIGHTS] ? smooth(near[LIGHTS][0], near[LIGHTS][0] - 3, n[0]) : 1;
+        cut = near[TIER.lamps] ? smooth(near[TIER.lamps][0], near[TIER.lamps][0] - 3, n[0]) : 1;
       l.position.copy(e.pos);
       l.color.copy(e.color);
       l.distance = e.range;
-      l.intensity = e.power * e.level * this.flick(e, time) * cut * (e === k ? 1 - 0.7 * this.keyK : 1);
+      l.intensity = e.power * e.level * this.flick(e, time) * cut * (e === k && TIER.key ? 1 - 0.7 * this.keyK : 1);
       R[i]!.copy(e.box);
     });
   }

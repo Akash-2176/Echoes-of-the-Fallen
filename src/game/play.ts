@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
 import { CAMERA, PLAYER } from '../config';
 import { clamp, damp, smooth, wrapAngle } from '../rng';
 import type { LoopHandle, Sound } from '../audio/sound';
@@ -93,8 +94,9 @@ export abstract class Play {
     this.player = new Player(L);
     this.finder = new Finder(view);
     this.held = new Held(L.models, L.scene);
-    this.torch.castShadow = true;
-    this.torch.shadow.mapSize.set(1024, 1024);
+    this.torch.castShadow = TIER.torch > 0;
+    this.torch.userData['quick'] = true;
+    this.torch.shadow.mapSize.setScalar(TIER.torch || 1);
     this.torch.shadow.camera.near = 0.35;
     this.torch.shadow.bias = -0.002;
     L.scene.add(this.torch, this.torch.target, this.flash, this.dash);
@@ -198,8 +200,8 @@ export abstract class Play {
     };
   }
   protected teachRoll(): void {
-    if (this.state.film === 0) this.ui.hint(this.input.usingPad ? 'LB' : 'R', 'Put in the new roll', 9);
-    else if (this.teach('roll')) this.ui.hint(this.input.usingPad ? 'LB' : 'R', 'Puts in a new roll when the camera is empty', 8);
+    if (this.state.film === 0) this.ui.hint(this.input.name('load'), 'Put in the new roll', 9);
+    else if (this.teach('roll')) this.ui.hint(this.input.name('load'), 'Puts in a new roll when the camera is empty', 8);
   }
   /** A new roll goes in: two seconds in which there is no camera. */
   protected loadFilm(): void {
@@ -245,7 +247,7 @@ export abstract class Play {
     if (S.film <= 0) {
       this.sound.play('camera_empty');
       this.finder.cool = 0.5;
-      if (S.rolls > 0) this.ui.hint(this.input.usingPad ? 'LB' : 'R', 'The roll is empty. Put in a new one', 8);
+      if (S.rolls > 0) this.ui.hint(this.input.name('load'), 'The roll is empty. Put in a new one', 8);
       else {
         this.once('empty', () =>
           this.lines([{ who: 'maren', name: 'Maren', text: `No film left, and no spare roll. There are more ${this.filmAt}.` }]),
@@ -271,14 +273,13 @@ export abstract class Play {
     this.after(0.35, () => this.sound.play('film_wind', { gain: 0.6 }));
     this.ui.clearHint();
     if (S.photos === 1) this.after(6, () => this.ui.hint('Film', `A roll has 6 photos. Spare rolls are ${this.filmAt}`, 10));
-    if (S.photos === 2)
-      this.after(5, () => this.ui.hint(this.input.usingPad ? 'View' : 'J', 'Look at the photos you have taken', 7));
+    if (S.photos === 2) this.after(5, () => this.ui.hint(this.input.name('album'), 'Look at the photos you have taken', 7));
     if (S.film === 1) this.after(1.2, () => this.ui.hint('Film', 'Last photo on this roll', 5));
     if (S.film === 0)
       this.after(1.6, () => {
         if (S.film === 0)
           this.ui.hint(
-            S.rolls ? (this.input.usingPad ? 'LB' : 'R') : 'Film',
+            S.rolls ? this.input.name('load') : 'Film',
             S.rolls ? 'The roll is empty. Put in a new one' : `Empty, and no spare roll. There are more ${this.filmAt}`,
             9,
           );
@@ -419,7 +420,7 @@ export abstract class Play {
     this.sound.setListener(V.position.toArray(), f.toArray(), up.toArray());
   }
   protected key(): string {
-    return this.input.usingPad ? 'A' : 'E';
+    return this.input.name('use');
   }
   /** Walking, looking, the camera at her eye, and her hands: everything she does with her own body. */
   protected body(dt: number, lx: number, ly: number): void {
@@ -431,7 +432,7 @@ export abstract class Play {
     P.reduceMotion = this.ui.settings.calm;
     const busy = this.mode === 'lift' || this.holdBusy;
     if (S.camera && this.mode === 'walk') {
-      if (this.ui.settings.toggle) {
+      if (this.ui.settings.toggle && I.way !== 'touch') {
         if (I.take('raise')) this.raise(!this.finder.raised);
       } else this.raise(I.held.has('raise'));
     }
@@ -477,7 +478,7 @@ export abstract class Play {
       this.ui.finder(true, S.film);
       const u = this.pic.u;
       u.uLock.value = damp(u.uLock.value, f ? 1 : 0, 16, dt);
-      if (f && S.film && this.teach('shoot')) this.ui.hint(I.usingPad ? 'RT' : 'Left mouse', 'Take the photo to make it so', 12);
+      if (f && S.film && this.teach('shoot')) this.ui.hint(I.name('shoot'), 'Take the photo to make it so', 12);
       if (f) this.locked(f.id);
     } else {
       this.lockId = null;
@@ -625,7 +626,7 @@ export abstract class Play {
     this.lost += dt;
     if (this.lost > 75) {
       this.lost = 0;
-      if (this.guideT <= 0) this.ui.hint(this.input.usingPad ? 'Y' : 'H', 'Show the way', 5);
+      if (this.guideT <= 0) this.ui.hint(this.input.name('guide'), 'Show the way', 5);
     }
     this.guideT -= dt;
     if (this.guideT <= 0 || this.finder.open) {

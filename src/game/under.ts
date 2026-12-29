@@ -101,7 +101,7 @@ export abstract class Under extends Play {
     if (!this.ui.busy) this.once(k, () => this.say(l));
   }
   protected hintCam(text = 'Look through the camera'): void {
-    this.ui.hint(this.input.usingPad ? 'LT' : 'Right mouse', text, 8);
+    this.ui.hint(this.input.name('raise'), text, 8);
   }
   // ---------------------------------------------------------------- things that every area has
   protected T(o: THREE.Object3D, pad = 0.03): Target[] {

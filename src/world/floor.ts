@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { TIER } from '../render/tier';
 import { damp, smooth } from '../rng';
 import { Bundle } from './bundle';
 import { Effects } from './effects';
-import { dissolvable, LAYER, Models, Placed, reflecting, type Cut, type ModelName } from './models';
+import { lazy, dissolvable, LAYER, Models, Placed, reflecting, type Cut, type ModelName } from './models';
 import { Seen, type Pile } from './seen';
 import { Solids, type Solid } from './solids';
 import type { Emitter, Haven, Stage, Surface } from './stage';
@@ -88,7 +89,6 @@ export interface Spec {
   hemi: readonly [number, number];
   /** how far a lamp hangs below the ceiling */ drop?: Readonly<Record<string, number>>;
 }
-const LIGHTS = 7;
 export interface Haven2 {
   placed: Placed;
   lamp: Lamp;
@@ -128,13 +128,13 @@ export class Floor implements Stage {
     this.scene.background = new THREE.Color(0x000000);
     this.scene.add(this.hemi, this.effects.mesh);
     const K = this.strong;
-    K.castShadow = true;
-    K.shadow.mapSize.set(1024, 1024);
+    K.castShadow = K.visible = TIER.key > 0;
+    K.shadow.mapSize.setScalar(TIER.key || 1);
     K.shadow.camera.near = 0.12;
     K.shadow.bias = -0.003;
     K.shadow.normalBias = 0.02;
     this.scene.add(K, K.target);
-    for (let i = 0; i < LIGHTS; i++) {
+    for (let i = 0; i < TIER.lamps; i++) {
       const l = new THREE.PointLight(0xffffff, 0, 9, 1.6);
       this.pool.push(l);
       this.scene.add(l);
@@ -462,6 +462,7 @@ export class Floor implements Stage {
       let p = by.get(k);
       if (!p) {
         p = { rooms, group: new THREE.Group() };
+        lazy(p.group);
         by.set(k, p);
         this.piles.push(p);
         this.scene.add(p.group);
@@ -483,7 +484,7 @@ export class Floor implements Stage {
     ROOMS.on = true;
     AIR.uSnow.value = 0;
     AIR.uBare.value = 1;
-    for (const h of AIR.uHeat.value) h.w = 0;
+    AIR.uHeats.value = 0;
   }
   // ---------------------------------------------------------------- every frame
   update(dt: number, time: number, eye: THREE.Vector3, screenH: number, fov: number): void {
@@ -549,11 +550,11 @@ export class Floor implements Stage {
         return;
       }
       const e = n[1],
-        cut = near[LIGHTS] ? smooth(near[LIGHTS][0], near[LIGHTS][0] - 3, n[0]) : 1;
+        cut = near[TIER.lamps] ? smooth(near[TIER.lamps][0], near[TIER.lamps][0] - 3, n[0]) : 1;
       l.position.copy(e.pos);
       l.color.copy(e.color);
       l.distance = e.range;
-      l.intensity = e.power * e.level * this.flick(e, time) * cut * (e === k ? 1 - 0.7 * this.keyK : 1);
+      l.intensity = e.power * e.level * this.flick(e, time) * cut * (e === k && TIER.key ? 1 - 0.7 * this.keyK : 1);
       R[i]!.copy(e.box);
     });
   }

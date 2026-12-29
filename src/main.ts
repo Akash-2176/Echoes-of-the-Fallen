@@ -13,7 +13,9 @@ import { enterArea, enterLabs, loadState, loadStory, saveState, type State } fro
 import { Ward } from './game/wards';
 import { Input } from './input';
 import { Picture } from './render/picture';
-import { Screen } from './ui/screen';
+import { build, choose, fingers, TIER } from './render/tier';
+import { readSettings, Screen } from './ui/screen';
+import { Touch } from './ui/touch';
 import type { Floor } from './world/floor';
 import { Labs } from './world/labs';
 import { Level } from './world/level';
@@ -28,9 +30,16 @@ const numOf = (g: Play): 1 | Num =>
   g instanceof Deep ? 2 : g instanceof Ward ? 3 : g instanceof Heart ? 4 : g instanceof Last ? 5 : 1;
 
 async function start(): Promise<void> {
+  const settings = readSettings(),
+    can = choose();
+  if (!can) throw new Error('this browser cannot draw in 3D (it needs WebGL 2). Please try a newer browser');
+  const best = settings.quality === 'auto' ? can : settings.quality;
+  build(best);
+  document.body.dataset['level'] = best;
+  performance.mark('chosen');
   const canvas = document.getElementById('view') as HTMLCanvasElement,
     sound = new Sound(),
-    ui = new Screen(sound),
+    ui = new Screen(sound, settings, best),
     input = new Input(canvas),
     models = new Models(),
     view = new THREE.PerspectiveCamera(64, 1, 0.05, 1400);
@@ -61,19 +70,37 @@ async function start(): Promise<void> {
     sound.setVolume('master', s.master);
     sound.setVolume('music', s.music);
     sound.setVolume('letters', s.letters);
-    pic.setQuality(s.quality);
+    pic.setQuality(s.quality === 'auto' ? TIER.name : s.quality);
   };
   ui.onSettings = apply;
   apply();
   performance.mark('game');
   ui.loading(0.94, 'Preparing the picture');
   gate.update(0.016);
-  await pic.warm();
-  pic.snap();
-  gate.finder.drop();
+  await pic.first();
   await ui.warm();
-  performance.mark('warm');
+  performance.mark('menu');
   ui.loading(1, 'Ready');
+  /* The rest of the first area is prepared while the player reads the menu, and finished when the game starts. */
+  let rested = false;
+  const later = new Promise<void>((r) => setTimeout(r, 400)).then(() => pic.programs()).catch(() => undefined),
+    finish = async (): Promise<void> => {
+      if (rested) return;
+      ui.loading(0.9, 'Preparing the picture');
+      ui.show('loading');
+      await later;
+      await rest();
+      busy = true;
+      try {
+        await pic.warm();
+        pic.snap();
+        gate.finder.drop();
+        rested = true;
+      } finally {
+        busy = false;
+      }
+      performance.mark('warm');
+    };
   /* Each area below is fetched and built the first time it is needed, while the picture is black. */
   const below = new Map<Num, Promise<Below>>();
   let busy = false;
@@ -187,6 +214,7 @@ async function start(): Promise<void> {
   };
   const play = async (cont: boolean, from?: State): Promise<void> => {
     if (busy) return;
+    void settle();
     const s = from ?? (cont ? loadState() : null);
     await sound.resume();
     await input.lock();
@@ -199,7 +227,10 @@ async function start(): Promise<void> {
       if (game !== gate) game.toMenu();
       else gate.leave();
       swap(g);
-    } else if (game !== gate) swap(gate);
+    } else {
+      if (game !== gate) swap(gate);
+      await finish();
+    }
     inGame = true;
     paused = false;
     ui.show(null);
@@ -215,6 +246,7 @@ async function start(): Promise<void> {
       void sound.suspend();
     },
     resume = async (): Promise<void> => {
+      void settle();
       await input.lock();
       await sound.resume();
       paused = false;
@@ -266,8 +298,41 @@ async function start(): Promise<void> {
     else if (inGame && !paused) album(null);
   };
   input.onUnlock = pause;
+  /* Fingers: the buttons on the glass, the whole screen, and a screen that stays awake. */
+  const touch = new Touch(input, canvas);
+  input.touch = touch;
+  input.onWay = (w) => document.body.classList.toggle('touch', w === 'touch');
+  if (fingers()) input.by('touch');
+  let awake: { release(): Promise<void> } | null = null;
+  const settle = async (): Promise<void> => {
+    if (input.way !== 'touch') return;
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      await (screen.orientation as ScreenOrientation & { lock?(o: string): Promise<void> }).lock?.('landscape');
+    } catch {
+      /* an iPhone knows no full screen for pages, and some browsers do not turn: the game works without */
+    }
+    try {
+      awake ??= await navigator.wakeLock.request('screen');
+      (awake as WakeLockSentinel).addEventListener('release', () => (awake = null), { once: true });
+    } catch {
+      /* not known here */
+    }
+  };
+  pic.onTired = () => {
+    if (settings.quality === 'auto') ui.hint('Picture', 'This is hard work for your device. The next start will be lighter.', 7);
+  };
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    paused = true;
+    void sound.suspend();
+    ui.card(
+      '<h2>The picture was lost</h2><p>Your device needed the graphics chip for something else. Tap to go on from the last warm light.</p>',
+    );
+    addEventListener('pointerdown', () => location.reload(), { once: true });
+  });
   canvas.addEventListener('click', () => {
-    if (inGame && !paused && !input.locked) void input.lock();
+    if (inGame && !paused && input.way !== 'touch' && !input.locked) void input.lock();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
@@ -320,6 +385,18 @@ async function start(): Promise<void> {
     if (!paused) game.update(dt * hooks.speed);
     pic.draw(game.time);
     input.endFrame();
+    if (input.way === 'touch') {
+      const S = game.state;
+      touch.update({
+        free: inGame && !paused && (game.mode === 'walk' || game.mode === 'drive'),
+        driving: game.mode === 'drive',
+        camera: S.camera,
+        finder: game.finder.raised,
+        shots: S.film,
+        rolls: S.rolls,
+        use: inGame && !paused && ui.asking,
+      });
+    }
     if (inGame && !paused) {
       const n = numOf(game) + 1;
       beenIn = n > 2 ? beenIn + raw : 0;
@@ -330,7 +407,7 @@ async function start(): Promise<void> {
         void sound.loadLate(undefined, n as Num);
       }
     }
-    if (!paused) pic.adapt(raw);
+    if (inGame && !paused) pic.adapt(raw);
     stats.ms += performance.now() - t0;
     stats.frames++;
     stats.worst = Math.max(stats.worst, raw * 1000);

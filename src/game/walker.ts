@@ -124,10 +124,8 @@ export class Walker {
         Math.hypot(sx - p.x, sz - p.z) < WALKER.spawnMin - 3
       )
         continue;
-      const way = this.paths.find(sx, sz, x, z);
-      if (!way) continue;
       const s = (this.sees(p.x, p.y + 1.6, p.z, sx, sz) ? 0 : 8) - Math.abs(r - 30);
-      if (s > score) {
+      if (s > score && this.paths.find(sx, sz, x, z)) {
         score = s;
         best = [sx, sz];
       }
