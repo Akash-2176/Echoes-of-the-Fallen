@@ -1,3 +1,10 @@
 node_modules/
 dist/
+build/
 .scratch/
+art/previews/
+__pycache__/
+
+# notes that stay on this computer
+TEAM.md
+FinalBuildTest*

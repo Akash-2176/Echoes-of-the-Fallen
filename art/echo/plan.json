@@ -1,0 +1,19 @@
+{
+  "about": "Ground plan of Area 5, The Echo. A corridor that leads into itself: the small dark rooms at both ends (vest_a, vest_b) must look exactly the same, seen from their door, because she is moved from one to the other while both doors are shut. The white plain further north is built by the game from ground and existing models, not by the shell. Same rules as art/wards/plan.json.",
+  "wall": 0.2,
+  "rooms": [
+    { "id": "vest_a", "x0": -1.5, "z0": 0.2, "x1": 1.5, "z1": 3.2, "h": 2.7, "look": "vest" },
+    { "id": "hall_a", "x0": -1.5, "z0": -18, "x1": 1.5, "z1": 0, "h": 2.7, "look": "memory" },
+    { "id": "hall_b", "x0": -1.5, "z0": -21, "x1": 14, "z1": -18, "h": 2.7, "look": "memory" },
+    { "id": "vest_b", "x0": 14.2, "z0": -21, "x1": 17.2, "z1": -18, "h": 2.7, "look": "vest" },
+    { "id": "home", "x0": -8.6, "z0": -13.6, "x1": -1.7, "z1": -5.6, "h": 2.6, "look": "home" }
+  ],
+  "doors": [
+    { "id": "in", "x": 0, "z": 0.1, "axis": "x", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "out", "x": 14.1, "z": -19.5, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "home", "x": -1.6, "z": -11.6, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" }
+  ],
+  "windows": [
+    { "id": "home", "x": -1.6, "z": -8, "axis": "z", "w": 2.2, "y0": 1.0, "y1": 2.05, "broken": 0 }
+  ]
+}

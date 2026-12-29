@@ -1,0 +1,36 @@
+{
+  "about": "Ground plan of Area 2, The Labs. Read by art/labs/shell.py (walls) and by src/world/labs.ts (lights, doors, sound). Metres, x east, z south, floor at y 0. Rooms are inside measures.",
+  "wall": 0.2,
+  "rooms": [
+    { "id": "lift", "x0": -1.2, "z0": 0.2, "x1": 1.2, "z1": 2.6, "h": 2.4, "look": "lift" },
+    { "id": "hall", "x0": -1.5, "z0": -27, "x1": 1.5, "z1": 0, "h": 2.7, "look": "corridor" },
+    { "id": "night", "x0": -7.7, "z0": -7, "x1": -1.7, "z1": -1.6, "h": 2.7, "look": "office" },
+    { "id": "power", "x0": 1.7, "z0": -13, "x1": 6.2, "z1": -9, "h": 2.7, "look": "plant" },
+    { "id": "prep", "x0": -12.7, "z0": -20, "x1": -1.7, "z1": -9.2, "h": 3.0, "look": "lab" },
+    { "id": "sleep", "x0": 1.7, "z0": -26.8, "x1": 12.2, "z1": -15, "h": 2.7, "look": "ward" },
+    { "id": "cross", "x0": -12.7, "z0": -30, "x1": 12.7, "z1": -27, "h": 2.7, "look": "corridor" },
+    { "id": "office", "x0": -12.7, "z0": -36, "x1": -6.5, "z1": -30.2, "h": 2.7, "look": "office" },
+    { "id": "store", "x0": 6.5, "z0": -36, "x1": 12.7, "z1": -30.2, "h": 2.7, "look": "plant" },
+    { "id": "contain", "x0": -5, "z0": -44, "x1": 5, "z1": -30.2, "h": 3.6, "look": "contain" },
+    { "id": "shaft", "x0": -1.3, "z0": -46.8, "x1": 1.3, "z1": -44.2, "h": 2.5, "look": "lift" }
+  ],
+  "doors": [
+    { "id": "lift", "x": 0, "z": 0.1, "axis": "x", "w": 1.9, "h": 2.15, "kind": "open" },
+    { "id": "night", "x": -1.6, "z": -6.1, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "power", "x": 1.6, "z": -11, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "prep_a", "x": -1.6, "z": -10.6, "axis": "z", "w": 1.3, "h": 2.1, "kind": "open" },
+    { "id": "prep_b", "x": -1.6, "z": -18.9, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "sleep_a", "x": 1.6, "z": -16.2, "axis": "z", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "sleep_b", "x": 10.6, "z": -26.9, "axis": "x", "w": 1.3, "h": 2.1, "kind": "open" },
+    { "id": "office", "x": -8, "z": -30.1, "axis": "x", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "store", "x": 8, "z": -30.1, "axis": "x", "w": 1.05, "h": 2.1, "kind": "leaf" },
+    { "id": "sealed", "x": 0, "z": -30.1, "axis": "x", "w": 1.7, "h": 2.2, "kind": "open" },
+    { "id": "shaft", "x": 0, "z": -44.1, "axis": "x", "w": 1.9, "h": 2.15, "kind": "open" }
+  ],
+  "windows": [
+    { "id": "night", "x": -1.6, "z": -3.6, "axis": "z", "w": 2.4, "y0": 1.0, "y1": 2.05, "broken": 0 },
+    { "id": "prep_1", "x": -1.6, "z": -13.4, "axis": "z", "w": 2.2, "y0": 1.0, "y1": 2.15, "broken": 1 },
+    { "id": "prep_2", "x": -1.6, "z": -16.2, "axis": "z", "w": 2.2, "y0": 1.0, "y1": 2.15, "broken": 2 },
+    { "id": "sleep", "x": 1.6, "z": -20.5, "axis": "z", "w": 2.4, "y0": 1.0, "y1": 2.05, "broken": 1 }
+  ]
+}

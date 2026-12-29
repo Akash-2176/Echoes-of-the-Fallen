@@ -1,28 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Echoes of the Fallen</title>
-  <link rel="icon" href="data:,">
-  <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #ECE5D3; }
-    canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
-    #gpu { z-index: 0; }
-    #ink { z-index: 1; }
-    /* The consent form's accessible mirror: present for keyboards and screen readers,
-       never painted (all visible lettering is Hershey ink on the canvas). */
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Echoes of the Fallen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101a2b'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23e6eef7' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23ffa24a'/%3E%3C/svg%3E">
 </head>
 <body>
-  <canvas id="gpu" aria-hidden="true"></canvas>
-  <canvas id="ink" aria-hidden="true"></canvas>
-  <form id="consent" class="sr-only" aria-label="Ashmoor Research Consent Form"></form>
-  <div id="live" class="sr-only" role="status" aria-live="polite"></div>
-  <script type="module" src="/src/main.ts"></script>
+<canvas id="view" tabindex="0" aria-label="Game"></canvas>
+<div id="hud" aria-live="polite">
+  <div id="finder"><div class="strip"><span id="shots"></span><span id="left"></span></div></div>
+  <div id="goal"></div><div id="dot"></div><div id="marker"></div><div id="film"></div><div id="print"></div><div id="hint"></div><div id="prompt"></div>
+  <div id="say"><div id="who"></div><p><span id="said"></span><span id="unsaid" aria-hidden="true"></span></p></div>
+</div>
+<div id="fade"></div><div id="card"></div>
+<section id="loading" class="panel on"><h1>Echoes <small>of the</small> Fallen</h1><div class="load"><div id="bar"></div></div><p id="loadtext">Loading</p></section>
+<section id="menu" class="panel"><h1>Echoes <small>of the</small> Fallen</h1><p class="tag">Some things here are lies. Only your camera can tell.</p><nav><button id="continue" hidden>Continue</button><button id="new">New game</button><button id="area2" hidden>Start at Area 2, The Labs</button><button id="area3" hidden>Start at Area 3, The Wards</button><button id="area4" hidden>Start at Area 4, The Core</button><button id="area5" hidden>Start at Area 5, The Echo</button><button id="open-album">Photos</button><button id="open-settings">Settings</button></nav><p class="foot">Best with headphones. Contains darkness, pursuit and sudden sounds.</p></section>
+<section id="pause" class="panel"><h2>Paused</h2><nav><button id="resume">Go on</button><button id="retry">Back to the last warm light</button><button id="pause-album">Photos</button><button id="pause-settings">Settings</button><button id="quit">Main menu</button></nav>
+<dl><dt>W A S D</dt><dd>move or drive</dd><dt>Shift</dt><dd>run (it is loud)</dd><dt>C</dt><dd>walk quietly</dd><dt>E</dt><dd>use</dd><dt>F</dt><dd>flashlight</dd><dt>Right mouse or Q</dt><dd>raise the camera</dd><dt>Left mouse or Space</dt><dd>take the photo</dd><dt>R</dt><dd>put in a new roll of film</dd><dt>J or Tab</dt><dd>look at your photos</dd><dt>H</dt><dd>show the way</dd><dt>X</dt><dd>hurry the text</dd></dl></section>
+<section id="album" class="panel"><h2>Your photos</h2><p id="noprints">No photos yet. Every photo you take is kept here.</p><div id="prints"></div><nav><button id="albumback">Back</button></nav><div id="big" hidden></div></section>
+<section id="settings" class="panel"><h2>Settings</h2><div id="fields"></div><nav><button id="back">Back</button></nav></section>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>

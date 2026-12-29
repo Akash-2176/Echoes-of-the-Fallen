@@ -1,237 +1,62 @@
-/* Boot (§10 "Start-up sequence"): capability check, consent form within 2 s, renderer and save
-   store opened behind it. Signing unlocks audio, requests fullscreen, keyboard lock and pointer
-   lock, writes the new-game autosave, and starts the frame loop. */
+import '@fontsource/barlow-condensed/500.css'; import '@fontsource/barlow-condensed/600.css'; import '@fontsource/courier-prime/400.css'; import './ui/style.css';
+import * as THREE from 'three';
+import { Sound } from './audio/sound';
+import { Gate } from './game/game';
+import { Heart } from './game/core';
+import { Last } from './game/echo';
+import { Deep } from './game/labs';
+import type { Play } from './game/play';
+import { enterArea, enterLabs, loadState, loadStory, saveState, type State } from './game/state';
+import { Ward } from './game/wards';
+import { Input } from './input';
+import { Picture } from './render/picture';
+import { Screen } from './ui/screen';
+import type { Floor } from './world/floor';
+import { Labs } from './world/labs';
+import { Level } from './world/level';
+import { CORE, ECHO, LABS, Models, WARDS, type ModelName } from './world/models';
 
-import { quickCheck, fullCheck, requestedPowerPreference, type CapabilityReport } from './boot/capability';
-import { HERSHEY_ACKNOWLEDGEMENT } from './text/hershey-data';
-import { mountConsentForm, type ConsentSettings } from './boot/consent-form';
-import { showUnsupported } from './boot/unsupported';
-import { AudioEngine } from './audio/engine';
-import { World } from './core/ecs';
-import { FixedClock } from './core/time';
-import { FRAME_WINDOW, RIDGE_CAMERA_FAR_M } from './core/tuning';
-import type { RenderContext } from './render/renderer';
-import { InputSystem } from './systems/input';
-import { enterImmersion, lockPointer, type ImmersionReport } from './systems/immersion/immersion-mode';
-import { SaveStore, newGameSave, type SaveData } from './systems/save';
-import { generateRidgeInWorker, type TerrainResult } from './gen/world-client';
+type Below = Deep | Ward | Heart | Last; type Num = 2 | 3 | 4 | 5;
+/** The areas under the ground: their files, what the loading screen says, and what is built from them. */
+const FILES: Record<Num, readonly ModelName[]> = { 2: LABS, 3: WARDS, 4: CORE, 5: ECHO }, SAYS: Record<Num, string> = { 2: 'Going down', 3: 'Going down to the Wards', 4: 'Going down to the Core', 5: 'Remembering' };
+const numOf = (g: Play): 1 | Num => g instanceof Deep ? 2 : g instanceof Ward ? 3 : g instanceof Heart ? 4 : g instanceof Last ? 5 : 1;
 
-const AUTOSAVE_SLOT = 'auto';
-
-interface GpuStack {
-  rc: RenderContext;
+async function start(): Promise<void> {
+  const canvas = document.getElementById('view') as HTMLCanvasElement, sound = new Sound(), ui = new Screen(sound), input = new Input(canvas), models = new Models(), view = new THREE.PerspectiveCamera(64, 1, 0.05, 1400);
+  let a = 0, b = 0; const show = (): void => ui.loading(a * 0.6 + b * 0.25, 'Loading'); await Promise.all([models.load((f) => { a = f; show(); }), sound.load((f) => { b = f; show(); })]);
+  performance.mark('files'); ui.loading(0.88, 'Laying the snow'); await new Promise((r) => setTimeout(r, 30));
+  const level = new Level(models), pic = new Picture(canvas, level.scene, view);
+  performance.mark('level'); level.reflect(pic.renderer); const gate = new Gate(level, view, pic, sound, input, ui); let game: Play = gate;
+  const apply = (): void => { const s = ui.settings; sound.setVolume('master', s.master); sound.setVolume('music', s.music); sound.setVolume('letters', s.letters); pic.setQuality(s.quality); }; ui.onSettings = apply; apply();
+  performance.mark('game'); ui.loading(0.94, 'Preparing the picture'); gate.update(0.016); await pic.warm(); pic.snap(); gate.finder.drop(); await ui.warm(); performance.mark('warm'); ui.loading(1, 'Ready');
+  /* Each area below is fetched and built the first time it is needed, while the picture is black. */
+  const below = new Map<Num, Promise<Below>>(); let busy = false; const rest = (): Promise<void> => new Promise((r) => setTimeout(r, 30));
+  const raise = async (n: Num, tell: (f: number) => void): Promise<Below> => {
+    let m = 0, s = 0; const say = (): void => tell(m * 0.6 + s * 0.2); await Promise.all([models.more(FILES[n], (f) => { m = f; say(); }), sound.loadLate((f) => { s = f; say(); }, n)]); await rest(); let g: Below;
+    if (n === 2) { const place = new Labs(models); await rest(); place.reflect(pic.renderer); g = new Deep(place, view, pic, sound, input, ui, gate.album); } else { g = new { 3: Ward, 4: Heart, 5: Last }[n](models, view, pic, sound, input, ui, gate.album); await rest(); g.level.reflect(pic.renderer); }
+    g.onEnd = menu; if (n < 5) (g as Deep | Ward | Heart).onNext = (st) => follow(g, (n + 1) as Num, st); tell(0.88); await rest(); busy = true; const was = game, card = document.getElementById('card')!, words = card.classList.contains('on') ? card.innerHTML : null; g.level.enter(); pic.show(g.level.scene); g.restore(n === 2 ? enterLabs(null) : enterArea(n, null)); g.update(0.016); await pic.warm(); pic.snap(); g.finder.drop(); g.toMenu(); const back = was === gate ? level : (was as Below).level; back.enter(); pic.show(back.scene); if (words !== null) ui.card(words); busy = false; tell(1); return g;
+  };
+  const labs = (n: Num = 2, tell: (f: number) => void = () => undefined): Promise<Below> => { let p = below.get(n); if (!p) { p = raise(n, tell).catch((e: unknown) => { below.delete(n); busy = false; throw e; }); below.set(n, p); } return p; };
+  const swap = (g: Play): void => { game = hooks.game = g; const n = numOf(g), p = n === 1 ? level : (g as Below).level; hooks.level = p; p.enter(); pic.show(p.scene); sound.setTheme((['gate', 'labs', 'wards', 'core', 'echo'] as const)[n - 1]!); };
+  /* The way down: the card at the end of an area stays until the next one is ready, but at least long enough to read. */
+  const follow = (from: Play, n: Num, st: State): void => { const t0 = performance.now(), next = n === 2 ? st : enterArea(n, st); saveState(next); void labs(n).then(async (g) => { await new Promise((r) => setTimeout(r, Math.max(0, 7000 - (performance.now() - t0) / hooks.speed))); if (game !== from || from.mode !== 'end') return; if (from === gate) gate.leave(); else from.toMenu(); ui.card(null); ui.fade(1, 0); swap(g); g.begin(next); }).catch((e: unknown) => { console.error(e); menu(); }); };
+  let paused = true, inGame = false; const menu = (): void => { inGame = false; paused = false; input.unlock(); if (game !== gate) { game.toMenu(); swap(gate); } gate.toMenu(); ui.enable('continue', !!loadState()); for (const n of [2, 3, 4, 5]) ui.enable(`area${n}`, loadStory().reached >= n); ui.show('menu'); };
+  const play = async (cont: boolean, from?: State): Promise<void> => {
+    if (busy) return; const s = from ?? (cont ? loadState() : null); await sound.resume(); await input.lock(); if (s && s.area > 1) { const n = s.area as Num, t = SAYS[n]; ui.loading(0, t); ui.show('loading'); const g = await labs(n, (f) => ui.loading(f, t)); if (game !== gate) game.toMenu(); else gate.leave(); swap(g); } else if (game !== gate) swap(gate); inGame = true; paused = false; ui.show(null); game.begin(s); canvas.focus();
+  };
+  gate.onDown = (st) => follow(gate, 2, st);
+  const pause = (): void => { if (!inGame || paused) return; paused = true; input.unlock(); ui.show('pause'); void sound.suspend(); }, resume = async (): Promise<void> => { await input.lock(); await sound.resume(); paused = false; ui.show(null); };
+  ui.on('new', () => void play(false)); ui.on('continue', () => void play(true)); for (const n of [2, 3, 4, 5] as const) ui.on(`area${n}`, () => { const s = n === 2 ? enterLabs(null) : enterArea(n, null); saveState(s); void play(true, s); }); ui.on('resume', () => void resume()); ui.on('retry', () => { game.retry(); void resume(); }); ui.on('quit', () => { void sound.resume(); menu(); }); ui.on('open-settings', () => { ui.buildSettings(() => ui.show('menu')); ui.show('settings'); }); ui.on('pause-settings', () => { ui.buildSettings(() => ui.show('pause')); ui.show('settings'); });
+  const album = (from: 'menu' | 'pause' | null): void => { if (!from) { paused = true; input.unlock(); void sound.suspend(); } ui.album(game.album, () => { if (from) ui.show(from); else void resume(); }); ui.show('album'); }; ui.on('open-album', () => album('menu')); ui.on('pause-album', () => album('pause')); let albumOpen = false; const flip = (): void => { albumOpen = document.getElementById('album')!.classList.contains('on'); if (albumOpen) document.getElementById('albumback')!.click(); else if (inGame && !paused) album(null); };
+  input.onUnlock = pause; canvas.addEventListener('click', () => { if (inGame && !paused && !input.locked) void input.lock(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); gate.onEnd = menu;
+  /* For the checks in tools/: the parts of the running game, and a way to run it faster. */
+  const stats = { ms: 0, frames: 0, worst: 0 }, hooks: { game: Play; level: Level | Labs | Floor; gate: Gate; pic: Picture; view: THREE.PerspectiveCamera; input: Input; ui: Screen; sound: Sound; stats: typeof stats; speed: number; play: typeof play; labs: typeof labs; isPaused: () => boolean } = { game, level, gate, pic, view, input, ui, sound, stats, speed: 1, play, labs, isPaused: () => paused }; (window as unknown as { echoes: typeof hooks }).echoes = hooks;
+  menu(); /* Browsers allow sound only after a click or a key: the menu music starts then. */ for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { if (!inGame) void sound.resume(); }, { once: true });
+  let last = performance.now(); const ahead = new Set<number>(); let beenIn = 0;
+  const frame = (now: number): void => {
+    requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (busy) return; const dt = Math.min(0.05, Math.max(0.0001, raw)), t0 = performance.now(); input.poll(dt);
+    if (input.take('album')) flip(); if (input.take('pause')) { if (document.getElementById('album')!.classList.contains('on')) flip(); else if (paused && inGame) void resume(); else pause(); } if (!paused) game.update(dt * hooks.speed); pic.draw(game.time); input.endFrame(); if (inGame && !paused) { const n = numOf(game) + 1; beenIn = n > 2 ? beenIn + raw : 0; if (n <= 5 && !ahead.has(n) && (n === 2 ? gate.state.called : beenIn > 60)) { ahead.add(n); beenIn = 0; void models.ahead(FILES[n as Num]); void sound.loadLate(undefined, n as Num); } } if (!paused) pic.adapt(raw); stats.ms += performance.now() - t0; stats.frames++; stats.worst = Math.max(stats.worst, raw * 1000);
+  };
+  requestAnimationFrame(frame);
 }
-
-/** Boot facts, readable by the automated evidence run (tools/p0-evidence.mjs). */
-interface BootState {
-  firstFrameMs?: number;
-  capability?: CapabilityReport;
-  renderer?: { backend: 'webgpu'; adapter: CapabilityReport['adapter'] };
-  storedConsent?: Partial<ConsentSettings> | null;
-  loadedSave?: SaveData | null;
-  saveError?: string;
-  signed?: boolean;
-  audio?: string;
-  immersion?: ImmersionReport;
-  running?: boolean;
-  frameStats?: () => { frames: number; meanMs: number; p95Ms: number };
-  hitAreas?: () => unknown;
-  generation?: { terrainMs: number; workerMs: number; cached: boolean };
-  levelSetupMs?: number;
-  firstPlayableMs?: number;
-  renderInfo?: () => unknown;
-  /** Level 1, for the automated evidence run (tools/p2-evidence.mjs). */
-  gate?: import('./levels/gate').GateLevel;
-  /** Levels 2 and 3, once built (tools/p3-evidence.mjs). */
-  facility?: import('./levels/facility').FacilityLevel;
-  /** Licence acknowledgements that must travel with bundled data (Hershey use restriction). */
-  credits: { hershey: string };
-  errors: string[];
-}
-const boot: BootState = { errors: [], credits: { hershey: HERSHEY_ACKNOWLEDGEMENT } };
-(window as unknown as { __echoesBoot: BootState }).__echoesBoot = boot;
-
-function el<T extends HTMLElement>(id: string): T {
-  const e = document.getElementById(id);
-  if (!e) throw new Error(`missing #${id}`);
-  return e as T;
-}
-
-function main(): void {
-  const ink = el<HTMLCanvasElement>('ink');
-  const ink2d = ink;
-  const gpuCanvas = el<HTMLCanvasElement>('gpu');
-  const form = el<HTMLFormElement>('consent');
-  const live = el<HTMLElement>('live');
-
-  const quick = quickCheck();
-  if (quick.problems.length > 0) {
-    showUnsupported(ink, live, quick.problems);
-    requestAnimationFrame(() => { boot.firstFrameMs = performance.now(); });
-    return;
-  }
-
-  /* §10: generation runs in a worker behind the consent form. */
-  const terrainP: Promise<TerrainResult> = generateRidgeInWorker();
-  const tGen = performance.now();
-  void terrainP.then((r) => { boot.generation = { terrainMs: performance.now() - tGen, workerMs: r.workerMs, cached: r.cached }; }, (err: unknown) => { boot.errors.push(`generation: ${String(err)}`); });
-
-  /* Started now, finished behind the form. */
-  const storeP: Promise<SaveStore | null> = SaveStore.open().catch((err: unknown) => {
-    boot.saveError = String(err);
-    return null;
-  });
-  /* three.js lives in a lazy chunk, so the consent form never waits for it to download or parse. */
-  const power = requestedPowerPreference();
-  const gpuP: Promise<GpuStack> = fullCheck(navigator, power).then(async (report) => {
-    boot.capability = report;
-    if (!report.ok) throw report;
-    const { createRenderer } = await import('./render/renderer');
-    const rc = await createRenderer(gpuCanvas, power);
-    boot.renderer = { backend: 'webgpu', adapter: report.adapter };
-    return { rc };
-  });
-  const audio = new AudioEngine();
-
-  const consent = mountConsentForm({
-    canvas: ink,
-    form,
-    onFirstFrame: (ms) => { boot.firstFrameMs = ms; },
-    onSign: (settings) => {
-      /* Everything that needs the click's user activation happens before the first await. */
-      const audioP = audio.unlock();
-      const immersionP = settings.immersion
-        ? enterImmersion(gpuCanvas)
-        : Promise.resolve<ImmersionReport>({ fullscreen: false, keyboardLock: false, pointerLock: 'none', notes: ['immersion mode off'] });
-      void afterSign(settings, audioP, immersionP);
-    },
-  });
-  boot.hitAreas = () => consent.hitAreas();
-
-  void storeP.then(async (store) => {
-    if (!store) return;
-    try {
-      const stored = await store.readMeta<Partial<ConsentSettings>>('consent');
-      boot.storedConsent = stored;
-      if (stored) consent.applyStored(stored);
-      boot.loadedSave = await store.readSave(AUTOSAVE_SLOT);
-    } catch (err) {
-      boot.saveError = err instanceof Error ? err.message : String(err);
-    }
-  });
-
-  gpuP.catch((err: unknown) => {
-    const problems = isReport(err) ? err.problems : [err instanceof Error ? err.message : String(err)];
-    boot.errors.push(...problems);
-    consent.destroy();
-    showUnsupported(ink, live, problems);
-  });
-
-  async function afterSign(settings: ConsentSettings, audioP: Promise<boolean>, immersionP: Promise<ImmersionReport>): Promise<void> {
-    boot.signed = true;
-    const store = await storeP;
-    if (store) {
-      try {
-        await store.writeMeta('consent', settings);
-        const existing = await store.readSave(AUTOSAVE_SLOT);
-        if (!existing) await store.writeSave(AUTOSAVE_SLOT, newGameSave());
-        boot.loadedSave = await store.readSave(AUTOSAVE_SLOT);
-      } catch (err) {
-        boot.saveError = err instanceof Error ? err.message : String(err);
-      }
-    }
-    boot.audio = (await audioP) ? 'running' : audio.state;
-    boot.immersion = await immersionP;
-    let gpu: GpuStack;
-    try {
-      gpu = await gpuP;
-    } catch {
-      return; /* the unsupported page is already showing */
-    }
-    /* Level 1 builds while the signature is still being written; the loop starts when both are done. */
-    const formDone = consent.signatureWritten().then(() => consent.destroy());
-    start(gpu, settings, boot.loadedSave ?? newGameSave(), store, formDone);
-  }
-
-  function start(gpu: GpuStack, settings: ConsentSettings, save: SaveData, store: SaveStore | null, formDone: Promise<void>): void {
-    const { rc } = gpu;
-    const world = new World();
-    const input = new InputSystem(gpuCanvas, world.events);
-    world.addSystem(input);
-    ink2d.style.pointerEvents = 'none';
-    const ctx = audio.context, out = audio.output;
-    void (async () => {
-      const [{ InkPipeline }, { GateLevel }] = await Promise.all([import('./render/ink/pipeline'), import('./levels/gate')]);
-      const { terrain } = await terrainP;
-      rc.renderer.shadowMap.enabled = true;
-      const ink = new InkPipeline(rc.renderer, rc.scene, rc.camera);
-      rc.camera.far = RIDGE_CAMERA_FAR_M;
-      rc.camera.updateProjectionMatrix();
-      const onResize = (): void => { rc.resize(); ink.resize(); };
-      window.addEventListener('resize', onResize);
-      onResize();
-      const tLevel = performance.now();
-      const gate = await GateLevel.create({
-        renderer: rc.renderer, scene: rc.scene, camera: rc.camera, ink, terrain, world, input,
-        hudCanvas: ink2d, live, audio: ctx && out ? { ctx, out } : null, store, save, haptics: settings.haptics,
-      });
-      boot.levelSetupMs = performance.now() - tLevel;
-      await formDone;
-      world.events.on('level:error', (e) => boot.errors.push(`level: ${e.message}`));
-      boot.gate = gate;
-      /* The facility builds behind Level 1 (its cast in a worker); the door leads into it. */
-      const inside = save.level === 'labs' || save.level === 'wards';
-      if (inside) gate.resumeInside();
-      const facP = gate.ready.then(async () => {
-        const { FacilityLevel } = await import('./levels/facility');
-        const f = await FacilityLevel.create(gate, { hauntedTab: settings.hauntedTab });
-        boot.facility = f;
-        return f;
-      });
-      gate.onDoor = () => { void facP.then((f) => f.enter()); };
-      if (inside) void facP.then((f) => f.resume());
-      facP.catch((err: unknown) => boot.errors.push(`facility: ${err instanceof Error ? err.stack ?? err.message : String(err)}`));
-
-      /* If the browser refused pointer lock in the Sign gesture, the next click on the game asks again. */
-      ink.resize();
-      gpuCanvas.addEventListener('click', () => {
-        if (settings.immersion && document.pointerLockElement !== gpuCanvas) void lockPointer(gpuCanvas);
-      });
-      const frames = new Float32Array(FRAME_WINDOW);
-      let count = 0, last = 0;
-      boot.frameStats = () => {
-        const n = Math.min(count, FRAME_WINDOW);
-        if (n === 0) return { frames: 0, meanMs: 0, p95Ms: 0 };
-        const arr = Array.from(frames.subarray(0, n)).sort((a, b) => a - b);
-        return { frames: count, meanMs: arr.reduce((a, b) => a + b, 0) / n, p95Ms: arr[Math.min(n - 1, Math.floor(n * 0.95))] ?? 0 };
-      };
-      boot.renderInfo = () => ({ ...rc.renderer.info.render, memory: { ...rc.renderer.info.memory } });
-      const clock = new FixedClock();
-      const loop = (now: number): void => {
-        if (last > 0) frames[count++ % FRAME_WINDOW] = now - last;
-        last = now;
-        const t = clock.tick(now);
-        world.frame(t.steps, clock.fixedDt, t.frameDt);
-        requestAnimationFrame(loop);
-      };
-      requestAnimationFrame(loop);
-      boot.running = true;
-      boot.firstPlayableMs = performance.now();
-    })().catch((err: unknown) => {
-      boot.errors.push(`level: ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
-      console.error('[echoes] Level 1 failed to start', err);
-    });
-
-  }
-}
-
-function isReport(x: unknown): x is CapabilityReport {
-  return typeof x === 'object' && x !== null && 'problems' in x && Array.isArray((x as CapabilityReport).problems);
-}
-
-try {
-  main();
-} catch (err) {
-  boot.errors.push(String(err));
-  console.error('[echoes] boot failed', err);
-}
+start().catch((e: unknown) => { console.error(e); const t = document.getElementById('loadtext'); if (t) t.textContent = `The game could not start: ${e instanceof Error ? e.message : String(e)}`; });
