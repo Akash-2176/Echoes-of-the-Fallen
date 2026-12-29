@@ -6,6 +6,7 @@
  * after it. Any window of exactly LOOP_LENGTH seconds is therefore seamless, whatever delay the
  * browser's MP3 decoder adds or trims.
  */
+import { get } from '../get';
 import { TIER } from '../render/tier';
 export type Bus = 'sfx' | 'ambience' | 'music' | 'letters';
 export type Room =
@@ -466,9 +467,7 @@ export class Sound {
         const f = files[next++]!;
         if (!this.buffers.has(f)) {
           try {
-            const r = await fetch(`${this.base}${f}.mp3`);
-            if (!r.ok) throw new Error(String(r.status));
-            this.buffers.set(f, await ctx.decodeAudioData(await r.arrayBuffer()));
+            this.buffers.set(f, await ctx.decodeAudioData(await get(`${this.base}${f}.mp3`)));
           } catch {
             missing.push(f);
           }

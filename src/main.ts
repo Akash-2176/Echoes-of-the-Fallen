@@ -192,10 +192,7 @@ async function start(): Promise<void> {
         swap(g);
         g.begin(next);
       })
-      .catch((e: unknown) => {
-        console.error(e);
-        menu();
-      });
+      .catch(lost);
   };
   let paused = true,
     inGame = false;
@@ -211,6 +208,20 @@ async function start(): Promise<void> {
     ui.enable('continue', !!loadState());
     for (const n of [2, 3, 4, 5]) ui.enable(`area${n}`, loadStory().reached >= n);
     ui.show('menu');
+  };
+  /* A later area could not be brought: back to the menu, where "Continue" tries again. */
+  const lost = (e: unknown): void => {
+    console.error(e);
+    ui.fade(1, 0);
+    menu();
+    ui.card('<h2>The connection was lost</h2><p>Your game is saved. Tap here, then choose Continue to try again.</p>', true);
+    const away = (): void => {
+      ui.card(null);
+      removeEventListener('pointerdown', away);
+      removeEventListener('keydown', away);
+    };
+    addEventListener('pointerdown', away);
+    addEventListener('keydown', away);
   };
   const play = async (cont: boolean, from?: State): Promise<void> => {
     if (busy) return;
@@ -252,13 +263,13 @@ async function start(): Promise<void> {
       paused = false;
       ui.show(null);
     };
-  ui.on('new', () => void play(false));
-  ui.on('continue', () => void play(true));
+  ui.on('new', () => void play(false).catch(lost));
+  ui.on('continue', () => void play(true).catch(lost));
   for (const n of [2, 3, 4, 5] as const)
     ui.on(`area${n}`, () => {
       const s = n === 2 ? enterLabs(null) : enterArea(n, null);
       saveState(s);
-      void play(true, s);
+      void play(true, s).catch(lost);
     });
   ui.on('resume', () => void resume());
   ui.on('retry', () => {
@@ -328,6 +339,7 @@ async function start(): Promise<void> {
     void sound.suspend();
     ui.card(
       '<h2>The picture was lost</h2><p>Your device needed the graphics chip for something else. Tap to go on from the last warm light.</p>',
+      true,
     );
     addEventListener('pointerdown', () => location.reload(), { once: true });
   });

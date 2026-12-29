@@ -387,8 +387,6 @@ export class Heart extends Under {
     this.ending(
       { self: 'You sat in the chair', carl: 'You let Carl sit in the chair', break: 'You broke the machine' }[c || 'break'],
       ['End of Area 4', this.tally()],
-      60,
-      () => this.onEnd(),
     );
     this.onNext(this.state);
   }

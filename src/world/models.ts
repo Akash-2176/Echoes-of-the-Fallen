@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { TIER } from '../render/tier';
 import type { Solid, Solids } from './solids';
+import { get } from '../get';
 import { loadSurfaces, surfaced } from './surface';
 import { weld } from './weld';
 export { BURN } from './surface';
@@ -452,8 +453,20 @@ interface Grove {
   near: THREE.BufferGeometry;
   far: THREE.BufferGeometry | null;
 }
+const open = async (l: GLTFLoader, url: string): Promise<GLTF> =>
+  l.parseAsync(await get(url), THREE.LoaderUtils.extractUrlBase(url));
 const where = (n: string, lite = TIER.lite && !(TIER.near && (FOREST as readonly string[]).includes(n))): string =>
   `${lite ? 'lite' : 'models'}/${n}.glb`;
+/** Gives a loaded model the game's own surfaces. */
+function dress(g: GLTF): void {
+  g.scene.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const n = (o.material as THREE.Material).name.replace(/[._]\d+$/, '');
+    const m = MATERIAL[n];
+    if (m) o.material = m;
+    else if (!o.name.startsWith('col_')) throw new Error(`unknown surface ${n}`);
+  });
+}
 export class Models {
   private gltf = new Map<ModelName, GLTF>();
   /** the light copies of the forest, when the rest is drawn in full */ private light = new Map<string, THREE.BufferGeometry[]>();
@@ -469,7 +482,7 @@ export class Models {
     await Promise.all(
       FOREST.map(async (n) => {
         const l: THREE.BufferGeometry[] = [];
-        (await loader.loadAsync(where(n, true))).scene.traverse((o) => {
+        (await open(loader, where(n, true))).scene.traverse((o) => {
           if (o instanceof THREE.Mesh && !o.name.startsWith('col_')) l.push(o.geometry as THREE.BufferGeometry);
         });
         this.light.set(n, l);
@@ -495,34 +508,21 @@ export class Models {
   }
   /** Brings files into the browser's own store, one after the other, without unpacking them: no stutter now, no wait later. */
   async ahead(names: readonly ModelName[]): Promise<void> {
-    for (const n of names)
-      if (!this.gltf.has(n))
-        await fetch(where(n), { priority: 'low' } as RequestInit)
-          .then((r) => r.arrayBuffer())
-          .catch(() => undefined);
+    for (const n of names) if (!this.gltf.has(n)) await get(where(n), { priority: 'low' } as RequestInit).catch(() => undefined);
   }
   private async fetch(names: readonly ModelName[], progress: (f: number) => void): Promise<void> {
     const loader = new GLTFLoader();
     let done = 0;
     await Promise.all(
       names.map(async (n) => {
-        this.gltf.set(n, await loader.loadAsync(where(n)));
+        const g = await open(loader, where(n));
+        dress(g);
+        if (WELD.has(n)) weld(g.scene, g.animations);
+        /* only now: a model that is here is ready, even when another one fails and the area is tried again later */
+        this.gltf.set(n, g);
         progress(++done / names.length);
       }),
     );
-    for (const n0 of names)
-      this.gltf.get(n0)!.scene.traverse((o) => {
-        if (!(o instanceof THREE.Mesh)) return;
-        const n = (o.material as THREE.Material).name.replace(/[._]\d+$/, '');
-        const m = MATERIAL[n];
-        if (m) o.material = m;
-        else if (!o.name.startsWith('col_')) throw new Error(`unknown surface ${n}`);
-      });
-    for (const n of names)
-      if (WELD.has(n)) {
-        const g = this.gltf.get(n)!;
-        weld(g.scene, g.animations);
-      }
   }
   /** Puts one copy into the scene and turns its col_ boxes into solids. */
   place(name: ModelName, parent: THREE.Object3D, pos: readonly [number, number, number], o: PlaceOpts = {}): Placed {

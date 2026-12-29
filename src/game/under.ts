@@ -297,7 +297,8 @@ export abstract class Under extends Play {
     this.sound.setDanger(0);
     this.sound.setRoom('outdoor');
   }
-  protected ending(title: string, lines: readonly string[], sec: number, then: () => void): void {
+  /** The card at the end of an area. Without a time it stays until the next area is ready, however long the files take. */
+  protected ending(title: string, lines: readonly string[], sec = 0, then?: () => void): void {
     this.mode = 'end';
     this.quiet();
     this.ui.goal('');
@@ -310,7 +311,7 @@ export abstract class Under extends Play {
         .map((l) => `<p>${l}</p>`)
         .join('')}`,
     );
-    this.after(sec, then);
+    if (then) this.after(sec, then);
   }
   protected tally(): string {
     const S = this.state,

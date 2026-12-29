@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { get } from '../get';
 import { TIER } from '../render/tier';
 import { PADS } from './land';
 
@@ -216,10 +217,8 @@ const float S_F[${N}]=float[${N}](${row(0, (v) => 1 / v)}); const float S_C[${N}
 }
 
 async function strip(name: string): Promise<Uint8ClampedArray> {
-  const r = await fetch(`textures/${name}.webp`);
-  if (!r.ok) throw new Error(`textures/${name}.webp: ${r.status}`);
   const T = TIER.texel,
-    blob = await r.blob(),
+    blob = new Blob([await get(`textures/${name}.webp`)], { type: 'image/webp' }),
     /* not every browser knows these wishes; without them the picture is nearly the same */
     b = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() =>
       createImageBitmap(blob),

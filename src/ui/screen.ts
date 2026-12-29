@@ -277,8 +277,10 @@ export class Screen {
     f.style.transitionDuration = `${sec}s`;
     f.style.opacity = String(to);
   }
-  card(html: string | null): void {
+  /** alone: covers everything below it and takes the taps */
+  card(html: string | null, alone = false): void {
     const c = $('card');
+    c.classList.toggle('alone', alone);
     c.classList.toggle('on', html !== null);
     if (html !== null) c.innerHTML = html;
   }

@@ -67,4 +67,5 @@ Most of these need Chrome on Windows; pictures go to `.scratch/`.
     node tools/metrics.mjs 1 5711 auto 844x390 touch   (time, memory and load of an area; high, medium, low, least or auto; SLOW=4 slows the processor down 4 times)
     node tools/looks.mjs 1,2 low                    (pictures of the areas at one quality level)
     node tools/touch.mjs                            (every finger control on a pretended phone; give a port and an address to test a hosted copy)
+    node tools/dropped.mjs                          (does the game start, and go on, when the connection drops)
     node tools/check-audio.mjs

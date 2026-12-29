@@ -758,8 +758,6 @@ export class Ward extends Under {
         f || 'past'
       ],
       ['End of Area 3', this.tally()],
-      60,
-      () => this.onEnd(),
     );
     this.onNext(this.state);
   }
