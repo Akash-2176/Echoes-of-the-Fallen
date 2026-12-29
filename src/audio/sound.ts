@@ -7,7 +7,8 @@
  * browser's MP3 decoder adds or trims.
  */
 export type Bus = 'sfx' | 'ambience' | 'music' | 'letters';
-export type Room = 'outdoor' | 'car' | 'hut' | 'shed' | 'lift' | 'corridor' | 'lab' | 'office' | 'vault' | 'ward' | 'chapel' | 'hall' | 'white';
+export type Room =
+  'outdoor' | 'car' | 'hut' | 'shed' | 'lift' | 'corridor' | 'lab' | 'office' | 'vault' | 'ward' | 'chapel' | 'hall' | 'white';
 /** Area 1 comes with load(), the others with loadLate() */
 export type Area = 2 | 3 | 4 | 5;
 /** which music bed runs under danger: one for each area */
@@ -60,23 +61,19 @@ const DEFS: Readonly<Record<string, Def>> = {
   step_snow: { g: 0.9, ref: 1.5, n: 6, vary: 0.05, wet: 0.5, feet: true },
   step_wood: { g: 0.75, ref: 1.5, n: 5, vary: 0.05, wet: 0.8, feet: true },
   step_concrete: { g: 0.85, ref: 1.5, n: 5, vary: 0.05, wet: 0.9, feet: true },
-  step_run_breath: { g: 0.4, ref: 1, n: 2, vary: 0.03, wet: 0.3 },
   wind_far: { g: 0.7, loop: 60, bus: 'ambience', wet: 0, outside: true },
   wind_gust: { g: 0.55, ref: 12, n: 3, vary: 0.06, bus: 'ambience', wet: 0.1, outside: true },
   trees_creak: { g: 0.6, ref: 7, n: 3, vary: 0.08, bus: 'ambience', wet: 0.8, outside: true },
   car_engine: { g: 0.6, ref: 4, loop: 9, wet: 0.5, wide: true },
   car_engine_high: { g: 0.6, ref: 4, loop: 9, wet: 0.5, wide: true },
-  car_start: { g: 0.7, ref: 4, vary: 0.01, wide: true },
   car_stop: { g: 0.6, ref: 4, vary: 0.01, wide: true },
   car_door: { g: 0.8, ref: 4, vary: 0.02 },
   tyres_snow: { g: 0.6, ref: 3, loop: 8, wet: 0.3, wide: true },
   handbrake: { g: 0.5, ref: 2, vary: 0.02 },
   hut_stove: { g: 0.9, ref: 1.6, loop: 16, bus: 'ambience', wet: 0.6 },
   brazier: { g: 1.2, ref: 3, loop: 16, bus: 'ambience', wet: 0.5 },
-  lamp_hum: { g: 0.3, ref: 1.1, roll: 1.5, loop: 3, bus: 'ambience', wet: 0.2 },
   lamp_on: { g: 0.9, ref: 6, vary: 0.05, wet: 1.2, keep: true },
   door_open: { g: 0.7, ref: 2.5, vary: 0.02 },
-  door_close: { g: 0.8, ref: 2.5, vary: 0.02 },
   paper: { g: 0.45, ref: 1.5, vary: 0.02 },
   pickup: { g: 0.5, ref: 1.5, vary: 0.04 },
   gate_open: { g: 0.95, ref: 5, vary: 0, wet: 1.2, keep: true },
@@ -91,7 +88,6 @@ const DEFS: Readonly<Record<string, Def>> = {
   shutter: { g: 0.95, ref: 2.5, vary: 0.01, wet: 1.5, keep: true },
   film_wind: { g: 0.5, ref: 1.2, vary: 0.02, wet: 0.6 },
   camera_empty: { g: 0.55, ref: 1.2, vary: 0.02, wet: 0.6 },
-  flash_charge: { g: 0.7, ref: 1.2, vary: 0.01, wet: 0.3 },
   vanish: { g: 1, ref: 5, vary: 0.02, wet: 1.4, keep: true },
   appear: { g: 0.9, ref: 5, vary: 0.02, wet: 1.2, keep: true },
   walker_step: { g: 0.95, ref: 4.5, n: 4, vary: 0.05, wet: 0.7, keep: true },
@@ -125,7 +121,6 @@ const DEFS: Readonly<Record<string, Def>> = {
 
   // ---- Area 2, the Labs
   step_tile: { g: 0.8, ref: 1.5, n: 5, vary: 0.05, wet: 0.9, feet: true, area: 2 },
-  glass_crunch: { g: 0.7, ref: 2, n: 3, vary: 0.06, wet: 0.8, area: 2 },
   tube_buzz: { g: 0.35, ref: 1.2, roll: 1.4, loop: 4, bus: 'ambience', wet: 0.2, area: 2 },
   tube_start: { g: 0.6, ref: 3.5, n: 3, vary: 0.04, bus: 'ambience', wet: 0.9, area: 2 },
   breaker_on: { g: 1, ref: 4, vary: 0.01, wet: 1.1, keep: true, area: 2 },
@@ -177,7 +172,6 @@ const DEFS: Readonly<Record<string, Def>> = {
   door_wood: { g: 0.8, ref: 3, vary: 0.03, wet: 1, area: 3 },
   lamps_die: { g: 0.95, ref: 10, vary: 0, wet: 1.2, keep: true, area: 3 },
   tv_noise: { g: 0.45, ref: 1.8, roll: 1.2, loop: 8, bus: 'ambience', wet: 0.5, area: 3 },
-  watch_tick: { g: 0.45, ref: 1, roll: 1.3, loop: 4, wet: 0.4, area: 3 },
   bed_wards: { g: 0.6, loop: 24, bus: 'music', wet: 0, keep: true, area: 3 },
 
   // ---- Area 4, the Core
@@ -210,7 +204,13 @@ const DEFS: Readonly<Record<string, Def>> = {
   bed_echo: { g: 0.6, loop: 28, bus: 'music', wet: 0, keep: true, area: 5 },
   ending: { g: 0.8, vary: 0, bus: 'music', wet: 0, keep: true, area: 5 },
 };
-const BEDS: Readonly<Record<Theme, string>> = { gate: 'tension', labs: 'chase_low', wards: 'bed_wards', core: 'bed_core', echo: 'bed_echo' };
+const BEDS: Readonly<Record<Theme, string>> = {
+  gate: 'tension',
+  labs: 'chase_low',
+  wards: 'bed_wards',
+  core: 'bed_core',
+  echo: 'bed_echo',
+};
 const DEFAULT: Def = { g: 0.7, ref: 2 };
 const LOOP_MARGIN = 0.1;
 const MAX_ONE_SHOTS = 32;
@@ -247,7 +247,16 @@ const ROOMS: Readonly<Record<Room, RoomDef>> = {
   white: { radius: 1e6, cut: 20000, through: 1, wet: 0 },
 };
 /** Rooms of a later area: their reverb is worked out by loadLate(), or when first entered. */
-const LATE_ROOMS: Readonly<Partial<Record<Room, Area>>> = { corridor: 2, lab: 2, office: 2, vault: 2, ward: 3, chapel: 3, hall: 4, white: 5 };
+const LATE_ROOMS: Readonly<Partial<Record<Room, Area>>> = {
+  corridor: 2,
+  lab: 2,
+  office: 2,
+  vault: 2,
+  ward: 3,
+  chapel: 3,
+  hall: 4,
+  white: 5,
+};
 const ROOM_NAMES = Object.keys(ROOMS) as Room[];
 
 /** Each speaker types on a keyboard of their own. */
@@ -496,7 +505,8 @@ export class Sound {
   setListener(pos: Vec, forward: Vec, up: Vec): void {
     const c = this.ctx;
     if (!c || !okVec(pos) || !okVec(forward) || !okVec(up)) return;
-    const jump = !this.hasListener || Math.hypot(pos[0] - this.listener[0], pos[1] - this.listener[1], pos[2] - this.listener[2]) > 4;
+    const jump =
+      !this.hasListener || Math.hypot(pos[0] - this.listener[0], pos[1] - this.listener[1], pos[2] - this.listener[2]) > 4;
     this.listener = [pos[0], pos[1], pos[2]];
     this.hasListener = true;
     const rx = forward[1] * up[2] - forward[2] * up[1];
@@ -533,7 +543,15 @@ export class Sound {
     const buffer = this.pick(name, def);
     if (!buffer) return;
     const pos = o.pos && okVec(o.pos) ? o.pos : null;
-    const v: VoiceState = { name, def, pos, bus: o.bus ?? def.bus ?? 'sfx', gain: def.g * Math.max(0, finite(o.gain, 1)), chain: null, started: c.currentTime };
+    const v: VoiceState = {
+      name,
+      def,
+      pos,
+      bus: o.bus ?? def.bus ?? 'sfx',
+      gain: def.g * Math.max(0, finite(o.gain, 1)),
+      chain: null,
+      started: c.currentTime,
+    };
     if (!this.makeRoom(v)) return;
     const vary = def.vary ?? 0.02;
     const rate = clamp(finite(o.rate, 1) * (1 + (Math.random() * 2 - 1) * vary), 0.1, 4);
@@ -757,8 +775,20 @@ export class Sound {
     wide.normalize = false;
     const ir = c.createBuffer(2, Math.ceil(c.sampleRate * 0.045), c.sampleRate);
     const taps: readonly (readonly (readonly [number, number])[])[] = [
-      [[0, 0.72], [7.1, 0.4], [13.9, -0.32], [23.3, 0.26], [37.1, -0.16]],
-      [[0, 0.72], [9.7, -0.4], [17.3, 0.32], [28.9, -0.26], [41.3, 0.16]],
+      [
+        [0, 0.72],
+        [7.1, 0.4],
+        [13.9, -0.32],
+        [23.3, 0.26],
+        [37.1, -0.16],
+      ],
+      [
+        [0, 0.72],
+        [9.7, -0.4],
+        [17.3, 0.32],
+        [28.9, -0.26],
+        [41.3, 0.16],
+      ],
     ];
     taps.forEach((side, ch) => {
       const d = ir.getChannelData(ch);
@@ -797,19 +827,182 @@ export class Sound {
   private *roomWork(c: BaseAudioContext, r: Room): Generator<void, AudioBuffer> {
     const sr = c.sampleRate;
     const P = {
-      outdoor: { t: 0.5, early: [[62, 0.5], [97, 0.35], [143, 0.25]], from: 900, to: 500, tail: 0.25, modes: [], q: 0 },
-      car: { t: 0.09, early: [[2.1, 0.7], [3.9, -0.5], [6.2, 0.4]], from: 2600, to: 900, tail: 0.5, modes: [62, 118], q: 0.1 },
-      hut: { t: 0.34, early: [[5.3, 0.8], [9.1, 0.6], [13.7, -0.5], [19.4, 0.35]], from: 5200, to: 1500, tail: 1, modes: [71, 109, 143], q: 0.2 },
-      shed: { t: 0.95, early: [[6.7, 0.9], [11.9, -0.8], [17.1, 0.6], [26.3, 0.5]], from: 8000, to: 3200, tail: 1, modes: [187, 263, 411, 647, 929, 1373], q: 0.7 },
-      lift: { t: 0.7, early: [[3.1, 1], [5.2, -0.9], [7.9, 0.8], [11.3, -0.6]], from: 7000, to: 2400, tail: 1, modes: [96, 154, 233, 388, 575, 842], q: 0.6 },
+      outdoor: {
+        t: 0.5,
+        early: [
+          [62, 0.5],
+          [97, 0.35],
+          [143, 0.25],
+        ],
+        from: 900,
+        to: 500,
+        tail: 0.25,
+        modes: [],
+        q: 0,
+      },
+      car: {
+        t: 0.09,
+        early: [
+          [2.1, 0.7],
+          [3.9, -0.5],
+          [6.2, 0.4],
+        ],
+        from: 2600,
+        to: 900,
+        tail: 0.5,
+        modes: [62, 118],
+        q: 0.1,
+      },
+      hut: {
+        t: 0.34,
+        early: [
+          [5.3, 0.8],
+          [9.1, 0.6],
+          [13.7, -0.5],
+          [19.4, 0.35],
+        ],
+        from: 5200,
+        to: 1500,
+        tail: 1,
+        modes: [71, 109, 143],
+        q: 0.2,
+      },
+      shed: {
+        t: 0.95,
+        early: [
+          [6.7, 0.9],
+          [11.9, -0.8],
+          [17.1, 0.6],
+          [26.3, 0.5],
+        ],
+        from: 8000,
+        to: 3200,
+        tail: 1,
+        modes: [187, 263, 411, 647, 929, 1373],
+        q: 0.7,
+      },
+      lift: {
+        t: 0.7,
+        early: [
+          [3.1, 1],
+          [5.2, -0.9],
+          [7.9, 0.8],
+          [11.3, -0.6],
+        ],
+        from: 7000,
+        to: 2400,
+        tail: 1,
+        modes: [96, 154, 233, 388, 575, 842],
+        q: 0.6,
+      },
       // the end walls answer after 120 and 240 ms: that is what makes it long
-      corridor: { t: 1.5, early: [[7.4, 0.8], [13.8, -0.6], [22.6, 0.6], [41, 0.5], [68, 0.4], [121, 0.6], [243, 0.3]], from: 7000, to: 1900, tail: 0.8, modes: [113, 171, 229], q: 0.35 },
-      lab: { t: 0.72, early: [[4.6, 0.9], [8.3, -0.7], [13.1, 0.6], [19.7, 0.45], [31, 0.3]], from: 8500, to: 3000, tail: 0.95, modes: [148, 231, 367], q: 0.3 },
-      office: { t: 0.27, early: [[3.4, 0.7], [6.1, 0.5], [9.7, -0.4]], from: 4200, to: 1300, tail: 0.9, modes: [92, 131], q: 0.15 },
-      vault: { t: 3, early: [[19, 0.7], [31, -0.6], [47, 0.5], [83, 0.4], [127, 0.35]], from: 4800, to: 1000, tail: 0.9, modes: [41, 58, 73], q: 0.3 },
-      ward: { t: 1.7, early: [[8.6, 0.7], [15.2, -0.55], [27.4, 0.5], [52, 0.4], [96, 0.45], [188, 0.22]], from: 4600, to: 1300, tail: 0.85, modes: [87, 129, 176], q: 0.25 },
-      chapel: { t: 1.25, early: [[7.9, 0.7], [12.4, 0.6], [19.6, -0.5], [28.3, 0.4], [44, 0.3]], from: 3800, to: 1100, tail: 1, modes: [98, 147, 196, 294], q: 0.35 },
-      hall: { t: 3.6, early: [[26, 0.6], [43, -0.55], [71, 0.5], [118, 0.45], [167, 0.35], [254, 0.25]], from: 5200, to: 900, tail: 0.9, modes: [34, 47, 61], q: 0.3 },
+      corridor: {
+        t: 1.5,
+        early: [
+          [7.4, 0.8],
+          [13.8, -0.6],
+          [22.6, 0.6],
+          [41, 0.5],
+          [68, 0.4],
+          [121, 0.6],
+          [243, 0.3],
+        ],
+        from: 7000,
+        to: 1900,
+        tail: 0.8,
+        modes: [113, 171, 229],
+        q: 0.35,
+      },
+      lab: {
+        t: 0.72,
+        early: [
+          [4.6, 0.9],
+          [8.3, -0.7],
+          [13.1, 0.6],
+          [19.7, 0.45],
+          [31, 0.3],
+        ],
+        from: 8500,
+        to: 3000,
+        tail: 0.95,
+        modes: [148, 231, 367],
+        q: 0.3,
+      },
+      office: {
+        t: 0.27,
+        early: [
+          [3.4, 0.7],
+          [6.1, 0.5],
+          [9.7, -0.4],
+        ],
+        from: 4200,
+        to: 1300,
+        tail: 0.9,
+        modes: [92, 131],
+        q: 0.15,
+      },
+      vault: {
+        t: 3,
+        early: [
+          [19, 0.7],
+          [31, -0.6],
+          [47, 0.5],
+          [83, 0.4],
+          [127, 0.35],
+        ],
+        from: 4800,
+        to: 1000,
+        tail: 0.9,
+        modes: [41, 58, 73],
+        q: 0.3,
+      },
+      ward: {
+        t: 1.7,
+        early: [
+          [8.6, 0.7],
+          [15.2, -0.55],
+          [27.4, 0.5],
+          [52, 0.4],
+          [96, 0.45],
+          [188, 0.22],
+        ],
+        from: 4600,
+        to: 1300,
+        tail: 0.85,
+        modes: [87, 129, 176],
+        q: 0.25,
+      },
+      chapel: {
+        t: 1.25,
+        early: [
+          [7.9, 0.7],
+          [12.4, 0.6],
+          [19.6, -0.5],
+          [28.3, 0.4],
+          [44, 0.3],
+        ],
+        from: 3800,
+        to: 1100,
+        tail: 1,
+        modes: [98, 147, 196, 294],
+        q: 0.35,
+      },
+      hall: {
+        t: 3.6,
+        early: [
+          [26, 0.6],
+          [43, -0.55],
+          [71, 0.5],
+          [118, 0.45],
+          [167, 0.35],
+          [254, 0.25],
+        ],
+        from: 5200,
+        to: 900,
+        tail: 0.9,
+        modes: [34, 47, 61],
+        q: 0.3,
+      },
       white: { t: 0.05, early: [[1, 1]], from: 1000, to: 500, tail: 0, modes: [], q: 0 },
     }[r] as { t: number; early: [number, number][]; from: number; to: number; tail: number; modes: number[]; q: number };
     const n = Math.ceil(sr * P.t * 1.35);
@@ -841,7 +1034,9 @@ export class Sound {
         for (let i = 0; i < n; i++) {
           if ((i & 4095) === 0) yield;
           const t = i / sr;
-          d[i]! += (P.q * 0.012 * Math.sin(w * t + ph) * Math.exp((-6.9 * t) / (P.t * 0.9)) * Math.min(1, t / 0.004)) / Math.sqrt(P.modes.length);
+          d[i]! +=
+            (P.q * 0.012 * Math.sin(w * t + ph) * Math.exp((-6.9 * t) / (P.t * 0.9)) * Math.min(1, t / 0.004)) /
+            Math.sqrt(P.modes.length);
         }
       }
       let e = 0;
@@ -938,7 +1133,15 @@ export class Sound {
     if (ch.send && Math.abs(t.send - ch.lastSend) > 0.004) this.ramp(ch.send.gain, (ch.lastSend = t.send), sec);
   }
 
-  private start(v: VoiceState, buffer: AudioBuffer, rate: number, when: number, fadeIn: number, looped: boolean, pan: number): void {
+  private start(
+    v: VoiceState,
+    buffer: AudioBuffer,
+    rate: number,
+    when: number,
+    fadeIn: number,
+    looped: boolean,
+    pan: number,
+  ): void {
     const c = this.ctx!;
     const bus = this.buses.get(v.bus)!;
     const t = this.target(v);
@@ -994,7 +1197,20 @@ export class Sound {
       send.gain.value = t.send;
       air.connect(send).connect(bus.wet);
     }
-    const chain: Chain = { src, amp, air, out, panner, ears, extra, send, lastSide: side, lastCut: t.cut, lastSend: t.send, lastAmp: t.amp };
+    const chain: Chain = {
+      src,
+      amp,
+      air,
+      out,
+      panner,
+      ears,
+      extra,
+      send,
+      lastSide: side,
+      lastCut: t.cut,
+      lastSend: t.send,
+      lastAmp: t.amp,
+    };
     v.chain = chain;
     if (looped) {
       src.loop = true;
@@ -1112,7 +1328,11 @@ export class Sound {
     for (let i = 0; i < n; i++) {
       const t = i / sr;
       const e = Math.min(1, t / 0.0015) * Math.exp(-t / 0.075) * smooth(0, 0.05, 0.34 - t);
-      d[i] = (Math.sin(2 * Math.PI * 1183 * t) * 0.4 + Math.sin(2 * Math.PI * 1249 * t) * 0.4 + Math.sin(2 * Math.PI * 3170 * t) * 0.2 * Math.exp(-t / 0.02)) * e;
+      d[i] =
+        (Math.sin(2 * Math.PI * 1183 * t) * 0.4 +
+          Math.sin(2 * Math.PI * 1249 * t) * 0.4 +
+          Math.sin(2 * Math.PI * 3170 * t) * 0.2 * Math.exp(-t / 0.02)) *
+        e;
     }
     return b;
   }

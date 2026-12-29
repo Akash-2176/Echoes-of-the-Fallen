@@ -6,7 +6,17 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 
 /** The last step: tone, colour, edges; and the black-and-white negative of the camera's finder. */
 const FINAL = {
-  uniforms: { tDiffuse: { value: null as THREE.Texture | null }, uFinder: { value: 0 }, uLock: { value: 0 }, uDark: { value: 0 }, uFear: { value: 0 }, uTime: { value: 0 }, uAspect: { value: 1.6 }, uGrain: { value: 1 }, uExposure: { value: 1.15 } },
+  uniforms: {
+    tDiffuse: { value: null as THREE.Texture | null },
+    uFinder: { value: 0 },
+    uLock: { value: 0 },
+    uDark: { value: 0 },
+    uFear: { value: 0 },
+    uTime: { value: 0 },
+    uAspect: { value: 1.6 },
+    uGrain: { value: 1 },
+    uExposure: { value: 1.15 },
+  },
   vertexShader: 'varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `
 varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uFinder,uLock,uDark,uFear,uTime,uAspect,uGrain,uExposure;
@@ -40,48 +50,143 @@ void main(){
 };
 export type Quality = 'high' | 'medium' | 'low';
 export class Picture {
-  readonly renderer: THREE.WebGLRenderer; private composer: EffectComposer; private bloom: UnrealBloomPass; private final: ShaderPass; private see: RenderPass; private scale = 1; private quality: Quality = 'high';
-  private slow = 0; private fast = 0;
-  constructor(canvas: HTMLCanvasElement, private scene: THREE.Scene, private camera: THREE.PerspectiveCamera) {
+  readonly renderer: THREE.WebGLRenderer;
+  private composer: EffectComposer;
+  private bloom: UnrealBloomPass;
+  private final: ShaderPass;
+  private see: RenderPass;
+  private scale = 1;
+  private quality: Quality = 'high';
+  private slow = 0;
+  private fast = 0;
+  constructor(
+    canvas: HTMLCanvasElement,
+    private scene: THREE.Scene,
+    private camera: THREE.PerspectiveCamera,
+  ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-    const r = this.renderer; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
+    const r = this.renderer;
+    r.outputColorSpace = THREE.LinearSRGBColorSpace;
+    r.toneMapping = THREE.NoToneMapping;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    r.info.autoReset = false;
     this.composer = new EffectComposer(r, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-    this.see = new RenderPass(scene, camera); this.composer.addPass(this.see);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.34, 0.5, 1.0); this.composer.addPass(this.bloom);
-    this.final = new ShaderPass(FINAL); this.composer.addPass(this.final); addEventListener('resize', () => this.resize()); this.resize();
+    this.see = new RenderPass(scene, camera);
+    this.composer.addPass(this.see);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.34, 0.5, 1.0);
+    this.composer.addPass(this.bloom);
+    this.final = new ShaderPass(FINAL);
+    this.composer.addPass(this.final);
+    addEventListener('resize', () => this.resize());
+    this.resize();
   }
   /** Another place comes on stage. */
-  show(scene: THREE.Scene): void { this.scene = scene; this.see.scene = scene; }
-  get u(): typeof FINAL.uniforms { return this.final.uniforms as typeof FINAL.uniforms; }
-  setQuality(q: Quality): void { this.quality = q; this.scale = 1; this.bloom.enabled = q !== 'low'; this.resize(); }
+  show(scene: THREE.Scene): void {
+    this.scene = scene;
+    this.see.scene = scene;
+  }
+  get u(): typeof FINAL.uniforms {
+    return this.final.uniforms as typeof FINAL.uniforms;
+  }
+  setQuality(q: Quality): void {
+    this.quality = q;
+    this.scale = 1;
+    this.bloom.enabled = q !== 'low';
+    this.resize();
+  }
   resize(): void {
-    const w = innerWidth, h = innerHeight, cap = this.quality === 'high' ? 1.5 : this.quality === 'medium' ? 1 : 0.7;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * this.scale); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(w, h);
-    this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.u.uAspect.value = w / h;
+    const w = innerWidth,
+      h = innerHeight,
+      cap = this.quality === 'high' ? 1.5 : this.quality === 'medium' ? 1 : 0.7;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, cap) * this.scale);
+    this.renderer.setSize(w, h, false);
+    this.composer.setPixelRatio(this.renderer.getPixelRatio());
+    this.composer.setSize(w, h);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.u.uAspect.value = w / h;
   }
   /** Fewer pixels when the computer cannot keep up, more again when it can. */
   adapt(dt: number): void {
     if (dt > 0.1) return;
-    this.slow = dt > 1 / 52 ? this.slow + dt : Math.max(0, this.slow - dt * 0.7); this.fast = dt < 1 / 85 ? this.fast + dt : 0;
-    if (this.slow > 1.5 && this.scale > 0.6) { this.scale = Math.max(0.6, this.scale - 0.15); this.slow = 0; this.resize(); }
-    else if (this.fast > 12 && this.scale < 1) { this.scale = Math.min(1, this.scale + 0.15); this.fast = 0; this.resize(); }
+    this.slow = dt > 1 / 52 ? this.slow + dt : Math.max(0, this.slow - dt * 0.7);
+    this.fast = dt < 1 / 85 ? this.fast + dt : 0;
+    if (this.slow > 1.5 && this.scale > 0.6) {
+      this.scale = Math.max(0.6, this.scale - 0.15);
+      this.slow = 0;
+      this.resize();
+    } else if (this.fast > 12 && this.scale < 1) {
+      this.scale = Math.min(1, this.scale + 0.15);
+      this.fast = 0;
+      this.resize();
+    }
   }
-  get pixelScale(): number { return this.scale; }
+  get pixelScale(): number {
+    return this.scale;
+  }
   /** Draw everything once behind the loading bar, hidden things and the finder's picture too, so that nothing has to be prepared in the middle of play. */
   async warm(): Promise<void> {
-    const mask = this.camera.layers.mask, back: (() => void)[] = []; this.camera.layers.enableAll();
+    const mask = this.camera.layers.mask,
+      back: (() => void)[] = [];
+    this.camera.layers.enableAll();
     this.scene.traverse((o) => {
-      const v = o.visible, c = o.frustumCulled; let light = false; o.traverse((k) => { if ((k as THREE.Light).isLight) light = true; });
-      if (!light || (o as THREE.Mesh).isMesh) o.visible = true; o.frustumCulled = false; back.push(() => { o.visible = v; o.frustumCulled = c; });
+      const v = o.visible,
+        c = o.frustumCulled;
+      let light = false;
+      o.traverse((k) => {
+        if ((k as THREE.Light).isLight) light = true;
+      });
+      if (!light || (o as THREE.Mesh).isMesh) o.visible = true;
+      o.frustumCulled = false;
+      back.push(() => {
+        o.visible = v;
+        o.frustumCulled = c;
+      });
     });
-    try { await this.renderer.compileAsync(this.scene, this.camera); for (const f of [0, 1]) { this.u.uFinder.value = f; this.draw(0); this.renderer.getContext().finish(); } }
-    finally { for (const f of back) f(); this.u.uFinder.value = 0; this.camera.layers.mask = mask; }
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+      for (const f of [0, 1]) {
+        this.u.uFinder.value = f;
+        this.draw(0);
+        this.renderer.getContext().finish();
+      }
+    } finally {
+      for (const f of back) f();
+      this.u.uFinder.value = 0;
+      this.camera.layers.mask = mask;
+    }
     this.draw(0);
   }
   /** The picture in the finder as a small developed print. */
   snap(): string {
-    const f = this.u.uFinder.value, d = this.u.uDark.value, e = this.u.uExposure.value; this.u.uFinder.value = 2; this.u.uDark.value = 0; this.u.uExposure.value = e * 0.8; this.composer.render(); this.u.uExposure.value = e; this.u.uFinder.value = f; this.u.uDark.value = d;
-    const src = this.renderer.domElement, H = src.height, hx = Math.min(0.615, src.width / H * 0.5 - 0.04), w = 2 * hx * H, h = w / 1.5, c = document.createElement('canvas'); c.width = 480; c.height = 320; const g = c.getContext('2d'); if (!g) return ''; g.imageSmoothingQuality = 'high'; g.drawImage(src, (src.width - w) / 2, (H - h) / 2, w, h, 0, 0, 480, 320); return c.toDataURL('image/jpeg', 0.74);
+    const f = this.u.uFinder.value,
+      d = this.u.uDark.value,
+      e = this.u.uExposure.value;
+    this.u.uFinder.value = 2;
+    this.u.uDark.value = 0;
+    this.u.uExposure.value = e * 0.8;
+    this.composer.render();
+    this.u.uExposure.value = e;
+    this.u.uFinder.value = f;
+    this.u.uDark.value = d;
+    const src = this.renderer.domElement,
+      H = src.height,
+      hx = Math.min(0.615, (src.width / H) * 0.5 - 0.04),
+      w = 2 * hx * H,
+      h = w / 1.5,
+      c = document.createElement('canvas');
+    c.width = 480;
+    c.height = 320;
+    const g = c.getContext('2d');
+    if (!g) return '';
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, (src.width - w) / 2, (H - h) / 2, w, h, 0, 0, 480, 320);
+    return c.toDataURL('image/jpeg', 0.74);
   }
-  draw(time: number): void { this.u.uTime.value = time % 61; this.renderer.info.reset(); this.composer.render(); }
+  draw(time: number): void {
+    this.u.uTime.value = time % 61;
+    this.renderer.info.reset();
+    this.composer.render();
+  }
 }
